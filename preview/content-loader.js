@@ -91,6 +91,15 @@
     text($(":scope > p.caption-note", plate), it.description);
   });
 
+  /* 4b. Product Catalog (Synced with Admin Console) */
+  const cat = c.catalog || {};
+  if (cat.heading) text($("#catalog-heading"), cat.heading);
+  if (cat.intro) text($("#catalogIntro"), cat.intro);
+  if (Array.isArray(cat.items) && cat.items.length > 0) {
+    window.storeCatalogData = cat.items;
+    if (typeof window.renderCatalog === "function") window.renderCatalog();
+  }
+
   /* 5. Bench data (catalogData and sizeCalibration are globals from landing.html) */
   const b = c.bench || {};
   if (typeof catalogData !== "undefined" && b.pieces) {
@@ -177,9 +186,14 @@
       window.checkoutViaWhatsApp = function(e) {
         if (e) e.preventDefault();
         if (typeof cartItems === "undefined" || cartItems.length === 0) return;
-        const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const selected = cartItems.filter((it) => it.selected !== false);
+        if (selected.length === 0) {
+          if (typeof showToast === "function") showToast("Select at least one piece to commission.");
+          return;
+        }
+        const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
         let text = "Hello Artfuli Jewelry Atelier, I would like to commission the following pieces from your collection:\n\n";
-        cartItems.forEach((it, idx) => {
+        selected.forEach((it, idx) => {
           text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
         });
         text += `\nEstimated Total: $${subtotal} USD\nInsured Worldwide Shipping included.\nPlease advise on current casting timeline and payment details.`;
@@ -200,9 +214,14 @@
       window.checkoutViaEmail = function(e) {
         if (e) e.preventDefault();
         if (typeof cartItems === "undefined" || cartItems.length === 0) return;
-        const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const selected = cartItems.filter((it) => it.selected !== false);
+        if (selected.length === 0) {
+          if (typeof showToast === "function") showToast("Select at least one piece to commission.");
+          return;
+        }
+        const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
         let text = "Hello Artfuli Jewelry Atelier,\n\nI would like to commission the following pieces:\n\n";
-        cartItems.forEach((it, idx) => {
+        selected.forEach((it, idx) => {
           text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
         });
         text += `\nEstimated Total: $${subtotal} USD\n\nPlease reply with atelier invoice and delivery estimate.`;

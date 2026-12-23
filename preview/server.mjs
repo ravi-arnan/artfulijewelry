@@ -18,7 +18,40 @@ if (fs.existsSync(envPath)) {
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 
 const CONTENT_FILE = path.join(__dirname, "data", "content.json");
+const ORDERS_FILE = path.join(__dirname, "data", "orders.json");
 const UPLOAD_DIR = path.join(__dirname, "images", "uploads");
+const ORDER_STATUSES = new Set(["pending_payment", "paid", "crafting", "shipped", "completed", "cancelled"]);
+
+function inferCourierFromMethod(methodName) {
+  const m = String(methodName || "").trim().toLowerCase();
+  if (!m) return "";
+  if (m.includes("dhl")) return "DHL Express";
+  if (m.includes("sicepat")) return "SiCepat Express";
+  if (m.includes("ems")) return "EMS Worldwide";
+  const hasJne = m.includes("jne");
+  const hasJt = m.includes("j&t") || m.includes("jnt");
+  if (hasJne && !hasJt) return "JNE";
+  if (hasJt && !hasJne) return "J&T";
+  return "";
+}
+
+function loadOrders() {
+  try {
+    if (!fs.existsSync(ORDERS_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJsonAtomic(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  if (fs.existsSync(filePath)) fs.copyFileSync(filePath, filePath.replace(/\.json$/, ".backup.json"));
+  const tmp = filePath + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n");
+  fs.renameSync(tmp, filePath);
+}
 const MAX_JSON_BYTES = 1024 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const UPLOAD_EXT = new Set([".webp", ".jpg", ".jpeg", ".png"]);
@@ -107,6 +140,19 @@ function validateContent(c) {
       if (typeof s.title !== "string" || typeof s.subtitle !== "string") return `hero.slides.${i} title and subtitle must be text`;
     }
   }
+  if (c.catalog !== undefined) {
+    if (!isObj(c.catalog) || !Array.isArray(c.catalog.items)) return "catalog.items must be a list";
+    for (const [i, item] of c.catalog.items.entries()) {
+      if (!isObj(item) || typeof item.sku !== "string" || !item.sku.trim()) return `catalog.items.${i}.sku is required`;
+      if (typeof item.title !== "string" || !item.title.trim()) return `catalog.items.${i}.title is required`;
+      for (const f of ["baseWeight", "silverPrice", "vermeilPrice", "moq"]) {
+        if (typeof item[f] !== "number" || !isFinite(item[f]) || item[f] < 0) return `catalog.items.${i}.${f} must be a non-negative number`;
+      }
+      if (item.stock !== undefined && (typeof item.stock !== "number" || !isFinite(item.stock) || item.stock < 0)) {
+        return `catalog.items.${i}.stock must be a non-negative number`;
+      }
+    }
+  }
   if (!/^\d{8,15}$/.test(String(c.contact.whatsapp || ""))) return "WhatsApp must be digits only with country code (8 to 15 digits)";
   return null;
 }
@@ -160,13 +206,143 @@ async function handleApi(req, res, pathname) {
     const problem = validateContent(content);
     if (problem) return sendJson(res, 422, { error: problem });
     try {
-      if (fs.existsSync(CONTENT_FILE)) fs.copyFileSync(CONTENT_FILE, CONTENT_FILE.replace(/\.json$/, ".backup.json"));
-      const tmp = CONTENT_FILE + ".tmp";
-      fs.writeFileSync(tmp, JSON.stringify(content, null, 2) + "\n");
-      fs.renameSync(tmp, CONTENT_FILE);
+      writeJsonAtomic(CONTENT_FILE, content);
     } catch {
       return sendJson(res, 500, { error: "Could not write content file" });
     }
+    return sendJson(res, 200, { ok: true });
+  }
+
+  /* Orders API: POST is public (checkout submission); GET/PATCH/DELETE require admin auth */
+  if (pathname === "/api/orders" && req.method === "GET") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    const orders = loadOrders().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    return sendJson(res, 200, { orders });
+  }
+
+  if (pathname === "/api/orders" && req.method === "POST") {
+    let body;
+    try { body = JSON.parse((await readBody(req, 256 * 1024)).toString("utf8")); }
+    catch (e) { return sendJson(res, e.message === "too_large" ? 413 : 400, { error: "Invalid JSON body" }); }
+
+    if (!body || typeof body !== "object") return sendJson(res, 422, { error: "Invalid order payload" });
+    const cust = body.customer || {};
+    const ship = body.shipping || {};
+    if (!String(cust.name || "").trim() || !String(cust.email || "").trim() || !String(cust.phone || "").trim()) {
+      return sendJson(res, 422, { error: "Customer name, email, and phone are required" });
+    }
+    if (!Array.isArray(body.items) || body.items.length === 0) {
+      return sendJson(res, 422, { error: "Order must include at least one item" });
+    }
+
+    const orderNumber = /^ORD-\d{8}-\d{4}$/.test(String(body.orderNumber || ""))
+      ? String(body.orderNumber)
+      : `ORD-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const status = ORDER_STATUSES.has(body.status) ? body.status : "pending_payment";
+    const items = body.items.map((it) => {
+      const qty = Math.max(1, Math.floor(Number(it.qty) || 1));
+      const unitPrice = Math.max(0, Number(it.unitPrice) || 0);
+      return {
+        id: String(it.id || "").trim(),
+        name: String(it.name || "").trim(),
+        alloy: String(it.alloy || "").trim(),
+        size: String(it.size || "").trim(),
+        qty,
+        unitPrice,
+        lineTotal: Number((qty * unitPrice).toFixed(2))
+      };
+    });
+    const subtotal = Number(items.reduce((s, it) => s + it.lineTotal, 0).toFixed(2));
+    const shippingCost = Math.max(0, Number(ship.cost) || 0);
+    const order = {
+      orderNumber,
+      invoiceNumber: orderNumber.replace("ORD-", "INV-"),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      status,
+      currency: "USD",
+      customer: {
+        name: String(cust.name).trim().slice(0, 120),
+        email: String(cust.email).trim().slice(0, 160),
+        phone: String(cust.phone).trim().slice(0, 40)
+      },
+      shipping: {
+        destination: ship.destination === "international" ? "international" : "domestic",
+        address: String(ship.address || "").trim().slice(0, 400),
+        city: String(ship.city || "").trim().slice(0, 100),
+        province: String(ship.province || "").trim().slice(0, 100),
+        postal: String(ship.postal || "").trim().slice(0, 30),
+        country: String(ship.country || "").trim().slice(0, 80),
+        methodName: String(ship.methodName || "").trim().slice(0, 120),
+        eta: String(ship.eta || "").trim().slice(0, 120),
+        cost: shippingCost
+      },
+      paymentMethod: String(body.paymentMethod || "").trim().slice(0, 120),
+      notes: String(body.notes || "").trim().slice(0, 1000),
+      courier: String(body.courier || "").trim().slice(0, 80) || inferCourierFromMethod(ship.methodName),
+      trackingNumber: "",
+      totalWeightGrams: Math.max(0, Number(body.totalWeightGrams) || 0),
+      items,
+      subtotal,
+      shippingCost,
+      grandTotal: Number((subtotal + shippingCost).toFixed(2))
+    };
+
+    try {
+      const orders = loadOrders().filter((o) => o.orderNumber !== order.orderNumber);
+      orders.unshift(order);
+      writeJsonAtomic(ORDERS_FILE, orders.slice(0, 200));
+
+      // Deduct catalog stock safely for matching SKUs
+      const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+      if (content.catalog && Array.isArray(content.catalog.items)) {
+        let changed = false;
+        for (const oi of order.items) {
+          const prod = content.catalog.items.find((p) => p.sku === oi.id);
+          if (prod && typeof prod.stock === "number") {
+            prod.stock = Math.max(0, prod.stock - oi.qty);
+            changed = true;
+          }
+        }
+        if (changed) writeJsonAtomic(CONTENT_FILE, content);
+      }
+    } catch {
+      return sendJson(res, 500, { error: "Could not save order" });
+    }
+    return sendJson(res, 201, { ok: true, order });
+  }
+
+  const orderMatch = pathname.match(/^\/api\/orders\/(ORD-\d{8}-\d{4})$/);
+  if (orderMatch && req.method === "PATCH") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    let body;
+    try { body = JSON.parse((await readBody(req, 16 * 1024)).toString("utf8")); }
+    catch { return sendJson(res, 400, { error: "Invalid JSON body" }); }
+
+    const orders = loadOrders();
+    const target = orders.find((o) => o.orderNumber === orderMatch[1]);
+    if (!target) return sendJson(res, 404, { error: "Order not found" });
+
+    if (body.status !== undefined) {
+      if (!ORDER_STATUSES.has(body.status)) return sendJson(res, 422, { error: "Invalid order status" });
+      target.status = body.status;
+    }
+    if (body.courier !== undefined) target.courier = String(body.courier || "").trim().slice(0, 80);
+    if (body.trackingNumber !== undefined) target.trackingNumber = String(body.trackingNumber || "").trim().slice(0, 80);
+    target.updatedAt = new Date().toISOString();
+
+    try { writeJsonAtomic(ORDERS_FILE, orders); }
+    catch { return sendJson(res, 500, { error: "Could not update order" }); }
+    return sendJson(res, 200, { ok: true, order: target });
+  }
+
+  if (orderMatch && req.method === "DELETE") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    const orders = loadOrders();
+    const next = orders.filter((o) => o.orderNumber !== orderMatch[1]);
+    if (next.length === orders.length) return sendJson(res, 404, { error: "Order not found" });
+    try { writeJsonAtomic(ORDERS_FILE, next); }
+    catch { return sendJson(res, 500, { error: "Could not delete order" }); }
     return sendJson(res, 200, { ok: true });
   }
 
@@ -205,6 +381,9 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/") pathname = "/index.html";
   if (pathname === "/admin") pathname = "/admin.html";
+  if (pathname === "/catalog") pathname = "/catalog.html";
+  if (pathname === "/checkout") pathname = "/checkout.html";
+  if (pathname === "/invoice") pathname = "/invoice.html";
 
   const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, "").replace(/^\/+/, "");
   let filePath;
@@ -222,6 +401,7 @@ const server = http.createServer(async (req, res) => {
     path.isAbsolute(rel) ||
     rel.split(path.sep).some((seg) => seg.startsWith(".")) ||
     rel === "server.mjs" ||
+    rel === path.join("data", "orders.json") ||
     rel.endsWith(".backup.json") ||
     rel.endsWith(".env");
 

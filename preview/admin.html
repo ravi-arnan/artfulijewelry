@@ -5,13 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Artfuli Atelier Console | Fine Jewelry Admin</title>
+  <title>Artfuli Atelier Console | Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=2.5">
+  <link rel="stylesheet" href="admin.css?v=3.3">
 </head>
 
 <body>
@@ -25,16 +25,17 @@
       </div>
       <div class="login-head">
         <h1 class="login-title">Atelier Console</h1>
-        <p class="login-note">Direct atelier management system for Artfuli Jewelry landing page.</p>
+        <p class="login-note">Sign in to manage orders, product inventory, and website content.</p>
       </div>
       <label class="field">
-        <span class="field-label">Atelier Keyphrase / Password</span>
-        <input type="password" id="loginPassword" placeholder="Enter password from preview/.env" required autofocus>
+        <span class="field-label">Password</span>
+        <input type="password" id="loginPassword" placeholder="Enter your admin password" required autofocus>
+        <span class="field-hint">Configured in <code>preview/.env</code></span>
       </label>
       <p class="login-error" id="loginError" role="alert"></p>
-      <button type="submit" class="btn btn-primary" id="loginSubmit">Enter Console</button>
+      <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">Sign In to Console</button>
       <div class="login-foot-hint">
-        <span>Assay Standard: 92.5% Ag · 18k Au Vermeil (2.5 µm)</span>
+        <span>Artfuli Jewelry · Bali Atelier Admin</span>
       </div>
     </form>
   </main>
@@ -47,9 +48,8 @@
         <div class="sidebar-brand-text">
           <div class="sidebar-title">Artfuli Atelier</div>
           <div class="sidebar-sub">
-            <span class="sidebar-sub-label">Editorial Console</span>
-            <span class="live-sync-pill" title="Real-time live sync connected to storefront">
-              <span class="pulse-dot"></span>
+            <span class="live-dot-wrap" title="Connected to local preview server">
+              <span class="live-dot"></span>
               <span>Live Sync</span>
             </span>
           </div>
@@ -57,41 +57,114 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-group-label">Home Page Sections</div>
-        <ul class="nav-list" id="navList">
-          <li><button type="button" class="nav-item active" data-view="hero">Hero &amp; Announcement</button></li>
-          <li><button type="button" class="nav-item" data-view="collections">Signature Collections</button></li>
-          <li><button type="button" class="nav-item" data-view="bench">Assay Bench &amp; Sizing</button></li>
-          <li><button type="button" class="nav-item" data-view="heritage">Heritage &amp; Metallurgy</button></li>
-          <li><button type="button" class="nav-item" data-view="assay">XRF &amp; Material Specs</button></li>
-          <li><button type="button" class="nav-item" data-view="lookbook">Editorial Lookbook</button></li>
-          <li><button type="button" class="nav-item" data-view="guarantee">100-Year Guarantee</button></li>
-          <li><button type="button" class="nav-item" data-view="contact">Contact &amp; Concierge</button></li>
-        </ul>
-
-        <div class="nav-group-label nav-group-spaced">Catalog &amp; Inventory</div>
+        <div class="nav-group-label">Store &amp; Sales</div>
         <ul class="nav-list">
           <li>
+            <button type="button" class="nav-item nav-item-row" data-view="orders" id="ordersNavBtn">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>Orders &amp; Inquiries</span>
+              </span>
+              <span class="nav-badge" id="ordersNavBadge" hidden></span>
+            </button>
+          </li>
+          <li>
             <button type="button" class="nav-item nav-item-row" data-view="catalog" id="catalogNavBtn">
-              <span>Product Catalog</span>
-              <span class="nav-pill-staged" id="catalogNavBadge">Nonaktif</span>
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Product Catalog</span>
+              </span>
+              <span class="nav-badge is-live" id="catalogNavBadge">Live</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="nav-group-label nav-group-spaced">Website Content</div>
+        <ul class="nav-list" id="navList">
+          <li>
+            <button type="button" class="nav-item active" data-view="hero">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 15h4"/></svg>
+                <span>Hero &amp; Banner</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="collections">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                <span>Collections</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="bench">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+                <span>Assay &amp; Sizing</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="heritage">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>Heritage Story</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="assay">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-8.5V3"/></svg>
+                <span>Material Specs</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="lookbook">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5L5 21"/></svg>
+                <span>Lookbook</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="guarantee">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Guarantee &amp; Care</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="contact">
+              <span class="nav-item-main">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Contact &amp; Footer</span>
+              </span>
             </button>
           </li>
         </ul>
       </nav>
 
       <div class="sidebar-foot">
-        <div class="atelier-badge-strip">
-          <span class="dot-gold"></span>
-          <span>Sukawati Workshop Connected</span>
+        <div class="sidebar-links-label">Open Storefront</div>
+        <div class="sidebar-quick-links">
+          <a href="landing.html" target="_blank" rel="noopener" class="sidebar-link">
+            <span>Landing Page</span>
+            <svg class="nav-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <a href="catalog.html" target="_blank" rel="noopener" class="sidebar-link">
+            <span>Product Catalog</span>
+            <svg class="nav-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
         </div>
-        <a href="landing.html" target="_blank" rel="noopener" class="link-quiet live-link">
-          <span>View Live Landing Page</span>
-          <span class="arrow-glyph">↗</span>
-        </a>
-        <button type="button" class="link-quiet signout-btn" id="logoutBtn">
-          <span>Sign out</span>
-          <span class="arrow-glyph">→</span>
+        <button type="button" class="signout-btn" id="logoutBtn">
+          <span class="nav-item-main">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign out</span>
+          </span>
         </button>
       </div>
     </aside>
@@ -100,27 +173,44 @@
       <header class="topbar">
         <div class="topbar-inner">
           <div class="topbar-titles">
-            <div class="topbar-crumb">Artfuli Editorial Studio / <span id="viewCrumb">Hero</span></div>
-            <h2 class="view-title" id="viewTitle">Hero and announcement</h2>
-            <p class="view-sub" id="viewSub">First visual impression: top banner, headline, proof points and lead
-              photography.</p>
+            <div class="topbar-crumb" id="viewCrumb">Website Content / Hero &amp; Banner</div>
+            <h1 class="view-title" id="viewTitle">Hero &amp; Announcement</h1>
+            <p class="view-sub" id="viewSub">Manage the announcement bar, headline, proof points, and hero slider.</p>
           </div>
-          <div class="topbar-actions">
+
+          <div class="topbar-actions" id="contentActions">
             <span class="dirty-note" id="dirtyNote" hidden>Unsaved changes</span>
             <button type="button" class="btn btn-secondary" id="discardBtn" disabled>Discard</button>
-            <button type="button" class="btn btn-primary" id="saveBtn" disabled>Save to Live Site</button>
+            <button type="button" class="btn btn-primary" id="saveBtn" disabled>Save Changes</button>
+          </div>
+
+          <div class="topbar-actions" id="ordersActions" hidden>
+            <button type="button" class="btn btn-secondary" id="topbarRefreshOrders">Refresh</button>
+            <button type="button" class="btn btn-primary" id="topbarExportOrders">Export CSV</button>
           </div>
         </div>
       </header>
 
-      <div class="view-body" id="viewBody"></div>
+      <main class="view-body" id="viewBody"></main>
     </section>
+  </div>
+
+  <!-- Floating Save Bar (appears when content/catalog has unsaved edits) -->
+  <div class="floating-save-bar" id="floatingSaveBar" hidden role="status" aria-live="polite">
+    <div class="floating-save-info">
+      <span class="floating-save-dot"></span>
+      <span>You have unsaved changes</span>
+    </div>
+    <div class="floating-save-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="floatingDiscardBtn">Discard</button>
+      <button type="button" class="btn btn-primary btn-sm" id="floatingSaveBtn">Save Changes</button>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <input type="file" id="fileInput" accept=".webp,.jpg,.jpeg,.png" hidden>
 
-  <script src="admin.js?v=2.5"></script>
+  <script src="admin.js?v=3.3"></script>
 </body>
 
 </html>

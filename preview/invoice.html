@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Invoice | Artfuli Jewelry Atelier, Bali</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --ground-outer: #ECE8E1;
+      --border-frame: #D8D2C5;
+      --ground-primary: #F4F2EE;
+      --ground-secondary: #EAE6DF;
+      --surface: #FFFFFF;
+      --ink-primary: #141116;
+      --ink-secondary: #4E4656;
+      --brand-accent: #551F51;
+      --brand-accent-hover: #3F153C;
+      --brand-accent-text: #FAF8F5;
+      --ok: #1E6B52;
+      --pending: #8A6928;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: var(--ground-outer);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 36px 20px 72px;
+    }
+
+    .action-bar {
+      max-width: 860px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+    }
+
+    .btn-primary:hover { background-color: var(--brand-accent-hover); }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--ink-primary);
+      border-color: var(--border-frame);
+    }
+
+    .btn-secondary:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+
+    .invoice-sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border-frame);
+      border-top: 4px solid var(--brand-accent);
+      padding: 48px 52px;
+    }
+
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-frame);
+      flex-wrap: wrap;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand-emblem { width: 42px; height: 42px; object-fit: contain; }
+    .brand-wordmark { height: 38px; width: auto; object-fit: contain; }
+
+    .atelier-origin {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .inv-meta-right {
+      text-align: right;
+    }
+
+    .inv-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .inv-code {
+      font-family: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--brand-accent);
+    }
+
+    .status-stamp {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--ok);
+      color: var(--ok);
+      background: rgba(30, 107, 82, 0.06);
+    }
+
+    .status-stamp.is-pending {
+      border-color: var(--pending);
+      color: var(--pending);
+      background: rgba(138, 105, 40, 0.08);
+    }
+
+    .inv-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .info-main {
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .info-sub {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .inv-table-wrap {
+      overflow-x: auto;
+      margin: 28px 0;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .inv-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding: 10px 10px 12px 0;
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    .inv-table td {
+      padding: 14px 10px 14px 0;
+      border-bottom: 1px solid var(--border-frame);
+      vertical-align: top;
+      font-size: 0.88rem;
+    }
+
+    .inv-table th.num,
+    .inv-table td.num {
+      text-align: right;
+      padding-right: 0;
+      white-space: nowrap;
+    }
+
+    .item-title { font-weight: 600; color: var(--ink-primary); }
+    .item-sku {
+      font-family: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--brand-accent);
+      margin-top: 2px;
+    }
+    .item-spec {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .inv-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .inv-note-box {
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame);
+      padding: 16px 18px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .totals-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .total-line.grand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 2px solid var(--ink-primary);
+    }
+
+    .inv-foot {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-frame);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .empty-card {
+      max-width: 620px;
+      margin: 48px auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border-frame);
+      padding: 48px 36px;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 18px 12px 48px; }
+      .invoice-sheet { padding: 28px 22px; }
+      .inv-meta-right { text-align: left; }
+      .inv-info-grid, .inv-bottom { grid-template-columns: 1fr; gap: 20px; }
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .action-bar { display: none !important; }
+      .invoice-sheet {
+        border: none;
+        border-top: 3px solid #551F51;
+        max-width: 100%;
+        padding: 24px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="action-bar" id="actionBar">
+    <div class="action-group">
+      <a href="catalog.html" class="btn-secondary">
+        <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+        <span>Continue Shopping</span>
+      </a>
+      <a href="landing.html" class="btn-secondary">Landing Page</a>
+    </div>
+    <div class="action-group" id="invoiceActions" hidden>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="waOrderBtn">
+        <i data-lucide="message-circle" style="width: 15px; height: 15px;"></i>
+        <span>Send via WhatsApp</span>
+      </a>
+      <button type="button" class="btn-primary" onclick="window.print()">
+        <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
+        <span>Print / Save PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="empty-card" id="missingCard" hidden>
+    <h1 class="inv-title" style="margin-bottom: 10px;">Invoice Not Found</h1>
+    <p class="info-sub" style="margin-bottom: 24px;">No saved order was found for this link in your browser. Complete a checkout from the catalog to generate a digital invoice.</p>
+    <a href="catalog.html" class="btn-primary">Browse Product Catalog</a>
+  </div>
+
+  <article class="invoice-sheet" id="invoiceSheet" hidden>
+    <header class="inv-head">
+      <div>
+        <div class="brand-row">
+          <img src="images/artfuli-emblem.png" alt="Artfuli Emblem" class="brand-emblem">
+          <img src="images/artfuli-wordmark.png" alt="Artfuli Jewelry" class="brand-wordmark">
+        </div>
+        <div class="atelier-origin" id="atelierOrigin">
+          Artfuli Jewelry Atelier · Sukawati, Bali, Indonesia<br>
+          Email: sales@bali-handmade.com · XRF Batch Ledger #BALI-2026
+        </div>
+      </div>
+      <div class="inv-meta-right">
+        <h1 class="inv-title">Digital Invoice</h1>
+        <div class="inv-code" id="invNumber">INV-00000000-0000</div>
+        <div class="atelier-origin" style="margin-top: 4px;">Order: <span id="ordNumber">ORD-00000000-0000</span></div>
+        <div class="atelier-origin">Issued: <span id="invDate">—</span></div>
+        <div class="status-stamp" id="invStatusStamp">PAID · SIMULATED</div>
+      </div>
+    </header>
+
+    <section class="inv-info-grid">
+      <div>
+        <div class="info-label">Bill &amp; Ship To</div>
+        <div class="info-main" id="custName">—</div>
+        <div class="info-sub" id="custContact">—</div>
+        <div class="info-sub" id="custAddress" style="margin-top: 6px;">—</div>
+      </div>
+      <div>
+        <div class="info-label">Payment &amp; Transit</div>
+        <div class="info-main" id="payMethod">—</div>
+        <div class="info-sub" id="shipMethod" style="margin-top: 6px;">—</div>
+        <div class="info-sub">Est. Total Metal Weight: <strong id="totalWeight">0.0 g</strong></div>
+      </div>
+    </section>
+
+    <div class="inv-table-wrap">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Piece &amp; Archive SKU</th>
+            <th>Metal Finish &amp; Size</th>
+            <th class="num">Qty</th>
+            <th class="num">Unit Price</th>
+            <th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody id="invItemsBody"></tbody>
+      </table>
+    </div>
+
+    <section class="inv-bottom">
+      <div class="inv-note-box">
+        <div class="info-label" style="margin-bottom: 6px;">Atelier Notes &amp; Guarantee</div>
+        <p id="orderNotesText">No special engraving or gift notes provided.</p>
+        <p style="margin-top: 10px;">Backed by Artfuli's <strong>100-Year Structural Guarantee</strong> and XRF purity verification (92.5% Ag sterling core / 2.5 µm 18k Au vermeil).</p>
+      </div>
+      <div class="totals-box">
+        <div class="total-line"><span>Subtotal</span><span id="invSubtotal">$0 USD</span></div>
+        <div class="total-line"><span>Shipping &amp; Insurance</span><span id="invShipping">Complimentary</span></div>
+        <div class="total-line"><span>Assay Certification</span><span>Included</span></div>
+        <div class="total-line grand"><span>Grand Total</span><span id="invGrandTotal">$0 USD</span></div>
+      </div>
+    </section>
+
+    <footer class="inv-foot">
+      <span id="invFooterCopyright">© 2026 Artfuli Jewelry Atelier. Bali, Indonesia.</span>
+      <span>Thank you for supporting Balinese silversmithing heritage.</span>
+    </footer>
+  </article>
+
+  <script>
+    const ORDERS_STORAGE_KEY = "artfuli_preview_orders";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function formatDate(iso) {
+      try {
+        return new Intl.DateTimeFormat("en-GB", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        }).format(new Date(iso));
+      } catch {
+        return iso;
+      }
+    }
+
+    let siteWa = "6281234567890";
+    let currentOrder = null;
+
+    function renderInvoice(order) {
+      currentOrder = order;
+      document.getElementById("missingCard").hidden = true;
+      document.getElementById("invoiceSheet").hidden = false;
+      document.getElementById("invoiceActions").hidden = false;
+
+      document.title = `${order.invoiceNumber} | Artfuli Jewelry`;
+      document.getElementById("invNumber").textContent = order.invoiceNumber;
+      document.getElementById("ordNumber").textContent = order.orderNumber;
+      document.getElementById("invDate").textContent = formatDate(order.createdAt);
+
+      const stamp = document.getElementById("invStatusStamp");
+      const isPending = order.status === "pending_payment";
+      stamp.textContent = isPending ? "PENDING PAYMENT" : "PAID · SIMULATED";
+      stamp.classList.toggle("is-pending", isPending);
+
+      document.getElementById("custName").textContent = order.customer.name;
+      document.getElementById("custContact").textContent = `${order.customer.email} · ${order.customer.phone}`;
+      document.getElementById("custAddress").textContent = `${order.shipping.address}, ${order.shipping.city}, ${order.shipping.province} ${order.shipping.postal}, ${order.shipping.country}`;
+
+      document.getElementById("payMethod").textContent = order.paymentMethod;
+      document.getElementById("shipMethod").textContent = `${order.shipping.methodName} (${order.shipping.eta})`;
+      document.getElementById("totalWeight").textContent = `${Number(order.totalWeightGrams || 0).toFixed(1)} g`;
+
+      document.getElementById("invItemsBody").innerHTML = order.items.map((it, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <div class="item-title">${esc(it.name)}</div>
+            <div class="item-sku">${esc(it.id)}</div>
+          </td>
+          <td class="item-spec">${esc(it.alloy)}<br>${esc(it.size)}</td>
+          <td class="num">${it.qty}</td>
+          <td class="num">$${Number(it.unitPrice).toFixed(2)}</td>
+          <td class="num"><strong>$${Number(it.lineTotal).toFixed(2)}</strong></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("orderNotesText").textContent = order.notes || "No special engraving or gift notes provided.";
+      document.getElementById("invSubtotal").textContent = `$${Number(order.subtotal).toFixed(2)} USD`;
+      document.getElementById("invShipping").textContent = order.shippingCost === 0 ? "Complimentary" : `$${Number(order.shippingCost).toFixed(2)} USD`;
+      document.getElementById("invGrandTotal").textContent = `$${Number(order.grandTotal).toFixed(2)} USD`;
+
+      updateWaLink();
+    }
+
+    function updateWaLink() {
+      if (!currentOrder) return;
+      const lines = [
+        `Hello Artfuli Jewelry Atelier,`,
+        `Order confirmation for *${currentOrder.orderNumber}* (${currentOrder.invoiceNumber})`,
+        `Customer: ${currentOrder.customer.name}`,
+        `Payment: ${currentOrder.paymentMethod}`,
+        `Shipping: ${currentOrder.shipping.methodName} — ${currentOrder.shipping.city}, ${currentOrder.shipping.country}`,
+        ``,
+        ...currentOrder.items.map((it, idx) => `${idx + 1}. ${it.name} [${it.id}] (${it.alloy}, ${it.size}) x${it.qty} = $${it.lineTotal}`),
+        ``,
+        `Grand Total: $${currentOrder.grandTotal} USD`
+      ];
+      document.getElementById("waOrderBtn").href = `https://wa.me/${siteWa}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    async function syncContactFromApi() {
+      try {
+        const res = await fetch("/api/content", { cache: "no-store" });
+        if (!res.ok) return;
+        const c = await res.json();
+        const k = c.contact || {};
+        if (/^\d{8,15}$/.test(String(k.whatsapp || ""))) {
+          siteWa = String(k.whatsapp);
+          updateWaLink();
+        }
+        if (k.email || k.address) {
+          document.getElementById("atelierOrigin").innerHTML =
+            `Artfuli Jewelry Atelier · Sukawati, Bali, Indonesia<br>Email: ${esc(k.email || "sales@bali-handmade.com")} · XRF Batch Ledger #BALI-2026`;
+          if (k.address) document.getElementById("invFooterCopyright").textContent = k.address;
+        }
+      } catch {}
+    }
+
+    const orderParam = new URLSearchParams(window.location.search).get("order");
+    const orders = loadOrders();
+    const matched = orderParam ? orders.find((o) => o.orderNumber === orderParam) : orders[0];
+
+    if (matched) renderInvoice(matched);
+    else document.getElementById("missingCard").hidden = false;
+
+    syncContactFromApi();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
