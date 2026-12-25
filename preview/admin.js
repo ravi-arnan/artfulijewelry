@@ -2,6 +2,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const TOKEN_KEY = "artfuli_admin_token";
   const SEEN_ORDERS_KEY = "artfuli_admin_seen_orders";
+  const SEEN_INQUIRIES_KEY = "artfuli_admin_seen_inquiries";
 
   // =========================================================================
   // FEATURE FLAG: PRODUCT CATALOG ADMIN MODULE
@@ -12,7 +13,7 @@
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
   let content = null;
   let savedSnapshot = "";
-  let view = "hero";
+  let view = (window.location.hash === "#orders" || window.location.hash === "#inquiries") ? "orders" : "hero";
   let pendingUploadPath = null;
   let catalogFilterCategory = "all";
   let catalogFilterAlloy = "all";
@@ -24,16 +25,27 @@
   let expandedCatalog = new Set();
   let expandedOrders = new Set();
   let ordersAutoExpanded = false;
+  let inboxTab = window.location.hash === "#inquiries" ? "inquiries" : "orders";
+  let inquiries = [];
+  let inquiriesFilterStatus = "all";
+  let inquiriesSearchQuery = "";
+  let seenInquiries = loadSeenSet(SEEN_INQUIRIES_KEY);
+  let expandedInquiries = new Set();
+  let inquiriesAutoExpanded = false;
   const CHEVRON_SVG = `<svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 
-  function loadSeenOrders() {
+  function loadSeenSet(key) {
     try {
-      const raw = localStorage.getItem(SEEN_ORDERS_KEY);
+      const raw = localStorage.getItem(key);
       const parsed = raw ? JSON.parse(raw) : [];
       return new Set(Array.isArray(parsed) ? parsed : []);
     } catch {
       return new Set();
     }
+  }
+
+  function loadSeenOrders() {
+    return loadSeenSet(SEEN_ORDERS_KEY);
   }
 
   function saveSeenOrders(seen) {
@@ -45,6 +57,23 @@
     saveSeenOrders(seenOrders);
     syncOrdersBadge();
   }
+
+  function markInquiriesAsSeen() {
+    seenInquiries = new Set(inquiries.map((i) => i.id).filter(Boolean));
+    try { localStorage.setItem(SEEN_INQUIRIES_KEY, JSON.stringify([...seenInquiries])); } catch {}
+    syncOrdersBadge();
+  }
+
+  const INQUIRY_STATUS_OPTIONS = [
+    { value: "new", label: "New" },
+    { value: "reviewed", label: "Reviewed" },
+    { value: "contacted", label: "Contacted" },
+    { value: "quoted", label: "Quoted" },
+    { value: "completed", label: "Completed" },
+    { value: "archived", label: "Archived" }
+  ];
+
+  const INQUIRY_STATUS_LABEL = Object.fromEntries(INQUIRY_STATUS_OPTIONS.map((o) => [o.value, o.label]));
 
   const ORDER_STATUS_OPTIONS = [
     { value: "pending_payment", label: "Pending Payment" },
@@ -219,6 +248,12 @@
       title: "Editorial Lookbook",
       sub: "Manage lookbook captions and gallery photography.",
       render: renderLookbook
+    },
+    bespoke: {
+      crumb: "Website Content / Services & Bespoke",
+      title: "Services & Bespoke Portfolio",
+      sub: "Upload your company's custom CAD & casting examples displayed in the Services / Bespoke section.",
+      render: renderBespoke
     },
     guarantee: {
       crumb: "Website Content / Guarantee & Care",
@@ -448,6 +483,65 @@
         </div>`);
     }).join("");
     return head + plates;
+  }
+
+  /* ---------- 6b. Services & Bespoke Portfolio ---------- */
+  const MAX_BESPOKE_EXAMPLES = 6;
+  function ensureBespoke() {
+    if (!content.bespoke || typeof content.bespoke !== "object") {
+      content.bespoke = {
+        heading: "Bespoke 3D CAD and Casting",
+        intro: "Beyond our ready-to-wear archive, Artfuli opens its Bali atelier to private collectors and independent jewelry houses worldwide. Send us a sketch, heirloom reference, or technical specification to initiate a custom commission.",
+        examples: [
+          { image: "images/cad-design.jpg", caption: "Precision 3D CAD geometry with exact stone-seat tolerances." },
+          { image: "images/cad-printing.jpg", caption: "Micro-layer castable resin printing for direct silver or gold investment." }
+        ]
+      };
+    }
+    if (!Array.isArray(content.bespoke.examples)) content.bespoke.examples = [];
+    return content.bespoke;
+  }
+
+  function renderBespoke() {
+    const bespoke = ensureBespoke();
+    const examples = bespoke.examples;
+    const head = card(
+      "Services Section Header",
+      "Heading and description shown on the left side of the Bespoke & Custom Inquiry section on landing.html.",
+      `<div class="grid-2">
+        ${fText("bespoke.heading", "Section Heading", { wide: true, value: bespoke.heading })}
+        ${fText("bespoke.intro", "Introductory Copy", { rows: 3, wide: true, value: bespoke.intro })}
+      </div>`
+    );
+
+    const addBtn = `<div class="card-tools"><button type="button" class="mini-btn mini-btn-accent" data-action="bespoke-add"${examples.length >= MAX_BESPOKE_EXAMPLES ? " disabled" : ""}>+ Add Example (${examples.length}/${MAX_BESPOKE_EXAMPLES})</button></div>`;
+    const itemsHtml = examples.map((ex, i) => {
+      const p = `bespoke.examples.${i}`;
+      const tools = `<div class="card-tools">
+        <button type="button" class="mini-btn" data-action="bespoke-up" data-index="${i}"${i === 0 ? " disabled" : ""}>Move up</button>
+        <button type="button" class="mini-btn" data-action="bespoke-down" data-index="${i}"${i === examples.length - 1 ? " disabled" : ""}>Move down</button>
+        <button type="button" class="mini-btn mini-btn-danger" data-action="bespoke-remove" data-index="${i}"${examples.length <= 1 ? " disabled" : ""}>Remove</button>
+      </div>`;
+      return `<div class="subcard">
+        <div class="subcard-head">
+          <span class="subcard-title">Design Example 0${i + 1}</span>
+          ${tools}
+        </div>
+        <div class="grid-2">
+          ${fImage(`${p}.image`, "Company Design / CAD Photo", { value: ex.image })}
+          ${fText(`${p}.caption`, "Caption", { rows: 2, wide: true, value: ex.caption })}
+        </div>
+      </div>`;
+    }).join("");
+
+    const galleryCard = card(
+      "Design & Casting Examples",
+      `Upload your own jewelry CAD renders, wax prints, or finished bespoke pieces. ${examples.length} of ${MAX_BESPOKE_EXAMPLES} examples active.`,
+      `<div class="subcard-stack">${itemsHtml}</div>`,
+      addBtn
+    );
+
+    return head + galleryCard;
   }
 
   /* ---------- 7. Guarantee & Care ---------- */
@@ -783,7 +877,249 @@
     toast("Orders CSV exported.", "ok");
   }
 
+  function renderInboxSubtabs() {
+    const unreadOrders = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
+    const unreadInq = inquiries.filter((i) => i.id && !seenInquiries.has(i.id)).length;
+    return `<div class="inbox-subtabs" role="tablist" aria-label="Orders and Inquiries tabs">
+      <button type="button" class="inbox-subtab${inboxTab === "orders" ? " is-active" : ""}" data-action="inbox-tab" data-tab="orders" role="tab" aria-selected="${inboxTab === "orders"}">
+        <span>Checkout Orders</span>
+        <span class="inbox-subtab-count${unreadOrders > 0 && inboxTab !== "orders" ? " is-unread" : ""}">${unreadOrders > 0 && inboxTab !== "orders" ? `${unreadOrders} New` : orders.length}</span>
+      </button>
+      <button type="button" class="inbox-subtab${inboxTab === "inquiries" ? " is-active" : ""}" data-action="inbox-tab" data-tab="inquiries" role="tab" aria-selected="${inboxTab === "inquiries"}">
+        <span>Custom Inquiries</span>
+        <span class="inbox-subtab-count${unreadInq > 0 && inboxTab !== "inquiries" ? " is-unread" : ""}">${unreadInq > 0 && inboxTab !== "inquiries" ? `${unreadInq} New` : inquiries.length}</span>
+      </button>
+    </div>`;
+  }
+
+  function exportInquiriesCsv() {
+    if (!inquiries.length) return toast("No inquiries available to export.", "error");
+    const headers = [
+      "Inquiry ID", "Date", "Status", "Name", "Email", "Phone / WhatsApp",
+      "Commission Category", "Target Metal", "Project Notes", "Reference Image", "Source", "Admin Notes"
+    ];
+    const rows = inquiries.map((i) => [
+      i.id, i.createdAt, i.status, i.name, i.email, i.phone,
+      i.commissionType, i.metal, i.notes, i.referenceImage || "", i.source, i.adminNotes || ""
+    ].map(csvSafe).join(","));
+    const csv = [headers.map(csvSafe).join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `artfuli-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("Inquiries CSV exported.", "ok");
+  }
+
+  const markingInquiries = new Set();
+  async function markInquiryReviewed(inqId) {
+    if (!inqId || !token || markingInquiries.has(inqId)) return;
+    const target = inquiries.find((i) => i.id === inqId);
+    if (!target || target.status !== "new") return;
+    markingInquiries.add(inqId);
+    try {
+      const { res, data } = await api(`/api/inquiries/${encodeURIComponent(inqId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "reviewed" })
+      });
+      if (res.status === 401) return handleExpired();
+      if (res.ok && data.inquiry) {
+        const idx = inquiries.findIndex((i) => i.id === inqId);
+        if (idx >= 0) inquiries[idx] = data.inquiry;
+        seenInquiries.add(inqId);
+        try { localStorage.setItem(SEEN_INQUIRIES_KEY, JSON.stringify([...seenInquiries])); } catch {}
+        syncOrdersBadge();
+        if (view === "orders" && inboxTab === "inquiries") render();
+      }
+    } finally {
+      markingInquiries.delete(inqId);
+    }
+  }
+
+  function renderInquiries() {
+    if (!inquiriesAutoExpanded && inquiries.length > 0) {
+      const firstId = inquiries[0].id;
+      expandedInquiries.add(firstId);
+      inquiriesAutoExpanded = true;
+      if (inquiries[0].status === "new") setTimeout(() => markInquiryReviewed(firstId), 0);
+    }
+
+    const newCount = inquiries.filter((i) => i.status === "new").length;
+    const activeCount = inquiries.filter((i) => i.status === "contacted" || i.status === "quoted").length;
+    const completedCount = inquiries.filter((i) => i.status === "completed").length;
+
+    const statsBar = `
+      <div class="grid-4">
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Total Inquiries</span>
+          <span class="catalog-stat-value">${inquiries.length}</span>
+          <span class="catalog-stat-note">Custom commission requests</span>
+        </div>
+        <div class="catalog-stat-card${newCount > 0 ? " is-warn" : ""}">
+          <span class="catalog-stat-label">New Requests</span>
+          <span class="catalog-stat-value">${newCount}</span>
+          <span class="catalog-stat-note">Awaiting first reply</span>
+        </div>
+        <div class="catalog-stat-card is-accent">
+          <span class="catalog-stat-label">Contacted / Quoted</span>
+          <span class="catalog-stat-value">${activeCount}</span>
+          <span class="catalog-stat-note">Active consultations</span>
+        </div>
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Completed</span>
+          <span class="catalog-stat-value">${completedCount}</span>
+          <span class="catalog-stat-note">Closed commissions</span>
+        </div>
+      </div>`;
+
+    const chipData = [
+      { value: "all", label: "All", count: inquiries.length },
+      ...INQUIRY_STATUS_OPTIONS.map((opt) => ({
+        value: opt.value,
+        label: opt.label,
+        count: inquiries.filter((i) => i.status === opt.value).length
+      }))
+    ];
+    const chipsHtml = chipData
+      .filter((c) => c.value === "all" || c.count > 0 || c.value === inquiriesFilterStatus)
+      .map((c) => `<button type="button" class="status-chip${c.value === inquiriesFilterStatus ? " is-active" : ""}" data-action="inquiry-status-chip" data-status="${esc(c.value)}">
+        <span>${esc(c.label)}</span>
+        <span class="status-chip-count">${c.count}</span>
+      </button>`).join("");
+
+    const filterBar = `
+      <div class="orders-filter-bar">
+        <div class="orders-search-row">
+          <label class="field">
+            <input type="search" id="inquiriesSearchInput" autocomplete="off" placeholder="Search by INQ-#, name, email, metal, or brief..." aria-label="Search inquiries" value="${esc(inquiriesSearchQuery)}">
+          </label>
+        </div>
+        <div class="status-chips" role="tablist" aria-label="Filter inquiries by status">${chipsHtml}</div>
+      </div>`;
+
+    const q = inquiriesSearchQuery.trim().toLowerCase();
+    const visible = inquiries.filter((i) => {
+      if (inquiriesFilterStatus !== "all" && i.status !== inquiriesFilterStatus) return false;
+      if (!q) return true;
+      const hay = [
+        i.id, i.name, i.email, i.phone, i.commissionType, i.metal, i.notes, i.adminNotes
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    const listHtml = visible.length === 0
+      ? `<div class="empty-state">
+           <div class="empty-state-title">${inquiries.length === 0 ? "No Custom Inquiries Yet" : "No Matching Inquiries"}</div>
+           <p class="empty-state-desc">${inquiries.length === 0 ? "Custom commission briefs submitted from the Bespoke section on landing.html will appear here automatically." : "Try clearing your search or selecting another status tab."}</p>
+           ${(inquiriesSearchQuery || inquiriesFilterStatus !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="inquiry-status-chip" data-status="all">Show All Inquiries</button>` : ""}
+         </div>`
+      : visible.map((inq) => {
+          const inqId = esc(inq.id);
+          const isOpen = expandedInquiries.has(inq.id);
+          const statusLabel = INQUIRY_STATUS_LABEL[inq.status] || inq.status;
+          const statusOpts = INQUIRY_STATUS_OPTIONS.map((opt) =>
+            `<option value="${esc(opt.value)}"${opt.value === inq.status ? " selected" : ""}>${esc(opt.label)}</option>`
+          ).join("");
+          const waDigits = String(inq.phone || "").replace(/\D/g, "");
+          const replyText = encodeURIComponent(
+            `Hello ${inq.name || ""}, thank you for your custom commission inquiry (${inq.id}) for "${inq.commissionType}" in ${inq.metal}. Our Bali atelier team would love to discuss your project.`
+          );
+          const mailSubject = encodeURIComponent(`Re: Custom Commission Inquiry ${inq.id} — Artfuli Jewelry`);
+
+          const safeRefImg = /^images\/uploads\/inquiries\/[a-z0-9-]+\.(webp|jpg|jpeg|png)$/.test(String(inq.referenceImage || ""))
+            ? inq.referenceImage
+            : "";
+
+          return `<section class="acc-card${isOpen ? " is-open" : ""}" data-inquiry-card="${inqId}">
+            <button type="button" class="acc-summary" data-action="inquiry-toggle" data-inquiry="${inqId}" aria-expanded="${isOpen}">
+              <div class="acc-summary-left">
+                <div class="acc-info">
+                  <div class="acc-title">${inqId} · ${esc(inq.name || "Client")}</div>
+                  <div class="acc-meta">
+                    <span class="order-status-pill is-${esc(inq.status)}">${esc(statusLabel)}</span>
+                    <span>${esc(formatOrderDate(inq.createdAt))}</span>
+                    <span>${esc(inq.commissionType || "Bespoke")}</span>
+                    ${safeRefImg ? `<span class="sku-pill">Has Photo</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="acc-summary-right">
+                <div class="acc-price-col">
+                  <div class="acc-subprice">${esc(inq.metal || "")}</div>
+                </div>
+                <span class="acc-toggle-pill">
+                  <span>${isOpen ? "Hide" : "Review"}</span>
+                  ${CHEVRON_SVG}
+                </span>
+              </div>
+            </button>
+
+            ${isOpen ? `<div class="acc-body">
+              <div class="order-meta-grid">
+                <div>
+                  <div class="order-meta-label">Client Contact</div>
+                  <div><strong>${esc(inq.name || "—")}</strong></div>
+                  <div>${esc(inq.email || "—")}</div>
+                  <div>${esc(inq.phone || "—")}</div>
+                </div>
+                <div>
+                  <div class="order-meta-label">Commission Specification</div>
+                  <div><strong>${esc(inq.commissionType || "—")}</strong></div>
+                  <div>Target Metal: ${esc(inq.metal || "—")}</div>
+                  <div class="field-hint">Source: ${esc(inq.source || "landing_bespoke")}</div>
+                </div>
+              </div>
+
+              <div class="inquiry-brief-box">
+                <div class="order-meta-label" style="margin-bottom: 6px;">Project Brief &amp; Dimensions</div>
+                ${esc(inq.notes || "—")}
+              </div>
+
+              ${safeRefImg ? `<div class="inquiry-ref-box">
+                <a href="/${esc(safeRefImg)}" target="_blank" rel="noopener noreferrer">
+                  <img src="/${esc(safeRefImg)}" alt="Client reference sketch" class="inquiry-ref-thumb">
+                </a>
+                <div class="inquiry-ref-meta">
+                  <div class="order-meta-label" style="margin-bottom: 0;">Client Reference Sketch / Photo</div>
+                  <span class="field-hint">${esc(safeRefImg.split("/").pop())}</span>
+                  <a href="/${esc(safeRefImg)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Open Full Size ↗</a>
+                </div>
+              </div>` : ""}
+
+              <div class="card-divider">
+                <div class="card-divider-label">Status &amp; Internal Follow-Up Notes</div>
+                <div class="inquiry-form-grid">
+                  <label class="field">
+                    <span class="field-label">Inquiry Status</span>
+                    <select data-inq-field="status">${statusOpts}</select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Internal Notes (Private to Admin)</span>
+                    <textarea data-inq-field="adminNotes" rows="2" placeholder="Quote estimate, CAD progress, or follow-up reminder...">${esc(inq.adminNotes || "")}</textarea>
+                  </label>
+                </div>
+
+                <div class="order-action-footer">
+                  <div class="order-action-left">
+                    ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${replyText}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Reply ↗</a>` : ""}
+                    ${inq.email ? `<a href="mailto:${encodeURIComponent(inq.email)}?subject=${mailSubject}&body=${replyText}" class="mini-btn">Email Reply ↗</a>` : ""}
+                    <button type="button" class="btn-danger-ghost" data-action="inquiry-delete" data-inquiry="${inqId}">Delete Inquiry</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="inquiry-save" data-inquiry="${inqId}">Save Update</button>
+                </div>
+              </div>
+            </div>` : ""}
+          </section>`;
+        }).join("");
+
+    return renderInboxSubtabs() + statsBar + filterBar + listHtml;
+  }
+
   function renderOrders() {
+    if (inboxTab === "inquiries") return renderInquiries();
     if (!ordersAutoExpanded && orders.length > 0) {
       expandedOrders.add(orders[0].orderNumber);
       ordersAutoExpanded = true;
@@ -959,6 +1295,7 @@
 
                 <div class="order-action-footer">
                   <div class="order-action-left">
+                    <a href="invoice.html?order=${encodeURIComponent(o.orderNumber)}&amp;source=admin" class="mini-btn" data-action="order-invoice" data-order="${ordId}">View Invoice</a>
                     ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Customer ↗</a>` : ""}
                     <button type="button" class="btn-danger-ghost" data-action="order-delete" data-order="${ordId}">Delete Order</button>
                   </div>
@@ -969,7 +1306,7 @@
           </section>`;
         }).join("");
 
-    return statsBar + filterBar + listHtml;
+    return renderInboxSubtabs() + statsBar + filterBar + listHtml;
   }
 
   async function loadOrders({ silent = false } = {}) {
@@ -985,13 +1322,28 @@
     return false;
   }
 
+  async function loadInquiries({ silent = false } = {}) {
+    if (!token) return;
+    const { res, data } = await api("/api/inquiries");
+    if (res.status === 401) return handleExpired();
+    if (res.ok && Array.isArray(data.inquiries)) {
+      inquiries = data.inquiries;
+      syncOrdersBadge();
+      return true;
+    }
+    if (!silent) toast(data.error || "Could not load inquiries from server.", "error");
+    return false;
+  }
+
   function syncOrdersBadge() {
     const badge = $("#ordersNavBadge");
     if (!badge) return;
-    const unread = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
-    if (unread > 0) {
+    const unreadOrders = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
+    const unreadInq = inquiries.filter((i) => i.id && !seenInquiries.has(i.id)).length;
+    const totalUnread = unreadOrders + unreadInq;
+    if (totalUnread > 0) {
       badge.hidden = false;
-      badge.textContent = `${unread} New`;
+      badge.textContent = `${totalUnread} New`;
       badge.classList.remove("is-live");
     } else {
       badge.hidden = true;
@@ -1117,6 +1469,16 @@
       render();
       return;
     }
+    if (el.id === "inquiriesSearchInput") {
+      inquiriesSearchQuery = el.value;
+      render();
+      const input = $("#inquiriesSearchInput");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+      return;
+    }
 
     const path = el.dataset.path;
     if (!path) return;
@@ -1157,6 +1519,19 @@
         const j = action === "slide-up" ? i - 1 : i + 1;
         if (j < 0 || j >= slides.length) return;
         [slides[i], slides[j]] = [slides[j], slides[i]];
+      }
+      render();
+    } else if (action.startsWith("bespoke-")) {
+      const examples = ensureBespoke().examples;
+      const i = Number(btn.dataset.index);
+      if (action === "bespoke-add" && examples.length < MAX_BESPOKE_EXAMPLES) {
+        examples.push({ image: "images/cad-design.jpg", caption: "New custom design example." });
+      } else if (action === "bespoke-remove" && examples.length > 1) {
+        examples.splice(i, 1);
+      } else if (action === "bespoke-up" || action === "bespoke-down") {
+        const j = action === "bespoke-up" ? i - 1 : i + 1;
+        if (j < 0 || j >= examples.length) return;
+        [examples[i], examples[j]] = [examples[j], examples[i]];
       }
       render();
     } else if (action === "move-up" || action === "move-down") {
@@ -1213,6 +1588,74 @@
         expandedCatalog.clear();
       }
       render();
+    } else if (action === "inbox-tab") {
+      const next = btn.dataset.tab === "inquiries" ? "inquiries" : "orders";
+      inboxTab = next;
+      if (next === "orders") {
+        loadOrders().then((ok) => {
+          if (ok) markOrdersAsSeen();
+          render();
+        });
+      } else {
+        loadInquiries().then((ok) => {
+          if (ok) markInquiriesAsSeen();
+          render();
+        });
+      }
+    } else if (action === "inquiry-toggle") {
+      const inqId = btn.dataset.inquiry;
+      if (!inqId) return;
+      if (expandedInquiries.has(inqId)) {
+        expandedInquiries.delete(inqId);
+        render();
+      } else {
+        expandedInquiries.add(inqId);
+        render();
+        markInquiryReviewed(inqId);
+      }
+    } else if (action === "inquiry-status-chip") {
+      inquiriesFilterStatus = btn.dataset.status || "all";
+      if (inquiriesFilterStatus === "all" && btn.classList.contains("btn")) inquiriesSearchQuery = "";
+      render();
+    } else if (action === "inquiry-save") {
+      const inqId = btn.dataset.inquiry;
+      const cardEl = btn.closest("[data-inquiry-card]");
+      if (!inqId || !cardEl) return;
+      const status = cardEl.querySelector('[data-inq-field="status"]').value;
+      const adminNotes = cardEl.querySelector('[data-inq-field="adminNotes"]').value;
+      btn.disabled = true;
+      api(`/api/inquiries/${encodeURIComponent(inqId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, adminNotes })
+      }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          btn.disabled = false;
+          return toast(data.error || "Failed to update inquiry", "error");
+        }
+        const idx = inquiries.findIndex((i) => i.id === inqId);
+        if (idx >= 0) inquiries[idx] = data.inquiry;
+        render();
+        toast(`Inquiry ${inqId} updated.`, "ok");
+      });
+    } else if (action === "inquiry-delete") {
+      const inqId = btn.dataset.inquiry;
+      if (!inqId || !confirm(`Delete inquiry ${inqId}?`)) return;
+      api(`/api/inquiries/${encodeURIComponent(inqId)}`, { method: "DELETE" }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) return toast(data.error || "Failed to delete inquiry", "error");
+        inquiries = inquiries.filter((i) => i.id !== inqId);
+        render();
+        toast(`Inquiry ${inqId} deleted.`, "ok");
+      });
+    } else if (action === "order-invoice") {
+      const ordId = btn.dataset.order;
+      const ord = orders.find((o) => o.orderNumber === ordId);
+      if (ord) {
+        try { localStorage.setItem("artfuli_preview_admin_invoice", JSON.stringify(ord)); } catch {}
+      }
+      // allow default link navigation to open invoice.html in a new tab
     } else if (action === "order-toggle") {
       const ordId = btn.dataset.order;
       if (!ordId) return;
@@ -1251,18 +1694,43 @@
         }
         const idx = orders.findIndex((o) => o.orderNumber === ordId);
         if (idx >= 0) orders[idx] = data.order;
-        render();
-        toast(`Order ${ordId} updated.`, "ok");
+        const adj = data.stockAdjusted;
+        const after = adj && !isDirty() ? loadContent().catch(() => {}) : Promise.resolve();
+        after.then(() => {
+          render();
+          if (adj && adj.action === "restored") {
+            toast(`Order ${ordId} cancelled — ${adj.units} pcs restored to stock.`, "ok");
+          } else if (adj && adj.action === "deducted") {
+            toast(`Order ${ordId} reopened — ${adj.units} pcs deducted from stock.`, "ok");
+          } else {
+            toast(`Order ${ordId} updated.`, "ok");
+          }
+        });
       });
     } else if (action === "order-delete") {
       const ordId = btn.dataset.order;
-      if (!ordId || !confirm(`Delete order ${ordId} from preview records?`)) return;
+      const ord = orders.find((o) => o.orderNumber === ordId);
+      if (!ordId || !ord) return;
+      const willRestore = !ord.stockRestored && ord.stockDeducted !== false &&
+        ord.status !== "cancelled" && ord.status !== "shipped" && ord.status !== "completed";
+      const confirmMsg = willRestore
+        ? `Delete order ${ordId}? Because it has not been shipped, its item stock will be restored automatically.`
+        : `Delete order ${ordId} from preview records? Stock will not be changed.`;
+      if (!confirm(confirmMsg)) return;
       api(`/api/orders/${encodeURIComponent(ordId)}`, { method: "DELETE" }).then(({ res, data }) => {
         if (res.status === 401) return handleExpired();
         if (!res.ok) return toast(data.error || "Failed to delete order", "error");
         orders = orders.filter((o) => o.orderNumber !== ordId);
-        render();
-        toast(`Order ${ordId} deleted.`, "ok");
+        const after = data.stockRestored && !isDirty() ? loadContent().catch(() => {}) : Promise.resolve();
+        after.then(() => {
+          render();
+          toast(
+            data.stockRestored
+              ? `Order ${ordId} deleted — ${data.restoredUnits} pcs restored to stock.`
+              : `Order ${ordId} deleted.`,
+            "ok"
+          );
+        });
       });
     }
   });
@@ -1295,8 +1763,9 @@
     b.addEventListener("click", async () => {
       view = b.dataset.view;
       if (view === "orders") {
-        const ok = await loadOrders();
-        if (ok) markOrdersAsSeen();
+        const [okOrd, okInq] = await Promise.all([loadOrders(), loadInquiries()]);
+        if (inboxTab === "orders" && okOrd) markOrdersAsSeen();
+        if (inboxTab === "inquiries" && okInq) markInquiriesAsSeen();
       }
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1345,15 +1814,26 @@
   const topbarExportOrders = $("#topbarExportOrders");
   if (topbarRefreshOrders) {
     topbarRefreshOrders.addEventListener("click", () => {
-      loadOrders().then((ok) => {
-        if (ok && view === "orders") markOrdersAsSeen();
-        render();
-        if (ok) toast("Orders refreshed.", "ok");
-      });
+      if (inboxTab === "inquiries") {
+        loadInquiries().then((ok) => {
+          if (ok && view === "orders") markInquiriesAsSeen();
+          render();
+          if (ok) toast("Inquiries refreshed.", "ok");
+        });
+      } else {
+        loadOrders().then((ok) => {
+          if (ok && view === "orders") markOrdersAsSeen();
+          render();
+          if (ok) toast("Orders refreshed.", "ok");
+        });
+      }
     });
   }
   if (topbarExportOrders) {
-    topbarExportOrders.addEventListener("click", exportOrdersCsv);
+    topbarExportOrders.addEventListener("click", () => {
+      if (inboxTab === "inquiries") exportInquiriesCsv();
+      else exportOrdersCsv();
+    });
   }
 
   $("#logoutBtn").addEventListener("click", async () => {
@@ -1385,7 +1865,11 @@
         token = data.token;
         sessionStorage.setItem(TOKEN_KEY, token);
         await loadContent();
-        await loadOrders();
+        await Promise.all([loadOrders(), loadInquiries()]);
+        if (view === "orders") {
+          if (inboxTab === "inquiries") markInquiriesAsSeen();
+          else markOrdersAsSeen();
+        }
         showConsole();
       }
     } catch {
@@ -1402,13 +1886,15 @@
 
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState !== "visible" || !token || $("#console").hidden) return;
-    const prevCount = orders.length;
-    const prevSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
-    const ok = await loadOrders({ silent: true });
-    if (!ok) return;
-    const nextSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
-    if (view === "orders" && (orders.length !== prevCount || nextSig !== prevSig)) {
-      markOrdersAsSeen();
+    const prevOrdSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
+    const prevInqSig = inquiries.map((i) => `${i.id}:${i.status}:${i.updatedAt || ""}`).join("|");
+    const [okOrd, okInq] = await Promise.all([loadOrders({ silent: true }), loadInquiries({ silent: true })]);
+    const nextOrdSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
+    const nextInqSig = inquiries.map((i) => `${i.id}:${i.status}:${i.updatedAt || ""}`).join("|");
+    const changed = (okOrd && nextOrdSig !== prevOrdSig) || (okInq && nextInqSig !== prevInqSig);
+    if (view === "orders" && changed) {
+      if (inboxTab === "inquiries" && okInq) markInquiriesAsSeen();
+      else if (inboxTab === "orders" && okOrd) markOrdersAsSeen();
       render();
     }
   });
@@ -1424,7 +1910,11 @@
       if (res.ok) {
         try {
           await loadContent();
-          await loadOrders();
+          await Promise.all([loadOrders(), loadInquiries()]);
+          if (view === "orders") {
+            if (inboxTab === "inquiries") markInquiriesAsSeen();
+            else markOrdersAsSeen();
+          }
           return showConsole();
         } catch {
           showLogin("Could not load content. Sign in again to retry.");

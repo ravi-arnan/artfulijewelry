@@ -215,6 +215,14 @@
     }
 
     .btn-primary:hover { background-color: var(--brand-accent-hover); }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
     .btn-secondary {
       display: inline-flex;
@@ -876,6 +884,11 @@
       "AJ-MEN-019": 15.2,
       "AJ-VRM-031": 44.0
     };
+    let catalogStocks = {};
+
+    function getSelectedQtyForSku(sku) {
+      return getSelectedItems().reduce((sum, it) => (it.id === sku ? sum + Number(it.qty || 1) : sum), 0);
+    }
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const safeImg = (p) => (/^(images\/[\w./-]+|https?:\/\/[^\s"'<>]+)$/.test(String(p || "").trim()) ? String(p).trim() : "images/bench-signet.webp");
@@ -959,6 +972,16 @@
 
     window.updateQty = function(origIdx, delta) {
       if (!allCartItems[origIdx]) return;
+      if (delta > 0) {
+        const sku = allCartItems[origIdx].id;
+        const maxStock = catalogStocks[sku];
+        if (typeof maxStock === "number" && getSelectedQtyForSku(sku) + delta > maxStock) {
+          return showError(maxStock <= 0
+            ? `${allCartItems[origIdx].name} (${sku}) is currently out of stock.`
+            : `Only ${maxStock} pcs of ${allCartItems[origIdx].name} (${sku}) available in stock.`);
+        }
+      }
+      document.getElementById("formError").hidden = true;
       allCartItems[origIdx].qty += delta;
       if (allCartItems[origIdx].qty <= 0) allCartItems.splice(origIdx, 1);
       saveList(CART_STORAGE_KEY, allCartItems);
@@ -1014,22 +1037,32 @@
         ? `<p class="caption-note" style="margin-bottom: 12px; font-size: 0.78rem;">${unselectedCount} other bag item${unselectedCount === 1 ? "" : "s"} remain saved in your Bag for later.</p>`
         : "";
 
-      document.getElementById("summaryItems").innerHTML = keptNote + selectedEntries.map(({ item: it, origIdx }) => `
+      document.getElementById("summaryItems").innerHTML = keptNote + selectedEntries.map(({ item: it, origIdx }) => {
+        const maxStock = catalogStocks[it.id];
+        const qtyForSku = getSelectedQtyForSku(it.id);
+        const hasStockInfo = typeof maxStock === "number";
+        const atStockCap = hasStockInfo && qtyForSku >= maxStock;
+        const overStock = hasStockInfo && qtyForSku > maxStock;
+        const stockHint = overStock
+          ? `<div style="font-size: 0.72rem; color: #9B2C2C; margin-top: 4px; font-weight: 600;">${maxStock <= 0 ? "Out of stock — remove to continue" : `Exceeds stock (${maxStock} left)`}</div>`
+          : (hasStockInfo && maxStock <= 3 ? `<div style="font-size: 0.72rem; color: #8A6928; margin-top: 4px;">Only ${maxStock} left in stock</div>` : "");
+        return `
         <div class="summary-item">
           <img src="${esc(safeImg(it.img))}" alt="${esc(it.name)}" class="summary-thumb">
           <div>
             <div class="summary-name">${esc(it.name)}</div>
             <div class="summary-spec">${esc(it.id)}<br>${esc(it.alloy)}<br>${esc(it.size)}</div>
+            ${stockHint}
             <div class="summary-qty-row">
               <button type="button" class="qty-btn" onclick="updateQty(${origIdx}, -1)" aria-label="Decrease quantity">&minus;</button>
               <span style="font-size: 0.84rem; min-width: 16px; text-align: center;">${it.qty}</span>
-              <button type="button" class="qty-btn" onclick="updateQty(${origIdx}, 1)" aria-label="Increase quantity">+</button>
+              <button type="button" class="qty-btn" onclick="updateQty(${origIdx}, 1)" aria-label="Increase quantity"${atStockCap ? " disabled" : ""}>+</button>
               <button type="button" class="summary-remove" onclick="removeItem(${origIdx})">Remove</button>
             </div>
           </div>
           <div class="summary-price">$${Number(it.price || 0) * Number(it.qty || 1)} USD</div>
         </div>
-      `).join("");
+      `; }).join("");
     }
 
     function showError(msg) {
@@ -1126,10 +1159,14 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(order)
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.order) Object.assign(order, data.order);
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          if (submitBtn) submitBtn.disabled = false;
+          await syncWeightsFromApi();
+          return showError(data.error || "Could not complete your order. Please review your items and try again.");
         }
+        if (data && data.order) Object.assign(order, data.order);
       } catch {
         // Offline/static fallback: order still persisted in localStorage
       }
@@ -1151,6 +1188,7 @@
         if (c.catalog && Array.isArray(c.catalog.items)) {
           c.catalog.items.forEach((it) => {
             if (it.sku && typeof it.baseWeight === "number") catalogWeights[it.sku] = it.baseWeight;
+            if (it.sku && typeof it.stock === "number") catalogStocks[it.sku] = it.stock;
           });
           renderSummary();
         }

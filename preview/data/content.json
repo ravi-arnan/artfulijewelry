@@ -146,7 +146,7 @@
         "image": "images/bench-earrings.webp",
         "hoverImage": "images/edition-earrings.webp",
         "description": "Sculptural openwork drops with traditional Balinese jawan micro-granulation and hypoallergenic posts.",
-        "stock": 8
+        "stock": 7
       },
       {
         "sku": "AJ-CUF-004",
@@ -165,7 +165,7 @@
         "image": "images/bench-cuff.webp",
         "hoverImage": "images/edition-cuffs.webp",
         "description": "Cold-hammered solid ingot wrist cuff tension-forged for structural permanence.",
-        "stock": 3
+        "stock": 2
       },
       {
         "sku": "AJ-MEN-019",
@@ -203,7 +203,7 @@
         "image": "images/lookbook-plate-1.webp",
         "hoverImage": "images/lookbook-hero-2.webp",
         "description": "Curated ceremonial vermeil pairing featuring heavy 2.5-micron 18k electro-bonding over a recycled 925 core.",
-        "stock": 0
+        "stock": 2
       }
     ]
   },
@@ -343,6 +343,20 @@
     "recycledDesc": "We refine and alloy certified recycled Indonesian silver and gold granules in-house, reducing primary mining impact while maintaining 99.9% base bullion purity prior to alloying.",
     "renewalTitle": "Vermeil Renewal Service",
     "renewalDesc": "Every collector receives lifetime access to ultrasonic cleaning, river-agate repolishing, and at-cost 2.5-micron 18k gold re-vermeil servicing at our Bali atelier."
+  },
+  "bespoke": {
+    "heading": "Bespoke 3D CAD and Casting",
+    "intro": "Beyond our ready-to-wear archive, Artfuli opens its Bali atelier to private collectors and independent jewelry houses worldwide. Send us a sketch, heirloom reference, or technical specification to initiate a custom commission.",
+    "examples": [
+      {
+        "image": "images/cad-design.jpg",
+        "caption": "Precision 3D CAD geometry with exact stone-seat tolerances."
+      },
+      {
+        "image": "images/cad-printing.jpg",
+        "caption": "Micro-layer castable resin printing for direct silver or gold investment."
+      }
+    ]
   },
   "contact": {
     "whatsapp": "6281234567890",

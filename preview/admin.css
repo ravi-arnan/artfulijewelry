@@ -1215,6 +1215,137 @@ code {
   box-shadow: var(--shadow-sm);
 }
 
+.inbox-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.inbox-subtab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background var(--t), color var(--t), box-shadow var(--t);
+}
+
+.inbox-subtab:hover {
+  color: var(--ink);
+}
+
+.inbox-subtab.is-active {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.inbox-subtab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: var(--bg-hover);
+  color: var(--ink-secondary);
+}
+
+.inbox-subtab.is-active .inbox-subtab-count {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.inbox-subtab-count.is-unread {
+  background: var(--gold);
+  color: #17131B;
+}
+
+.order-status-pill.is-new {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.order-status-pill.is-reviewed {
+  background: var(--bg-hover);
+  color: var(--ink-secondary);
+}
+
+.order-status-pill.is-contacted,
+.order-status-pill.is-quoted {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.order-status-pill.is-archived {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.inquiry-brief-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13.5px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.inquiry-ref-box {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.inquiry-ref-thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.inquiry-ref-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.inquiry-form-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .inquiry-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .orders-search-row {
   display: flex;
   align-items: center;

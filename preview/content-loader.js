@@ -20,6 +20,10 @@
     if (alt) el.alt = alt;
   };
   const safeUrl = (u) => typeof u === "string" && /^(#[\w-]*|https?:\/\/[^\s]+)$/.test(u.trim());
+  const safeImg = (p) => {
+    const s = String(p || "").trim();
+    return /^(images\/[\w./-]+|https?:\/\/[^\s"'<>]+)$/.test(s) ? s : "";
+  };
 
   /* 1. Announcement */
   const a = c.announcement || {};
@@ -158,7 +162,32 @@
     text($("p.caption-note", plate), item.caption);
   });
 
-  /* 8. Guarantee & Provenance */
+  /* 8. Bespoke & Services Portfolio */
+  const bespoke = c.bespoke || {};
+  text($("#cad-heading"), bespoke.heading);
+  text($("#bespoke .cad-grid > div:first-child > p.body-copy"), bespoke.intro);
+  const cadPair = $("#bespoke .cad-visual-pair");
+  if (cadPair && Array.isArray(bespoke.examples) && bespoke.examples.length > 0) {
+    cadPair.innerHTML = "";
+    bespoke.examples.forEach((ex) => {
+      const safePath = safeImg(ex.image);
+      if (!safePath) return;
+      const box = document.createElement("div");
+      box.className = "cad-photo-box";
+      const imageEl = document.createElement("img");
+      imageEl.src = safePath;
+      imageEl.alt = String(ex.caption || "Bespoke jewelry design example");
+      imageEl.loading = "lazy";
+      const capEl = document.createElement("span");
+      capEl.className = "caption-note";
+      capEl.textContent = String(ex.caption || "");
+      box.appendChild(imageEl);
+      box.appendChild(capEl);
+      cadPair.appendChild(box);
+    });
+  }
+
+  /* 9. Guarantee & Provenance */
   const guar = c.guarantee || {};
   text($("#warranty h2.section-heading"), guar.headline);
   text($("#warranty .container > .guarantee-layout > div:first-child > p.body-copy"), guar.subtext);

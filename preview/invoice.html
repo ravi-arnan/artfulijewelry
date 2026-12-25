@@ -161,6 +161,18 @@
       background: rgba(138, 105, 40, 0.08);
     }
 
+    .status-stamp.is-active {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+      background: rgba(85, 31, 81, 0.08);
+    }
+
+    .status-stamp.is-cancelled {
+      border-color: #9B2C2C;
+      color: #9B2C2C;
+      background: rgba(155, 44, 44, 0.08);
+    }
+
     .inv-info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -320,17 +332,26 @@
 </head>
 <body>
   <div class="action-bar" id="actionBar">
-    <div class="action-group">
-      <a href="catalog.html" class="btn-secondary">
+    <div class="action-group" id="storeNavGroup">
+      <a href="catalog.html" class="btn-secondary" id="backCatalogLink">
         <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
-        <span>Continue Shopping</span>
+        <span>Back to Catalog</span>
       </a>
-      <a href="landing.html" class="btn-secondary">Landing Page</a>
+      <a href="track.html" class="btn-secondary" id="trackOrderLink">
+        <i data-lucide="package-search" style="width: 15px; height: 15px;"></i>
+        <span>Track Order</span>
+      </a>
+    </div>
+    <div class="action-group" id="adminNavGroup" hidden>
+      <button type="button" class="btn-secondary" onclick="returnToAdmin()">
+        <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+        <span>Back to Admin</span>
+      </button>
     </div>
     <div class="action-group" id="invoiceActions" hidden>
       <a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="waOrderBtn">
         <i data-lucide="message-circle" style="width: 15px; height: 15px;"></i>
-        <span>Send via WhatsApp</span>
+        <span id="waOrderLabel">Send via WhatsApp</span>
       </a>
       <button type="button" class="btn-primary" onclick="window.print()">
         <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
@@ -341,8 +362,8 @@
 
   <div class="empty-card" id="missingCard" hidden>
     <h1 class="inv-title" style="margin-bottom: 10px;">Invoice Not Found</h1>
-    <p class="info-sub" style="margin-bottom: 24px;">No saved order was found for this link in your browser. Complete a checkout from the catalog to generate a digital invoice.</p>
-    <a href="catalog.html" class="btn-primary">Browse Product Catalog</a>
+    <p class="info-sub" id="missingDesc" style="margin-bottom: 24px;">No saved order was found for this link in your browser. Complete a checkout from the catalog to generate a digital invoice.</p>
+    <a href="catalog.html" class="btn-primary" id="missingCta">Browse Product Catalog</a>
   </div>
 
   <article class="invoice-sheet" id="invoiceSheet" hidden>
@@ -377,6 +398,7 @@
         <div class="info-label">Payment &amp; Transit</div>
         <div class="info-main" id="payMethod">—</div>
         <div class="info-sub" id="shipMethod" style="margin-top: 6px;">—</div>
+        <div class="info-sub" id="trackingLine" hidden style="margin-top: 4px;">—</div>
         <div class="info-sub">Est. Total Metal Weight: <strong id="totalWeight">0.0 g</strong></div>
       </div>
     </section>
@@ -442,8 +464,25 @@
       }
     }
 
+    const isAdminView = new URLSearchParams(window.location.search).get("source") === "admin";
     let siteWa = "6281234567890";
     let currentOrder = null;
+
+    if (isAdminView) {
+      document.getElementById("storeNavGroup").hidden = true;
+      document.getElementById("adminNavGroup").hidden = false;
+      const missingDesc = document.getElementById("missingDesc");
+      const missingCta = document.getElementById("missingCta");
+      if (missingDesc) missingDesc.textContent = "This invoice could not be loaded. Please open it again from the Orders & Inquiries tab in Admin.";
+      if (missingCta) {
+        missingCta.href = "admin.html";
+        missingCta.textContent = "Back to Admin Console";
+      }
+    }
+
+    window.returnToAdmin = function() {
+      window.location.href = "admin.html#orders";
+    };
 
     function renderInvoice(order) {
       currentOrder = order;
@@ -457,9 +496,19 @@
       document.getElementById("invDate").textContent = formatDate(order.createdAt);
 
       const stamp = document.getElementById("invStatusStamp");
-      const isPending = order.status === "pending_payment";
-      stamp.textContent = isPending ? "PENDING PAYMENT" : "PAID · SIMULATED";
-      stamp.classList.toggle("is-pending", isPending);
+      const statusMeta = {
+        pending_payment: { label: "PENDING PAYMENT", cls: "is-pending" },
+        paid: { label: "PAID · CONFIRMED", cls: "" },
+        crafting: { label: "IN CRAFTING", cls: "is-active" },
+        shipped: { label: "SHIPPED", cls: "is-active" },
+        completed: { label: "COMPLETED", cls: "" },
+        cancelled: { label: "CANCELLED", cls: "is-cancelled" }
+      }[order.status] || { label: String(order.status || "PENDING").toUpperCase(), cls: "is-pending" };
+      stamp.textContent = statusMeta.label;
+      stamp.className = `status-stamp${statusMeta.cls ? " " + statusMeta.cls : ""}`;
+
+      const trackLink = document.getElementById("trackOrderLink");
+      if (trackLink) trackLink.href = `track.html?order=${encodeURIComponent(order.orderNumber)}`;
 
       document.getElementById("custName").textContent = order.customer.name;
       document.getElementById("custContact").textContent = `${order.customer.email} · ${order.customer.phone}`;
@@ -467,6 +516,15 @@
 
       document.getElementById("payMethod").textContent = order.paymentMethod;
       document.getElementById("shipMethod").textContent = `${order.shipping.methodName} (${order.shipping.eta})`;
+      const trackingLine = document.getElementById("trackingLine");
+      if (trackingLine) {
+        if (order.courier || order.trackingNumber) {
+          trackingLine.hidden = false;
+          trackingLine.innerHTML = `Tracking: <strong>${esc([order.courier, order.trackingNumber].filter(Boolean).join(" · "))}</strong>`;
+        } else {
+          trackingLine.hidden = true;
+        }
+      }
       document.getElementById("totalWeight").textContent = `${Number(order.totalWeightGrams || 0).toFixed(1)} g`;
 
       document.getElementById("invItemsBody").innerHTML = order.items.map((it, i) => `
@@ -493,6 +551,33 @@
 
     function updateWaLink() {
       if (!currentOrder) return;
+      const waBtn = document.getElementById("waOrderBtn");
+      const waLabel = document.getElementById("waOrderLabel");
+
+      if (isAdminView) {
+        const custDigits = String(currentOrder.customer?.phone || "").replace(/\D/g, "");
+        if (custDigits.length < 8) {
+          waBtn.hidden = true;
+          return;
+        }
+        waBtn.hidden = false;
+        if (waLabel) waLabel.textContent = "Message Customer (WA)";
+        const trackingText = currentOrder.trackingNumber
+          ? ` (${[currentOrder.courier, currentOrder.trackingNumber].filter(Boolean).join(" Tracking: ")})`
+          : "";
+        const msg = [
+          `Hello ${currentOrder.customer.name},`,
+          `Here is the digital invoice summary for your Artfuli Jewelry order *${currentOrder.orderNumber}* (${currentOrder.invoiceNumber}):`,
+          `Status: ${document.getElementById("invStatusStamp").textContent}${trackingText}`,
+          `Grand Total: $${Number(currentOrder.grandTotal).toFixed(2)} USD`,
+          ``,
+          `Thank you for your commission.`
+        ].join("\n");
+        waBtn.href = `https://wa.me/${custDigits}?text=${encodeURIComponent(msg)}`;
+        return;
+      }
+
+      if (waLabel) waLabel.textContent = "Send via WhatsApp";
       const lines = [
         `Hello Artfuli Jewelry Atelier,`,
         `Order confirmation for *${currentOrder.orderNumber}* (${currentOrder.invoiceNumber})`,
@@ -504,7 +589,7 @@
         ``,
         `Grand Total: $${currentOrder.grandTotal} USD`
       ];
-      document.getElementById("waOrderBtn").href = `https://wa.me/${siteWa}?text=${encodeURIComponent(lines.join("\n"))}`;
+      waBtn.href = `https://wa.me/${siteWa}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
     async function syncContactFromApi() {
@@ -525,13 +610,54 @@
       } catch {}
     }
 
-    const orderParam = new URLSearchParams(window.location.search).get("order");
-    const orders = loadOrders();
-    const matched = orderParam ? orders.find((o) => o.orderNumber === orderParam) : orders[0];
+    async function resolveOrder() {
+      const params = new URLSearchParams(window.location.search);
+      const orderParam = params.get("order");
+      const source = params.get("source");
+      const orders = loadOrders();
+      let matched = null;
 
-    if (matched) renderInvoice(matched);
-    else document.getElementById("missingCard").hidden = false;
+      if (orderParam && source === "admin") {
+        try {
+          const cached = JSON.parse(localStorage.getItem("artfuli_preview_admin_invoice") || "null");
+          if (cached && cached.orderNumber === orderParam) matched = cached;
+        } catch {}
+      }
+      if (!matched && orderParam && source === "track") {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(`artfuli_track_invoice_${orderParam}`) || "null");
+          if (cached && cached.orderNumber === orderParam) matched = cached;
+        } catch {}
+      }
+      if (!matched) {
+        matched = orderParam ? orders.find((o) => o.orderNumber === orderParam) : orders[0];
+      }
+      if (matched) renderInvoice(matched);
 
+      // Refresh live from admin API when an admin session token is available
+      if (orderParam) {
+        try {
+          const token = sessionStorage.getItem("artfuli_admin_token");
+          if (token) {
+            const res = await fetch(`/api/orders/${encodeURIComponent(orderParam)}`, {
+              headers: { Authorization: `Bearer ${token}` },
+              cache: "no-store"
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.order) {
+                matched = data.order;
+                renderInvoice(matched);
+              }
+            }
+          }
+        } catch {}
+      }
+
+      if (!matched) document.getElementById("missingCard").hidden = false;
+    }
+
+    resolveOrder();
     syncContactFromApi();
     if (window.lucide) lucide.createIcons();
   </script>

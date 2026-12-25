@@ -1612,6 +1612,89 @@
       border: none;
     }
 
+    .brief-contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .brief-feedback {
+      padding: 14px 16px;
+      font-size: var(--step-small);
+      line-height: 1.5;
+      border-left: 3px solid var(--brand-accent);
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+    }
+
+    .brief-feedback.is-error {
+      border-left-color: #9B2C2C;
+      color: #9B2C2C;
+      background-color: rgba(155, 44, 44, 0.08);
+    }
+
+    .brief-feedback.is-ok {
+      border-left-color: #1E6B52;
+      background-color: rgba(30, 107, 82, 0.08);
+    }
+
+    .brief-alt-divider {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding-top: 8px;
+      border-top: 1px solid var(--ground-tertiary);
+    }
+
+    .brief-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background-color: var(--ground-primary);
+      border: 1px dashed var(--border-frame);
+      flex-wrap: wrap;
+    }
+
+    .brief-upload-preview {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border: 1px solid var(--border-frame);
+      flex-shrink: 0;
+    }
+
+    .brief-upload-info {
+      flex: 1;
+      min-width: 160px;
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .brief-upload-btn {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .brief-upload-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+    }
+
+    @media (max-width: 640px) {
+      .brief-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* ==========================================================================
        SECTION 9: ETHICAL SOURCING & 100-YEAR GUARANTEE
        Layout Family 8: Architectural Banner + 2-Column Provenance Prose
@@ -3731,12 +3814,28 @@
             </div>
           </div>
 
-          <!-- Interactive Bespoke Brief Dispatcher (Zero en-dashes/em-dashes) -->
-          <div class="cad-inquiry-panel" data-reveal>
+          <!-- Interactive Bespoke Brief Dispatcher -->
+          <form class="cad-inquiry-panel" id="bespokeInquiryForm" data-reveal onsubmit="submitBespokeInquiry(event)">
             <h3 class="subhead">Configure an Atelier Brief</h3>
             <p class="caption-note">
-              Generate a structured consultation brief for our master CAD engineers and foundry director in Bali.
+              Send your custom commission directly to our Bali atelier inbox, or dispatch via WhatsApp or email.
             </p>
+
+            <div class="brief-contact-grid">
+              <div class="form-row">
+                <label for="briefName">Your Name *</label>
+                <input type="text" id="briefName" class="form-input" placeholder="e.g. Nadia Kusuma" required oninput="updateBespokeBrief()">
+              </div>
+              <div class="form-row">
+                <label for="briefPhone">WhatsApp / Phone</label>
+                <input type="tel" id="briefPhone" class="form-input" placeholder="e.g. +62 812 3456 7890" oninput="updateBespokeBrief()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="briefEmail">Email Address</label>
+              <input type="email" id="briefEmail" class="form-input" placeholder="e.g. name@example.com (email or WhatsApp required)" oninput="updateBespokeBrief()">
+            </div>
 
             <div class="form-row">
               <label for="briefType">Commission Category</label>
@@ -3759,20 +3858,41 @@
             </div>
 
             <div class="form-row">
-              <label for="briefNotes">Project Dimensions or Reference Notes</label>
-              <input type="text" id="briefNotes" class="form-input" value="Custom signet with 10x8mm bezel and inner engraving" oninput="updateBespokeBrief()">
+              <label for="briefNotes">Project Dimensions or Reference Notes *</label>
+              <input type="text" id="briefNotes" class="form-input" value="Custom signet with 10x8mm bezel and inner engraving" required oninput="updateBespokeBrief()">
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px;">
-              <a href="https://wa.me/6281234567890" target="_blank" class="btn-primary" id="briefWhatsappBtn">
-                <span>Send Brief via WhatsApp</span>
-                <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
+            <div class="form-row">
+              <label for="briefRefFile">Reference Sketch or Photo (Optional)</label>
+              <div class="brief-upload-box">
+                <img id="briefRefPreview" class="brief-upload-preview" alt="Reference preview" hidden>
+                <div class="brief-upload-info" id="briefRefInfo">Upload JPG, PNG, or WebP (max 5 MB) to share a sketch or inspiration photo.</div>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="brief-upload-btn" onclick="document.getElementById('briefRefFile').click()">Choose Image</button>
+                  <button type="button" class="brief-upload-btn" id="briefRefRemoveBtn" onclick="clearBriefRefFile()" hidden>Remove</button>
+                </div>
+                <input type="file" id="briefRefFile" accept=".webp,.jpg,.jpeg,.png" hidden onchange="handleBriefRefChange(this)">
+              </div>
+            </div>
+
+            <div class="brief-feedback" id="briefFeedback" role="status" aria-live="polite" hidden></div>
+
+            <button type="submit" class="btn-primary" id="briefSubmitBtn" style="width: 100%; justify-content: center;">
+              <span>Submit Inquiry to Atelier</span>
+              <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+            </button>
+
+            <div class="brief-alt-divider">Or reach our concierge directly</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="briefWhatsappBtn">
+                <span>Send via WhatsApp</span>
+                <i data-lucide="arrow-up-right" style="width: 15px; height: 15px;"></i>
               </a>
               <a href="mailto:sales@bali-handmade.com" class="btn-secondary" id="briefEmailBtn">
                 <span>Dispatch to sales@bali-handmade.com</span>
               </a>
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -4131,9 +4251,9 @@
             <span style="font-size: 1.45rem; font-weight: 600; color: var(--ink-primary);" id="catalogModalPrice">$165 USD</span>
           </div>
           <div class="catalog-modal-action-row">
-            <button type="button" class="btn-primary" onclick="addCatalogModalToBag()">
+            <button type="button" class="btn-primary" id="catalogModalAddBtn" onclick="addCatalogModalToBag()">
               <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
-              <span>Add to Bag</span>
+              <span id="catalogModalAddLabel">Add to Bag</span>
             </button>
             <button type="button" class="btn-secondary" id="catalogModalWishBtn" onclick="toggleCatalogModalWishlist()" aria-label="Save to Wishlist">
               <i data-lucide="heart" style="width: 16px; height: 16px;"></i>
@@ -4363,11 +4483,15 @@
     // 3. BESPOKE 3D CAD BRIEF GENERATOR (Section 8)
     // =========================================================================
     window.updateBespokeBrief = function() {
+      const name = (document.getElementById("briefName")?.value || "").trim();
+      const email = (document.getElementById("briefEmail")?.value || "").trim();
+      const phone = (document.getElementById("briefPhone")?.value || "").trim();
       const type = document.getElementById("briefType").value;
       const metal = document.getElementById("briefMetal").value;
       const notes = document.getElementById("briefNotes").value;
 
-      const text = `Hello Artfuli Atelier, I am inquiring about a ${type} in ${metal}. Specifications: ${notes}`;
+      const contactLine = [name, email, phone].filter(Boolean).join(" · ");
+      const text = `Hello Artfuli Atelier, I am inquiring about a ${type} in ${metal}.${contactLine ? ` From: ${contactLine}.` : ""} Specifications: ${notes}`;
       const encoded = encodeURIComponent(text);
       const subject = encodeURIComponent(`Atelier CAD Inquiry: ${type}`);
       const targetEmail = window.SITE_EMAIL || "sales@bali-handmade.com";
@@ -4384,6 +4508,125 @@
         if (emailSpan) {
           emailSpan.textContent = `Dispatch to ${targetEmail}`;
         }
+      }
+    };
+
+    let briefRefSelectedFile = null;
+    let briefRefPreviewUrl = "";
+
+    window.handleBriefRefChange = function(input) {
+      const file = input && input.files ? input.files[0] : null;
+      const preview = document.getElementById("briefRefPreview");
+      const info = document.getElementById("briefRefInfo");
+      const removeBtn = document.getElementById("briefRefRemoveBtn");
+      const fb = document.getElementById("briefFeedback");
+
+      if (!file) return clearBriefRefFile();
+      if (!/\.(webp|jpe?g|png)$/i.test(file.name)) {
+        if (fb) {
+          fb.textContent = "Only JPG, PNG, or WebP images are supported.";
+          fb.className = "brief-feedback is-error";
+          fb.hidden = false;
+        }
+        return clearBriefRefFile();
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (fb) {
+          fb.textContent = "Reference image must be 5 MB or smaller.";
+          fb.className = "brief-feedback is-error";
+          fb.hidden = false;
+        }
+        return clearBriefRefFile();
+      }
+
+      if (briefRefPreviewUrl) URL.revokeObjectURL(briefRefPreviewUrl);
+      briefRefSelectedFile = file;
+      briefRefPreviewUrl = URL.createObjectURL(file);
+      if (preview) { preview.src = briefRefPreviewUrl; preview.hidden = false; }
+      if (info) info.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      if (removeBtn) removeBtn.hidden = false;
+      if (fb) fb.hidden = true;
+    };
+
+    window.clearBriefRefFile = function() {
+      if (briefRefPreviewUrl) URL.revokeObjectURL(briefRefPreviewUrl);
+      briefRefPreviewUrl = "";
+      briefRefSelectedFile = null;
+      const input = document.getElementById("briefRefFile");
+      const preview = document.getElementById("briefRefPreview");
+      const info = document.getElementById("briefRefInfo");
+      const removeBtn = document.getElementById("briefRefRemoveBtn");
+      if (input) input.value = "";
+      if (preview) { preview.removeAttribute("src"); preview.hidden = true; }
+      if (info) info.textContent = "Upload JPG, PNG, or WebP (max 5 MB) to share a sketch or inspiration photo.";
+      if (removeBtn) removeBtn.hidden = true;
+    };
+
+    window.submitBespokeInquiry = async function(e) {
+      e.preventDefault();
+      const fb = document.getElementById("briefFeedback");
+      const btn = document.getElementById("briefSubmitBtn");
+      const name = (document.getElementById("briefName")?.value || "").trim();
+      const email = (document.getElementById("briefEmail")?.value || "").trim();
+      const phone = (document.getElementById("briefPhone")?.value || "").trim();
+      const commissionType = document.getElementById("briefType").value;
+      const metal = document.getElementById("briefMetal").value;
+      const notes = (document.getElementById("briefNotes")?.value || "").trim();
+
+      const showFb = (msg, kind) => {
+        if (!fb) return;
+        fb.textContent = msg;
+        fb.className = `brief-feedback is-${kind}`;
+        fb.hidden = false;
+      };
+
+      if (!name) return showFb("Please enter your name.", "error");
+      if (!email && !phone) return showFb("Please enter an email address or WhatsApp number so our atelier can reply.", "error");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showFb("Please enter a valid email address.", "error");
+      if (!notes) return showFb("Please include brief project details or dimensions.", "error");
+
+      if (btn) btn.disabled = true;
+      try {
+        let referenceImage = "";
+        if (briefRefSelectedFile) {
+          const upRes = await fetch("/api/inquiries/upload", {
+            method: "POST",
+            headers: {
+              "x-filename": encodeURIComponent(briefRefSelectedFile.name),
+              "Content-Type": "application/octet-stream"
+            },
+            body: briefRefSelectedFile
+          });
+          let upData = {};
+          try { upData = await upRes.json(); } catch {}
+          if (!upRes.ok) {
+            return showFb(upData.error || "Could not upload reference image. Please try another JPG/PNG/WebP file.", "error");
+          }
+          referenceImage = upData.path || "";
+        }
+
+        const res = await fetch("/api/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, commissionType, metal, notes, referenceImage, source: "landing_bespoke" })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          return showFb(data.error || "Could not submit inquiry right now. Please try WhatsApp or email below.", "error");
+        }
+        const refId = data.inquiry?.id || "received";
+        showFb(`Thank you, ${name}! Your custom commission brief (${refId}) has been saved to our atelier inbox${referenceImage ? " with your reference image" : ""}. Our team will respond shortly.`, "ok");
+        document.getElementById("briefName").value = "";
+        document.getElementById("briefEmail").value = "";
+        document.getElementById("briefPhone").value = "";
+        document.getElementById("briefNotes").value = "";
+        clearBriefRefFile();
+        updateBespokeBrief();
+      } catch {
+        showFb("Cannot reach the atelier server right now. You can still send your brief via WhatsApp or email below.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
     updateBespokeBrief();
@@ -5276,7 +5519,11 @@
         const hoverImg = escCatalog(safeAssetPath(item.hoverImage));
         const hasHover = Boolean(hoverImg && hoverImg !== primaryImg);
         const catLabel = escCatalog(CATALOG_CATEGORY_LABELS[item.category] || item.category);
-        const shortStatus = item.status === "in_stock" ? "In Stock" :
+        const hasStock = typeof item.stock === "number";
+        const stockQty = hasStock ? item.stock : null;
+        const isOutOfStock = hasStock && stockQty <= 0;
+        const shortStatus = isOutOfStock ? "Out of Stock" :
+                            item.status === "in_stock" ? (hasStock && stockQty <= 3 ? `Only ${stockQty} left` : "In Stock") :
                             item.status === "made_to_order" ? "Made to Order" : "Archival";
         const weight = Number(item.baseWeight || 0).toFixed(1);
         const activePrice = isVermeil ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
@@ -5329,7 +5576,7 @@
 
               <div class="catalog-card-actions">
                 <button type="button" class="btn-secondary" onclick="openCatalogModal('${sku}')">Inspect Piece</button>
-                <button type="button" class="btn-primary" onclick="addCatalogItemToBag('${sku}')">Add to Bag</button>
+                <button type="button" class="btn-primary" onclick="addCatalogItemToBag('${sku}')"${isOutOfStock ? ' disabled aria-disabled="true" style="opacity:0.45;cursor:not-allowed;"' : ""}>${isOutOfStock ? "Out of Stock" : "Add to Bag"}</button>
               </div>
             </div>
           </article>
@@ -5343,9 +5590,24 @@
       return (window.storeCatalogData || []).find((it) => it.sku === sku) || null;
     }
 
+    function getBagQtyForSku(sku) {
+      return cartItems.reduce((sum, it) => (it.id === sku ? sum + Number(it.qty || 1) : sum), 0);
+    }
+
     window.addCatalogItemToBag = function(sku, overrideAlloy, overrideSize) {
       const item = findCatalogItem(sku);
       if (!item) return;
+      if (typeof item.stock === "number") {
+        if (item.stock <= 0) {
+          showToast(`${item.title} is currently out of stock.`);
+          return;
+        }
+        if (getBagQtyForSku(item.sku) >= item.stock) {
+          showToast(`Only ${item.stock} pcs of ${item.title} available in stock.`);
+          openCartDrawer();
+          return;
+        }
+      }
       const alloyKey = overrideAlloy || catalogState.alloy;
       const alloyLabel = alloyKey === "vermeil" ? "18k Gold Vermeil (2.5 µm)" : "Solid 925 Sterling Silver";
       const price = alloyKey === "vermeil" ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
@@ -5464,8 +5726,23 @@
         </button>
       `).join("");
 
+      const hasStock = typeof item.stock === "number";
+      const stockQty = hasStock ? item.stock : null;
+      const isOutOfStock = hasStock && stockQty <= 0;
       document.getElementById("catalogModalSku").textContent = item.sku;
-      document.getElementById("catalogModalStatus").textContent = CATALOG_STATUS_LABELS[item.status] || item.status;
+      document.getElementById("catalogModalStatus").textContent = isOutOfStock
+        ? "Out of Stock"
+        : (item.status === "in_stock" && hasStock && stockQty <= 3
+          ? `Only ${stockQty} left · Ready to Ship`
+          : (CATALOG_STATUS_LABELS[item.status] || item.status));
+      const modalAddBtn = document.getElementById("catalogModalAddBtn");
+      const modalAddLabel = document.getElementById("catalogModalAddLabel");
+      if (modalAddBtn) {
+        modalAddBtn.disabled = isOutOfStock;
+        modalAddBtn.style.opacity = isOutOfStock ? "0.45" : "";
+        modalAddBtn.style.cursor = isOutOfStock ? "not-allowed" : "";
+      }
+      if (modalAddLabel) modalAddLabel.textContent = isOutOfStock ? "Out of Stock" : "Add to Bag";
       document.getElementById("catalogModalXrf").style.display = item.xrfVerified ? "inline-flex" : "none";
       document.getElementById("catalogModalTitle").textContent = item.title;
       document.getElementById("catalogModalAlloyLabel").textContent = item.alloy || "925 Sterling Silver & 18k Gold Vermeil";

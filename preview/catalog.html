@@ -203,6 +203,16 @@
       .btn-primary:hover { background-color: var(--brand-accent-hover); }
       .btn-secondary:hover { background-color: var(--ground-secondary); }
     }
+    .btn-primary:disabled,
+    .btn-primary[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .drawer-qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
     .choice-btn {
       background-color: var(--ground-primary);
@@ -1492,6 +1502,7 @@
           <span id="footerAddress">© 2026 Artfuli Jewelry Atelier. Bali, Indonesia.</span>
           <div class="utility-actions">
             <a href="landing.html">Back to Editorial Landing</a>
+            <a href="track.html">Track Order</a>
             <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" id="footerWaLink">WhatsApp Concierge</a>
             <a href="mailto:sales@bali-handmade.com" id="footerEmailLink">sales@bali-handmade.com</a>
           </div>
@@ -1627,9 +1638,9 @@
             <span style="font-size: 1.45rem; font-weight: 600; color: var(--ink-primary);" id="catalogModalPrice">$165 USD</span>
           </div>
           <div class="catalog-modal-action-row">
-            <button type="button" class="btn-primary" onclick="addCatalogModalToBag()">
+            <button type="button" class="btn-primary" id="catalogModalAddBtn" onclick="addCatalogModalToBag()">
               <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
-              <span>Add to Bag</span>
+              <span id="catalogModalAddLabel">Add to Bag</span>
             </button>
             <button type="button" class="btn-secondary" id="catalogModalWishBtn" onclick="toggleCatalogModalWishlist()" aria-label="Save to Wishlist">
               <i data-lucide="heart" style="width: 16px; height: 16px;"></i>
@@ -2095,7 +2106,7 @@
               </div>
               <div class="catalog-card-actions">
                 <button type="button" class="btn-secondary" onclick="openCatalogModal('${sku}')">Inspect Piece</button>
-                <button type="button" class="btn-primary" onclick="addCatalogItemToBag('${sku}')">Add to Bag</button>
+                <button type="button" class="btn-primary" onclick="addCatalogItemToBag('${sku}')"${hasStock && stockQty <= 0 ? ' disabled aria-disabled="true"' : ""}>${hasStock && stockQty <= 0 ? "Out of Stock" : "Add to Bag"}</button>
               </div>
             </div>
           </article>
@@ -2189,8 +2200,22 @@
         </button>
       `).join("");
 
+      const hasStock = typeof item.stock === "number";
+      const stockQty = hasStock ? item.stock : null;
+      const isOutOfStock = hasStock && stockQty <= 0;
       document.getElementById("catalogModalSku").textContent = item.sku;
-      document.getElementById("catalogModalStatus").textContent = CATALOG_STATUS_LABELS[item.status] || item.status;
+      document.getElementById("catalogModalStatus").textContent = isOutOfStock
+        ? "Out of Stock"
+        : (item.status === "in_stock" && hasStock && stockQty <= 3
+          ? `Only ${stockQty} left · Ready to Ship`
+          : (CATALOG_STATUS_LABELS[item.status] || item.status));
+      const modalAddBtn = document.getElementById("catalogModalAddBtn");
+      const modalAddLabel = document.getElementById("catalogModalAddLabel");
+      if (modalAddBtn) {
+        modalAddBtn.disabled = isOutOfStock;
+        modalAddBtn.setAttribute("aria-disabled", isOutOfStock ? "true" : "false");
+      }
+      if (modalAddLabel) modalAddLabel.textContent = isOutOfStock ? "Out of Stock" : "Add to Bag";
       document.getElementById("catalogModalXrf").style.display = item.xrfVerified ? "inline-flex" : "none";
       document.getElementById("catalogModalTitle").textContent = item.title;
       document.getElementById("catalogModalAlloyLabel").textContent = item.alloy || "";
@@ -2314,6 +2339,8 @@
         body.innerHTML = selectBar + cartItems.map((it, idx) => {
           const itemTotal = it.price * it.qty;
           const checked = isCartItemSelected(it);
+          const catalogItem = findCatalogItem(it.id);
+          const atStockCap = catalogItem && typeof catalogItem.stock === "number" && getBagQtyForSku(it.id) >= catalogItem.stock;
           return `
             <div class="drawer-item has-check${checked ? "" : " is-unselected"}">
               <input type="checkbox" class="drawer-check"${checked ? " checked" : ""} onchange="toggleCartItemSelected(${idx})" aria-label="Select ${esc(it.name)} for checkout">
@@ -2324,7 +2351,7 @@
                 <div class="drawer-qty-row">
                   <button type="button" class="drawer-qty-btn" onclick="updateCartQty(${idx}, -1)" aria-label="Decrease quantity">-</button>
                   <span class="drawer-qty-val">${it.qty}</span>
-                  <button type="button" class="drawer-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="Increase quantity">+</button>
+                  <button type="button" class="drawer-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="Increase quantity"${atStockCap ? " disabled" : ""}>+</button>
                 </div>
               </div>
               <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
@@ -2392,8 +2419,19 @@
       if (window.lucide) lucide.createIcons();
     };
 
+    function getBagQtyForSku(sku) {
+      return cartItems.reduce((sum, it) => (it.id === sku ? sum + Number(it.qty || 1) : sum), 0);
+    }
+
     window.updateCartQty = function(index, delta) {
       if (!cartItems[index]) return;
+      if (delta > 0) {
+        const prod = findCatalogItem(cartItems[index].id);
+        if (prod && typeof prod.stock === "number" && getBagQtyForSku(prod.sku) + delta > prod.stock) {
+          showToast(prod.stock <= 0 ? `${prod.title} is currently out of stock.` : `Only ${prod.stock} pcs of ${prod.title} available in stock.`);
+          return;
+        }
+      }
       cartItems[index].qty += delta;
       if (cartItems[index].qty <= 0) cartItems.splice(index, 1);
       saveStoredList(CART_STORAGE_KEY, cartItems);
@@ -2408,8 +2446,19 @@
     };
 
     window.moveWishlistToBag = function(index) {
+      const target = wishlistItems[index];
+      if (!target) return;
+      const prod = findCatalogItem(target.id);
+      if (prod && typeof prod.stock === "number") {
+        if (prod.stock <= 0) return showToast(`${prod.title} is currently out of stock.`);
+        if (getBagQtyForSku(prod.sku) >= prod.stock) return showToast(`Only ${prod.stock} pcs of ${prod.title} available in stock.`);
+      }
       const item = wishlistItems.splice(index, 1)[0];
-      if (item) cartItems.push({ ...item, qty: 1 });
+      if (item) {
+        const existing = cartItems.find((it) => it.id === item.id && it.alloy === item.alloy && it.size === item.size);
+        if (existing) existing.qty += 1;
+        else cartItems.push({ ...item, qty: 1 });
+      }
       saveStoredList(CART_STORAGE_KEY, cartItems);
       saveStoredList(WISH_STORAGE_KEY, wishlistItems);
       switchDrawerTab("bag");
@@ -2428,6 +2477,17 @@
     window.addCatalogItemToBag = function(sku, overrideAlloy, overrideSize) {
       const item = findCatalogItem(sku);
       if (!item) return;
+      if (typeof item.stock === "number") {
+        if (item.stock <= 0) {
+          showToast(`${item.title} is currently out of stock.`);
+          return;
+        }
+        if (getBagQtyForSku(item.sku) >= item.stock) {
+          showToast(`Only ${item.stock} pcs of ${item.title} available in stock.`);
+          openCartDrawer();
+          return;
+        }
+      }
       const alloyKey = overrideAlloy || catalogState.alloy;
       const alloyLabel = alloyKey === "vermeil" ? "18k Gold Vermeil (2.5 µm)" : "Solid 925 Sterling Silver";
       const price = alloyKey === "vermeil" ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
