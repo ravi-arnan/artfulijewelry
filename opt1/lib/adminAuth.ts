@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   ADMIN_COOKIE_NAME,
   createAdminToken,
@@ -6,7 +6,9 @@ import {
   verifyAdminPassword,
   getAdminPassword,
   getAdminSessionSecret,
+  isAdminEmail,
 } from "./adminToken";
+import { auth } from "./auth";
 
 export {
   ADMIN_COOKIE_NAME,
@@ -15,6 +17,7 @@ export {
   verifyAdminPassword,
   getAdminPassword,
   getAdminSessionSecret,
+  isAdminEmail,
 };
 
 export async function setAdminSession(): Promise<void> {
@@ -38,7 +41,16 @@ export async function isAdminAuthenticated(): Promise<boolean> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-    return verifyAdminToken(token);
+    if (verifyAdminToken(token)) return true;
+
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (
+      session?.user?.emailVerified === true &&
+      isAdminEmail(session.user.email)
+    ) {
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }

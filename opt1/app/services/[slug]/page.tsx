@@ -94,7 +94,8 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     ],
   },
   "gold-rhodium-plating": {
-    imageAlt: "Polished 18k gold vermeil cuff and dome ring on dark velvet",
+    image: "/images/service-gold-rhodium-plating.webp",
+    imageAlt: "Three matching cuff bracelets in yellow gold vermeil, rose gold, and white rhodium plating",
     placeholderLabel: "Service 04 · Gold & Rhodium Plating",
     idealFor: "Brand colorways, vermeil editions, and tarnish-resistant finishes",
     deliverable: "Even electroplated finish matched to your tone specification",
@@ -119,7 +120,8 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     ],
   },
   "lacquer-plating": {
-    imageAlt: "Protective finished 925 sterling silver jewelry pieces",
+    image: "/images/service-lacquer-plating.webp",
+    imageAlt: "Protective finished 925 sterling silver pendant and 18k gold hoop earring on travertine and slate",
     placeholderLabel: "Service 05 · Lacquer Plating",
     idealFor: "Preserving plated tones and slowing everyday oxidation",
     deliverable: "Even, clear protective seal across complex forms",
@@ -144,7 +146,8 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     ],
   },
   "laser-engraving": {
-    imageAlt: "Precision engraved sterling silver oval link bracelet",
+    image: "/images/service-laser-engraving.webp",
+    imageAlt: "Brushed sterling silver signet ring held in a precision clamping jig with fine laser-engraved border",
     placeholderLabel: "Service 06 · Laser Engraving",
     idealFor: "Brand logos, hallmarks, names, and serialized editions",
     deliverable: "Crisp, repeatable markings on flat or curved pieces",
@@ -169,7 +172,8 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     ],
   },
   "micro-stone-setting": {
-    imageAlt: "Hand-set bezel gemstone pendant crafted in Bali",
+    image: "/images/service-micro-stone-setting.webp",
+    imageAlt: "Sterling silver four-prong ring mounting beside loose faceted gemstones and fine steel tweezers on dark slate",
     placeholderLabel: "Service 07 · Micro & Stone Setting",
     idealFor: "CZ accents, natural gemstones, and custom-supplied stones",
     deliverable: "Secure, evenly aligned pavé, micro, prong, or bezel settings",
@@ -194,7 +198,8 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     ],
   },
   "sandblasting-finishes": {
-    imageAlt: "Oxidized and textured sterling silver archive jewelry",
+    image: "/images/service-sandblasting-finishes.webp",
+    imageAlt: "Three sterling silver wide bands comparing sandblasted matte, oxidized antique scroll, and mirror high-polish finishes",
     placeholderLabel: "Service 08 · Sandblasting & Antique Finishes",
     idealFor: "Matte satin textures, deep oxidized relief, and heritage patinas",
     deliverable: "Uniform hand-finished surface across every production batch",

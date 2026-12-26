@@ -86,7 +86,7 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
     setGooglePending(true);
     const { error: oauthError } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: next,
+      callbackURL: `/api/auth/post-login?next=${encodeURIComponent(next)}`,
     });
     if (oauthError) {
       setError(oauthError.message || "Google sign-in failed.");
@@ -101,14 +101,14 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
       const { error: signInError } = await authClient.signIn.email({
         email,
         password,
-        callbackURL: next,
       });
       if (signInError) {
         setError(signInError.message || "Invalid email or password.");
         return;
       }
-      router.push(next);
-      router.refresh();
+      window.location.assign(
+        `/api/auth/post-login?next=${encodeURIComponent(next)}`,
+      );
     });
   };
 

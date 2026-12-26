@@ -7,6 +7,8 @@ import { InquiryProvider } from "@/context/InquiryContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND, CONTACT } from "@/lib/data";
 
 const SITE_URL = "https://artfulijewelry.id";
@@ -110,6 +112,8 @@ export default function RootLayout({
             </CurrencyProvider>
           </LanguageProvider>
         </AuthProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

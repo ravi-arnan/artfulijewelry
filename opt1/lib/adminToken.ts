@@ -13,6 +13,17 @@ export function getAdminSessionSecret(): string | null {
   return typeof secret === "string" && secret.length >= 16 ? secret : null;
 }
 
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email || typeof email !== "string") return false;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  const allowed = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(normalized);
+}
+
 function timingSafeEquals(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);

@@ -4,7 +4,27 @@ import {
   verifyAdminPassword,
   createAdminToken,
   verifyAdminToken,
+  isAdminEmail,
 } from "./adminToken";
+
+test("isAdminEmail matches ADMIN_EMAILS case-insensitively and fails closed", () => {
+  const original = process.env.ADMIN_EMAILS;
+
+  try {
+    delete process.env.ADMIN_EMAILS;
+    assert.equal(isAdminEmail("info@artfulijewelry.id"), false);
+    assert.equal(isAdminEmail(""), false);
+    assert.equal(isAdminEmail(null), false);
+
+    process.env.ADMIN_EMAILS = "Admin@ArtfuliJewelry.id, owner@example.com";
+    assert.equal(isAdminEmail("admin@artfulijewelry.id"), true);
+    assert.equal(isAdminEmail(" OWNER@EXAMPLE.COM "), true);
+    assert.equal(isAdminEmail("customer@example.com"), false);
+  } finally {
+    if (original === undefined) delete process.env.ADMIN_EMAILS;
+    else process.env.ADMIN_EMAILS = original;
+  }
+});
 
 test("verifyAdminPassword matches target password and fails closed when unset", () => {
   const original = process.env.ADMIN_PASSWORD;
