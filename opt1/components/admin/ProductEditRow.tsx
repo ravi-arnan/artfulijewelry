@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2 } from "lucide-react";
 import { updateProduct } from "@/app/actions/products";
 
 export interface EditableProduct {
@@ -16,9 +15,6 @@ export interface EditableProduct {
 }
 
 export function ProductEditRow({ product }: { product: EditableProduct }) {
-  // Baseline = last persisted state. Edits are compared against it for the
-  // dirty/Saved indicator; on a successful save the baseline advances. Props
-  // are never mutated.
   const [baseline, setBaseline] = useState({
     price: String(product.price_from),
     minOrder: String(product.min_order),
@@ -59,73 +55,79 @@ export function ProductEditRow({ product }: { product: EditableProduct }) {
   }
 
   return (
-    <li className="rounded-xl bg-paper p-4 ring-1 ring-line">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium text-ink">{product.name}</p>
-          <p className="text-xs text-ink-soft">
-            {product.id} · {product.category_slug ?? "uncategorized"} · {product.metal}
-          </p>
-        </div>
-      </div>
+    <tr className="transition-colors hover:bg-paper-deep/60">
+      <td className="min-w-[14rem] px-5 py-4 align-middle">
+        <p className="font-medium text-ink">{product.name}</p>
+        <p className="mt-0.5 text-[11.5px] uppercase tracking-[0.08em] text-ink-soft">
+          {product.id} · {product.category_slug ?? "uncategorized"}
+        </p>
+        {error && <p className="mt-1 text-[12px] text-red-700">{error}</p>}
+      </td>
 
-      <div className="mt-3 flex flex-wrap items-end gap-4">
-        <label className="text-xs text-ink-soft">
-          <span className="mb-1 block">Price from ($)</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className="h-9 w-28 rounded-lg border border-line bg-paper px-3 text-sm text-ink focus:border-gold focus:outline-none"
-          />
-        </label>
-        <label className="text-xs text-ink-soft">
-          <span className="mb-1 block">Min order</span>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={minOrder}
-            onChange={(e) => setMinOrder(e.target.value)}
-            className="h-9 w-24 rounded-lg border border-line bg-paper px-3 text-sm text-ink focus:border-gold focus:outline-none"
-          />
-        </label>
-        <label className="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={isNew}
-            onChange={(e) => setIsNew(e.target.checked)}
-            className="h-4 w-4 accent-gold-deep"
-          />
-          New
-        </label>
-        <label className="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={isSale}
-            onChange={(e) => setIsSale(e.target.checked)}
-            className="h-4 w-4 accent-gold-deep"
-          />
-          On sale
-        </label>
+      <td className="px-5 py-4 align-middle text-[12px] uppercase tracking-[0.12em] text-ink-soft">
+        {product.metal}
+      </td>
 
+      <td className="px-5 py-4 align-middle">
+        <label className="sr-only" htmlFor={`price-${product.id}`}>
+          Price from for {product.name}
+        </label>
+        <input
+          id={`price-${product.id}`}
+          type="number"
+          min="0"
+          step="0.01"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          className="h-9 w-28 border border-line bg-paper px-3 text-[13px] tabular-nums text-ink focus:border-ink focus:outline-none"
+        />
+      </td>
+
+      <td className="px-5 py-4 align-middle">
+        <label className="sr-only" htmlFor={`moq-${product.id}`}>
+          Minimum order for {product.name}
+        </label>
+        <input
+          id={`moq-${product.id}`}
+          type="number"
+          min="1"
+          step="1"
+          value={minOrder}
+          onChange={(e) => setMinOrder(e.target.value)}
+          className="h-9 w-24 border border-line bg-paper px-3 text-[13px] tabular-nums text-ink focus:border-ink focus:outline-none"
+        />
+      </td>
+
+      <td className="px-5 py-4 text-center align-middle">
+        <input
+          type="checkbox"
+          aria-label={`Mark ${product.name} as new`}
+          checked={isNew}
+          onChange={(e) => setIsNew(e.target.checked)}
+          className="h-4 w-4 accent-[#1d6b66]"
+        />
+      </td>
+
+      <td className="px-5 py-4 text-center align-middle">
+        <input
+          type="checkbox"
+          aria-label={`Mark ${product.name} on sale`}
+          checked={isSale}
+          onChange={(e) => setIsSale(e.target.checked)}
+          className="h-4 w-4 accent-[#1d6b66]"
+        />
+      </td>
+
+      <td className="px-5 py-4 text-right align-middle">
         <button
           type="button"
           onClick={handleSave}
           disabled={!dirty || pending}
-          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-espresso px-4 text-sm text-paper transition-colors hover:bg-espresso-deep disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 items-center justify-center border border-ink bg-ink px-4 text-[10.5px] font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#81d8d0] hover:border-[#81d8d0] hover:text-black disabled:cursor-not-allowed disabled:border-line disabled:bg-paper-deep disabled:text-ink-soft"
         >
-          {pending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          ) : saved && !dirty ? (
-            <Check className="h-4 w-4" aria-hidden />
-          ) : null}
-          {saved && !dirty ? "Saved" : "Save"}
+          {pending ? "Saving..." : saved && !dirty ? "Saved" : "Save"}
         </button>
-      </div>
-      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
-    </li>
+      </td>
+    </tr>
   );
 }
