@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
+import { sanitizeNext } from "@/lib/sanitizeNext";
 
 type AuthMode = "signin" | "signup";
 
@@ -53,7 +54,7 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
   const { language } = useLanguage();
   const isId = language === "id";
 
-  const next = params.get("next") || "/";
+  const next = sanitizeNext(params.get("next"), "/");
   const oauthFailed = params.get("error") === "oauth";
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -114,11 +115,11 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
   const handleSignUp = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(
         isId
-          ? "Password minimal 6 karakter."
-          : "Password must be at least 6 characters.",
+          ? "Password minimal 8 karakter."
+          : "Password must be at least 8 characters.",
       );
       return;
     }
@@ -216,8 +217,14 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
             </div>
           ) : mode === "signin" ? (
             <>
+              <h1 className="sr-only">
+                {isId ? "Masuk ke Artfuli Jewelry" : "Sign in to Artfuli Jewelry"}
+              </h1>
               <form onSubmit={handleSignIn} className="tf-auth-form">
                 <div className="tf-auth-field">
+                  <label htmlFor="auth-email" className="sr-only">
+                    {isId ? "Alamat email" : "Email address"}
+                  </label>
                   <input
                     id="auth-email"
                     type="email"
@@ -231,6 +238,9 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
                 </div>
 
                 <div className="tf-auth-field">
+                  <label htmlFor="auth-password" className="sr-only">
+                    {isId ? "Kata sandi" : "Password"}
+                  </label>
                   <input
                     id="auth-password"
                     type={showPassword ? "text" : "password"}
@@ -335,8 +345,14 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
             </>
           ) : (
             <>
+              <h1 className="sr-only">
+                {isId ? "Buat Akun Artfuli Jewelry" : "Create an Artfuli Jewelry account"}
+              </h1>
               <form onSubmit={handleSignUp} className="tf-auth-form">
                 <div className="tf-auth-field">
+                  <label htmlFor="signup-name" className="sr-only">
+                    {isId ? "Nama lengkap" : "Full name"}
+                  </label>
                   <input
                     id="signup-name"
                     type="text"
@@ -350,6 +366,9 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
                 </div>
 
                 <div className="tf-auth-field">
+                  <label htmlFor="signup-company" className="sr-only">
+                    {isId ? "Nama brand atau perusahaan" : "Company"}
+                  </label>
                   <input
                     id="signup-company"
                     type="text"
@@ -362,6 +381,9 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
                 </div>
 
                 <div className="tf-auth-field">
+                  <label htmlFor="signup-email" className="sr-only">
+                    {isId ? "Alamat email" : "Email address"}
+                  </label>
                   <input
                     id="signup-email"
                     type="email"
@@ -375,14 +397,17 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
                 </div>
 
                 <div className="tf-auth-field">
+                  <label htmlFor="signup-password" className="sr-only">
+                    {isId ? "Kata sandi" : "Password"}
+                  </label>
                   <input
                     id="signup-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={isId ? "Kata sandi (minimal 6 karakter)*" : "Password (min. 6 characters)*"}
+                    placeholder={isId ? "Kata sandi (minimal 8 karakter)*" : "Password (min. 8 characters)*"}
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                     className="tf-auth-input has-toggle"
                   />

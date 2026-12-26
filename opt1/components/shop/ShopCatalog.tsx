@@ -28,6 +28,7 @@ interface ShopCatalogProps {
   subcategories: SubcategoryFacet[];
   category: string | null;
   subcategory: string | null;
+  collection?: string | null;
   metal: Metal | null;
   sort: SortKey;
   status: StatusKey | null;
@@ -40,6 +41,7 @@ interface ShopCatalogProps {
 type HrefState = {
   category: string | null;
   subcategory: string | null;
+  collection: string | null;
   metal: Metal | null;
   sort: SortKey;
   status: StatusKey | null;
@@ -56,6 +58,7 @@ const METALS: { key: Metal; label: string }[] = [
 function buildHref(base: HrefState, changes: Partial<HrefState>): string {
   const next = { ...base, ...changes };
   const sp = new URLSearchParams();
+  if (next.collection) sp.set("collection", next.collection);
   if (next.category) sp.set("category", next.category);
   if (next.subcategory) sp.set("subcategory", next.subcategory);
   if (next.metal) sp.set("metal", next.metal);
@@ -95,6 +98,7 @@ export function ShopCatalog({
   subcategories,
   category,
   subcategory,
+  collection = null,
   metal,
   sort,
   status,
@@ -107,7 +111,7 @@ export function ShopCatalog({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilters =
     (category ? 1 : 0) + (subcategory ? 1 : 0) + (metal ? 1 : 0) + (status ? 1 : 0);
-  const base: HrefState = { category, subcategory, metal, sort, status, page };
+  const base: HrefState = { category, subcategory, collection, metal, sort, status, page };
   const heading = headingOverride ?? (status ? STATUS_COPY[status] : null);
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const firstShown = total === 0 ? 0 : (page - 1) * pageSize + 1;

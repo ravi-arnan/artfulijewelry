@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Bali Handmade, wholesale 925 sterling silver beads and findings";
+export const alt = "Artfuli Jewelry, handcrafted 925 sterling silver and 18k gold vermeil from Bali";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,8 +15,8 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "linear-gradient(135deg, #241a13 0%, #1b130d 100%)",
-          color: "#f5efe2",
+          background: "linear-gradient(135deg, #163033 0%, #0d1d1f 100%)",
+          color: "#ffffff",
           padding: "72px 80px",
           fontFamily: "Georgia, serif",
         }}
@@ -24,29 +24,29 @@ export default function OpengraphImage() {
         <div
           style={{
             display: "flex",
-            fontSize: 24,
+            fontSize: 22,
             letterSpacing: 6,
             textTransform: "uppercase",
-            color: "#c8a061",
+            color: "#81d8d0",
           }}
         >
-          Wholesale 925 Sterling Silver
+          925 Sterling Silver &amp; 18k Gold Vermeil
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 132, fontWeight: 600, lineHeight: 1 }}>
-            Bali Handmade
+          <div style={{ display: "flex", fontSize: 112, fontWeight: 600, lineHeight: 1 }}>
+            Artfuli Jewelry
           </div>
           <div
             style={{
               display: "flex",
               marginTop: 28,
-              fontSize: 38,
-              color: "#d9cfbd",
+              fontSize: 34,
+              color: "#d8e6e5",
               maxWidth: 900,
             }}
           >
-            Handmade beads, charms and findings from Bali since 2004.
+            Handcrafted in Bali since 2004. Fine jewelry, beads and findings.
           </div>
         </div>
 
@@ -55,12 +55,12 @@ export default function OpengraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            fontSize: 26,
-            color: "#b8aa92",
+            fontSize: 24,
+            color: "#b4ccca",
           }}
         >
-          <div style={{ display: "flex" }}>Wholesale pricing for everyone</div>
-          <div style={{ display: "flex", color: "#c8a061" }}>bali-handmade.com</div>
+          <div style={{ display: "flex" }}>Direct from our Bali workshop</div>
+          <div style={{ display: "flex", color: "#81d8d0" }}>artfulijewelry.id</div>
         </div>
       </div>
     ),

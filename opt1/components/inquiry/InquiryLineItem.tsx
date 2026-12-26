@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
 import type { InquiryItem } from "@/lib/inquiry";
 import { useInquiry } from "@/context/InquiryContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface InquiryLineItemProps {
   item: InquiryItem;
@@ -12,6 +13,7 @@ interface InquiryLineItemProps {
 
 export function InquiryLineItem({ item }: InquiryLineItemProps) {
   const { setQuantity, remove } = useInquiry();
+  const { resolvePrice } = useCurrency();
   const step = Math.max(1, Math.round(item.minOrder / 4));
 
   return (
@@ -90,7 +92,7 @@ export function InquiryLineItem({ item }: InquiryLineItemProps) {
           <div className="text-right">
             <p className="text-xs text-ink-soft">min {item.minOrder} pcs</p>
             <p className="font-display text-lg text-gold-deep">
-              ${(item.quantity * item.priceFrom).toFixed(2)}
+              {resolvePrice({ priceUsd: item.quantity * item.priceFrom }).formatted}
               <span className="ml-1 text-xs text-ink-soft">est.</span>
             </p>
           </div>

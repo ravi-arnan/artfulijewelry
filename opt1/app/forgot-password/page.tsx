@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
   title: "Reset your password",
-  description: "Request a link to reset your Bali Handmade wholesale account password.",
+  description: "Request a link to reset your Artfuli Jewelry account password.",
   robots: { index: false },
 };
 

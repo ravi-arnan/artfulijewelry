@@ -17,7 +17,7 @@ const SHOP_LINKS = [
 ];
 
 const COMPANY_LINKS = [
-  { label: "Our Story", href: "/#story" },
+  { label: "Our Story", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Certificates", href: "/certificate" },
   { label: "Shipping", href: "/shipping" },
@@ -53,7 +53,7 @@ export function Footer() {
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <p className="font-display text-2xl font-semibold leading-none">
-            Bali Handmade
+            Artfuli Jewelry
           </p>
           <p className="mt-2 text-[0.6rem] uppercase tracking-[0.18em] text-gold">
             {BRAND.slogan}
@@ -149,7 +149,7 @@ export function Footer() {
       <div className="border-t border-paper/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-paper/50 sm:flex-row sm:px-6">
           <p>
-            © {BRAND.since}–present {BRAND.name}. Redesign concept.
+            © {BRAND.since}–present {BRAND.name}.
           </p>
           <p>Wholesale prices for everyone.</p>
         </div>

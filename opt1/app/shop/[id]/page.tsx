@@ -54,7 +54,7 @@ export default async function ProductPage({
 
   const category = getCategory(product.category);
 
-  const SITE_URL = "https://bali-handmade.com";
+  const SITE_URL = "https://artfulijewelry.id";
   const productUrl = `${SITE_URL}/shop/${product.id}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,7 +68,7 @@ export default async function ProductPage({
         url: productUrl,
         image: product.image ? `${SITE_URL}${product.image}` : undefined,
         category: category?.name,
-        brand: { "@type": "Brand", name: "Bali Handmade" },
+        brand: { "@type": "Brand", name: "Artfuli Jewelry" },
         offers: {
           "@type": "Offer",
           priceCurrency: "USD",

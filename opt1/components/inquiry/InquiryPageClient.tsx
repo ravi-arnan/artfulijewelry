@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useInquiry } from "@/context/InquiryContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import { inquiryEstimateFrom, inquiryTotalPieces } from "@/lib/inquiry";
 import { InquiryLineItem } from "./InquiryLineItem";
 import { InquiryContactForm } from "./InquiryContactForm";
 
 export function InquiryPageClient() {
   const { items, hydrated, clear } = useInquiry();
+  const { resolvePrice } = useCurrency();
 
   if (!hydrated) {
     return <div className="mx-auto min-h-[60vh] max-w-7xl px-4 py-12 sm:px-6" />;
@@ -83,7 +85,7 @@ export function InquiryPageClient() {
               <div className="flex justify-between border-t border-line pt-2">
                 <dt className="text-ink-soft">Estimate from</dt>
                 <dd className="font-display text-lg text-gold-deep">
-                  ${inquiryEstimateFrom(items).toFixed(2)}
+                  {resolvePrice({ priceUsd: inquiryEstimateFrom(items) }).formatted}
                 </dd>
               </div>
             </dl>

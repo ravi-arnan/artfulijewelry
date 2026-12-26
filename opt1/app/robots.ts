@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://bali-handmade.com";
+const BASE_URL = "https://artfulijewelry.id";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Keep account/admin and the inquiry workspace out of the index.
+      // Keep account/admin, auth API, and the inquiry workspace out of the index.
       disallow: [
         "/admin",
         "/account",
@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         "/inquiry",
         "/forgot-password",
         "/reset-password",
-        "/auth",
+        "/api/auth",
       ],
     },
     sitemap: `${BASE_URL}/sitemap.xml`,

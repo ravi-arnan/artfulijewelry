@@ -1,8 +1,10 @@
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { db, inquiries, inquiryItems, eq, desc } from "@/lib/db";
+import { db, inquiries, inquiryItems, desc, inArray } from "@/lib/db";
 import { inquiriesToCsv, type ExportInquiry } from "@/lib/inquiry-export";
 
 export const dynamic = "force-dynamic";
+
+const MAX_EXPORT_ROWS = 1000;
 
 export async function GET() {
   const authed = await isAdminAuthenticated();
@@ -13,32 +15,42 @@ export async function GET() {
     const inqRows = await db
       .select()
       .from(inquiries)
-      .orderBy(desc(inquiries.createdAt));
+      .orderBy(desc(inquiries.createdAt))
+      .limit(MAX_EXPORT_ROWS);
 
-    rows = await Promise.all(
-      inqRows.map(async (inq) => {
-        const items = await db
-          .select()
-          .from(inquiryItems)
-          .where(eq(inquiryItems.inquiryId, inq.id));
-        return {
-          id: inq.id,
-          created_at: inq.createdAt,
-          name: inq.name,
-          email: inq.email,
-          company: inq.company,
-          message: inq.message,
-          status: inq.status,
-          inquiry_items: items.map((it) => ({
-            name: it.name,
-            material: it.material,
-            quantity: it.quantity,
-            price_from: it.priceFrom,
-            min_order: it.minOrder,
-          })),
-        };
-      }),
-    );
+    const ids = inqRows.map((r) => r.id);
+    const itemsByInquiry = new Map<string, (typeof inquiryItems.$inferSelect)[]>();
+    if (ids.length > 0) {
+      const allItems = await db
+        .select()
+        .from(inquiryItems)
+        .where(inArray(inquiryItems.inquiryId, ids));
+      for (const it of allItems) {
+        const list = itemsByInquiry.get(it.inquiryId) ?? [];
+        list.push(it);
+        itemsByInquiry.set(it.inquiryId, list);
+      }
+    }
+
+    rows = inqRows.map((inq) => {
+      const items = itemsByInquiry.get(inq.id) ?? [];
+      return {
+        id: inq.id,
+        created_at: inq.createdAt,
+        name: inq.name,
+        email: inq.email,
+        company: inq.company,
+        message: inq.message,
+        status: inq.status,
+        inquiry_items: items.map((it) => ({
+          name: it.name,
+          material: it.material,
+          quantity: it.quantity,
+          price_from: it.priceFrom,
+          min_order: it.minOrder,
+        })),
+      };
+    });
   } catch {
     rows = [];
   }

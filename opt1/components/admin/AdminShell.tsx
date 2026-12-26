@@ -37,7 +37,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/admin" className="flex items-center gap-2.5">
               <span className="font-display text-lg leading-none tracking-tight">
-                Bali Handmade
+                Artfuli Jewelry
               </span>
               <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[0.6rem] font-medium uppercase tracking-[0.2em] text-gold">
                 Admin
@@ -97,7 +97,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <footer className="border-t border-line py-5 text-center text-xs text-ink-soft">
-        Bali Handmade store admin. Internal use only.
+        Artfuli Jewelry store admin. Internal use only.
       </footer>
     </div>
   );

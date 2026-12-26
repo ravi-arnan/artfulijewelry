@@ -27,7 +27,7 @@ export function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
         <Link href="/" className="flex flex-col leading-none">
           <span className="font-display text-2xl font-semibold tracking-tight text-ink">
-            Bali Handmade
+            Artfuli Jewelry
           </span>
           <span className="text-[0.6rem] uppercase tracking-[0.18em] text-gold-deep">
             {BRAND.slogan}

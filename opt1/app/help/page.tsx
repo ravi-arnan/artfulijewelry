@@ -6,7 +6,7 @@ import { BRAND, CONTACT } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Help & FAQ, wholesale ordering, pricing & discounts",
   description:
-    "Answers to common questions about wholesale pricing, sign-in pricing, minimum orders, discounts, custom manufacturing and shipping at Bali Handmade.",
+    "Answers to common questions about wholesale pricing, sign-in pricing, minimum orders, discounts, custom manufacturing and shipping at Artfuli Jewelry.",
 };
 
 interface Faq {

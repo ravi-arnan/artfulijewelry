@@ -8,7 +8,7 @@ import { STATUS_KEYS, STATUS_LABEL } from "@/lib/productStatus";
 export const metadata: Metadata = {
   title: "Sitemap, browse every page",
   description:
-    "A directory of every section of the Bali Handmade site: shop categories, collections, services and company pages.",
+    "A directory of every section of the Artfuli Jewelry site: shop categories, collections, services and company pages.",
 };
 
 const MAIN_PAGES = [

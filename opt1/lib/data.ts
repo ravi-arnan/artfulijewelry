@@ -61,7 +61,7 @@ import { CATEGORIES } from "./catalog.categories.generated";
 export { CATEGORIES };
 
 export const BRAND = {
-  name: "Bali Handmade",
+  name: "Artfuli Jewelry",
   tagline: "Wholesale Prices for Everyone",
   slogan: "High quality with reasonable price",
   since: 2004,
@@ -79,7 +79,7 @@ export const CONTACT = {
     { label: "Fajar", number: "+62 812 399 2277", href: "https://t.me/+628123992277" },
   ],
   emails: [
-    { label: "Sales", address: "sales@bali-handmade.com" },
+    { label: "Sales", address: "info@artfulijewelry.id" },
     { label: "Custom orders", address: "fulinandhina@gmail.com" },
     { label: "General", address: "balihandmade@gmail.com" },
   ],

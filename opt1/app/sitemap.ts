@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES, COLLECTIONS, SERVICES } from "@/lib/data";
 import { getAllProducts } from "@/lib/products";
 
-const BASE_URL = "https://bali-handmade.com";
+const BASE_URL = "https://artfulijewelry.id";
 
 const STATIC_PATHS = [
   "",
@@ -14,9 +14,6 @@ const STATIC_PATHS = [
   "/help",
   "/testimonials",
   "/terms",
-  "/inquiry",
-  "/login",
-  "/signup",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

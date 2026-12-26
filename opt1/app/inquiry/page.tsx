@@ -7,7 +7,7 @@ import { InquiryPageClient } from "@/components/inquiry/InquiryPageClient";
 export const metadata: Metadata = {
   title: "Your wholesale inquiry",
   description:
-    "Review the pieces in your wholesale quote request and send it to Bali Handmade via WhatsApp or email.",
+    "Review the pieces in your wholesale quote request and send it to Artfuli Jewelry via WhatsApp or email.",
   robots: { index: false },
 };
 

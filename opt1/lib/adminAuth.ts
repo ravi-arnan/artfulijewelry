@@ -4,7 +4,8 @@ import {
   createAdminToken,
   verifyAdminToken,
   verifyAdminPassword,
-  getAdminSecret,
+  getAdminPassword,
+  getAdminSessionSecret,
 } from "./adminToken";
 
 export {
@@ -12,7 +13,8 @@ export {
   createAdminToken,
   verifyAdminToken,
   verifyAdminPassword,
-  getAdminSecret,
+  getAdminPassword,
+  getAdminSessionSecret,
 };
 
 export async function setAdminSession(): Promise<void> {

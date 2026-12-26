@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
-    "Ordering info, privacy policy, special handling and the full terms for wholesale orders from Bali Handmade.",
+    "Ordering info, privacy policy, special handling and the full terms for wholesale orders from Artfuli Jewelry.",
 };
 
 const ORDERING_INFO = [
@@ -30,7 +30,7 @@ const SPECIAL_HANDLING = [
 const TERMS = [
   "Please make sure your order is covered with adequate insurance. We will not be responsible for any loss or damaged goods once the package is sent through the shipping company.",
   "We are not responsible for any typographical errors in the content of this website, including but not limited to pricing, specifications and item codes.",
-  "If you have a problem placing an order online, please email your order to sales@bali-handmade.com or balihandmade@gmail.com.",
+  "If you have a problem placing an order online, please email your order to info@artfulijewelry.id or balihandmade@gmail.com.",
   "All prices are subject to change without prior notice. Should there be a change to any item, or to the total of an order, we will advise you in the confirmation letter.",
   "The beads pictured on this site are all handmade. Because of the nature of the process, no two are exactly alike and slight variations may occur, so the item you receive may vary slightly from the one shown, although we try to keep consistency as close as possible.",
   "While we keep a large range of stock, we cannot guarantee that any specific item will be available at all times. As all of our beads are handmade, we sometimes experience delays that leave us temporarily out of stock on certain items.",

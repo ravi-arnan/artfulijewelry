@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 export const metadata: Metadata = {
   title: "About, handmade silver from Bali since 2004",
   description:
-    "Bali Handmade is a jewelry manufacturer in Bali producing solid 925 sterling silver beads, findings and finished jewelry at wholesale prices since 2004.",
+    "Artfuli Jewelry is a jewelry manufacturer in Bali producing solid 925 sterling silver beads, findings and finished jewelry at wholesale prices since 2004.",
 };
 
 const PILLARS = [
@@ -43,7 +43,7 @@ export default function AboutPage() {
 
           <div className="space-y-5 text-base leading-relaxed text-ink-soft">
             <p>
-              Bali Handmade began in 2004 in a small workshop on the island of
+              Artfuli Jewelry began in 2004 in a small workshop on the island of
               Bali. Two decades on, the craft is the same, granulation,
               filigree and stone work done by hand, but the facility has grown
               to a complete manufacturing house.

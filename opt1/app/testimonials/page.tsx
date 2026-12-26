@@ -7,7 +7,7 @@ import { TESTIMONIALS } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Testimonials, what wholesale buyers say",
   description:
-    "Designers and jewellery brands on working with Bali Handmade for solid 925 sterling silver components and one-stop manufacturing.",
+    "Designers and jewellery brands on working with Artfuli Jewelry for solid 925 sterling silver components and one-stop manufacturing.",
 };
 
 export default function TestimonialsPage() {

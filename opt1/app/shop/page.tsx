@@ -102,6 +102,7 @@ export default async function ShopPage({
         subcategories={subcategoryFacets}
         category={category}
         subcategory={subcategory}
+        collection={collection?.slug ?? null}
         metal={metal}
         sort={sort}
         status={status}

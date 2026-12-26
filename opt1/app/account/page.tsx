@@ -11,7 +11,7 @@ import {
   type AccountInquiry,
 } from "@/components/account/InquiryHistory";
 import { auth } from "@/lib/auth";
-import { db, inquiries, inquiryItems, eq, desc } from "@/lib/db";
+import { db, inquiries, inquiryItems, eq, desc, inArray } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -53,24 +53,33 @@ export default async function AccountPage() {
       .orderBy(desc(inquiries.createdAt))
       .limit(25);
 
-    userInquiries = await Promise.all(
-      rows.map(async (inq) => {
-        const items = await db
-          .select()
-          .from(inquiryItems)
-          .where(eq(inquiryItems.inquiryId, inq.id));
-        return {
-          id: inq.id,
-          created_at: inq.createdAt,
-          status: inq.status as AccountInquiry["status"],
-          inquiry_items: items.map((it) => ({
-            name: it.name,
-            quantity: it.quantity,
-            price_from: it.priceFrom,
-          })),
-        };
-      }),
-    );
+    const ids = rows.map((r) => r.id);
+    const itemsByInquiry = new Map<string, (typeof inquiryItems.$inferSelect)[]>();
+    if (ids.length > 0) {
+      const allItems = await db
+        .select()
+        .from(inquiryItems)
+        .where(inArray(inquiryItems.inquiryId, ids));
+      for (const it of allItems) {
+        const list = itemsByInquiry.get(it.inquiryId) ?? [];
+        list.push(it);
+        itemsByInquiry.set(it.inquiryId, list);
+      }
+    }
+
+    userInquiries = rows.map((inq) => {
+      const items = itemsByInquiry.get(inq.id) ?? [];
+      return {
+        id: inq.id,
+        created_at: inq.createdAt,
+        status: inq.status as AccountInquiry["status"],
+        inquiry_items: items.map((it) => ({
+          name: it.name,
+          quantity: it.quantity,
+          price_from: it.priceFrom,
+        })),
+      };
+    });
   } catch {
     userInquiries = [];
   }

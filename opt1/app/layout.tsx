@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Fraunces, Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "./landing.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -9,7 +9,7 @@ import { CurrencyProvider } from "@/context/CurrencyContext";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BRAND, CONTACT } from "@/lib/data";
 
-const SITE_URL = "https://artfulijewelry.com";
+const SITE_URL = "https://artfulijewelry.id";
 
 const organizationLd = {
   "@context": "https://schema.org",
@@ -29,7 +29,7 @@ const organizationLd = {
         {
           "@type": "ContactPoint",
           contactType: "Customer Support & Concierge",
-          email: "sales@bali-handmade.com",
+          email: "info@artfulijewelry.id",
           telephone: "+62-878-8399-2277",
         },
       ],
@@ -55,18 +55,6 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
 const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
@@ -75,7 +63,7 @@ const cormorantGaramond = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://artfulijewelry.com"),
+  metadataBase: new URL("https://artfulijewelry.id"),
   title: {
     default: "Artfuli Jewelry | Fine Silver & Gold Vermeil Workshop, Bali",
     template: "%s | Artfuli Jewelry",
@@ -98,7 +86,7 @@ export const metadata: Metadata = {
       "Handcrafted 925 sterling silver and 18k gold vermeil jewelry crafted by master silversmiths in Bali since 2004.",
     type: "website",
     locale: "en_US",
-    url: "https://artfulijewelry.com",
+    url: "https://artfulijewelry.id",
     siteName: "Artfuli Jewelry",
   },
 };
@@ -111,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${newsreader.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${inter.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
       <body className="min-h-full w-full flex flex-col">
         <JsonLd data={organizationLd} />

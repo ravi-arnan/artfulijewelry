@@ -149,10 +149,10 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
         headingEn: "Signature Pieces",
         headingId: "Koleksi Ikonik",
         links: [
-          { labelEn: "Subak Signet Ring", labelId: "Cincin Subak Signet", href: "#icons" },
-          { labelEn: "Archival Open Cuff", labelId: "Gelang Archival Cuff", href: "#icons" },
-          { labelEn: "Temple Drop Pendant", labelId: "Liontin Temple Drop", href: "#icons" },
-          { labelEn: "Balinese Drop Earrings", labelId: "Anting Balinese Drop", href: "#icons" },
+          { labelEn: "Filigree Scroll Band", labelId: "Cincin Filigree Scroll", href: "/shop/WDR001SS" },
+          { labelEn: "Twisted Cable Filigree Cuff", labelId: "Gelang Cable Filigree", href: "/shop/BRGL102SP" },
+          { labelEn: "Tree of Life Pendant", labelId: "Liontin Tree of Life", href: "/shop/PC7142" },
+          { labelEn: "Byzantine Chain Bracelet", labelId: "Gelang Rantai Byzantine", href: "/shop/BZ25BR7" },
         ],
       },
       {

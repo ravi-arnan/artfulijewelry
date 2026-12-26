@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import type { InquiryStatus } from "@/app/actions/admin";
 import { StatusBadge } from "@/components/inquiry/StatusBadge";
+import { useCurrency } from "@/context/CurrencyContext";
 
 export interface AccountInquiryItem {
   name: string;
@@ -34,6 +37,7 @@ function totals(items: AccountInquiryItem[]): { pieces: number; estimate: number
 }
 
 export function InquiryHistory({ inquiries }: { inquiries: AccountInquiry[] }) {
+  const { resolvePrice } = useCurrency();
   if (inquiries.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-paper-deep/40 px-6 py-12 text-center">
@@ -75,11 +79,8 @@ export function InquiryHistory({ inquiries }: { inquiries: AccountInquiry[] }) {
               </div>
               <span className="text-sm tabular-nums text-ink-soft">
                 {inquiry.inquiry_items.length} item
-                {inquiry.inquiry_items.length === 1 ? "" : "s"} · {pieces.toLocaleString()} pcs · est. $
-                {estimate.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                {inquiry.inquiry_items.length === 1 ? "" : "s"} · {pieces.toLocaleString()} pcs · est.{" "}
+                {resolvePrice({ priceUsd: estimate }).formatted}
               </span>
             </div>
             {names && (

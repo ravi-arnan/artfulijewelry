@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useAuth } from "@/context/AuthContext";
+import { SkipLink } from "@/components/site/SkipLink";
 import { MEGA_MENU_SECTIONS } from "./megaMenuData";
 
 type AlloyKey = "silver" | "vermeil";
@@ -36,7 +38,6 @@ const CATEGORIES: {
   key: string;
   labelEn: string;
   labelId: string;
-  image: string;
   photo?: string;
   href: string;
 }[] = [
@@ -44,7 +45,6 @@ const CATEGORIES: {
     key: "rings",
     labelEn: "Rings",
     labelId: "Cincin",
-    image: "/images/edition-rings.webp",
     photo: "/images/cat-rings.webp",
     href: "/shop?category=rings",
   },
@@ -52,7 +52,6 @@ const CATEGORIES: {
     key: "cuffs",
     labelEn: "Bracelets & Cuffs",
     labelId: "Gelang & Cuff",
-    image: "/images/edition-cuffs.webp",
     photo: "/images/cat-cuffs.webp",
     href: "/shop?category=bracelets",
   },
@@ -60,7 +59,6 @@ const CATEGORIES: {
     key: "pendants",
     labelEn: "Necklaces & Pendants",
     labelId: "Kalung & Liontin",
-    image: "/images/edition-pendants.webp",
     photo: "/images/cat-pendants.webp",
     href: "/shop?category=pendants",
   },
@@ -68,7 +66,6 @@ const CATEGORIES: {
     key: "earrings",
     labelEn: "Earrings",
     labelId: "Anting",
-    image: "/images/edition-earrings.webp",
     photo: "/images/cat-earrings.webp",
     href: "/shop?category=earrings",
   },
@@ -199,7 +196,7 @@ const ICONIC_PIECES: IconicPiece[] = [
 
 const USD_TO_IDR = 16000;
 const WHATSAPP_NUMBER = "6287883992277";
-const SALES_EMAIL = "sales@bali-handmade.com";
+const SALES_EMAIL = "info@artfulijewelry.id";
 const BAG_STORAGE_KEY = "artfuli_maison_bag";
 
 function PhotoPlaceholder({
@@ -228,6 +225,7 @@ function PhotoPlaceholder({
 export function ArtfuliLanding() {
   const { language, toggleLanguage } = useLanguage();
   const { currency, toggleCurrency, resolvePrice, formatPrice } = useCurrency();
+  const { user } = useAuth();
   const isId = language === "id";
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -250,6 +248,7 @@ export function ArtfuliLanding() {
   const [scrolledDown, setScrolledDown] = useState(false);
   const [announceOpen, setAnnounceOpen] = useState(true);
   const [bag, setBag] = useState<BagItem[]>([]);
+  const [bagHydrated, setBagHydrated] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   // Private consultation form state
@@ -268,16 +267,19 @@ export function ArtfuliLanding() {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setBagHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!bagHydrated) return;
     try {
       localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bag));
     } catch {
       // ignore storage errors
     }
-  }, [bag]);
+  }, [bag, bagHydrated]);
 
   useEffect(() => {
     if (!toast) return;
@@ -287,7 +289,11 @@ export function ArtfuliLanding() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveMenu(null);
+      if (e.key === "Escape") {
+        setActiveMenu(null);
+        setBagOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -375,11 +381,18 @@ export function ArtfuliLanding() {
     };
   }, []);
 
-  // Set calm cinematic playback speed once hero video mounts
+  // Set calm cinematic playback speed once hero video mounts & respect reduced motion
   useEffect(() => {
     const vid = heroVideoRef.current;
     if (!vid) return;
     vid.playbackRate = 0.9;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      vid.pause();
+      setVideoPlaying(false);
+    }
   }, []);
 
   // Track horizontal slider scroll progress & arrow states
@@ -472,7 +485,7 @@ export function ArtfuliLanding() {
           priceUsd: unitUsd,
           priceIdr: unitUsd * USD_TO_IDR,
           qty: 1,
-          img: piece.image,
+          img: piece.photo || piece.image,
         },
       ];
     });
@@ -578,6 +591,7 @@ export function ArtfuliLanding() {
 
   return (
     <div className="tf-maison" ref={rootRef}>
+      <SkipLink />
       <div
         className={`tf-mega-backdrop${isMenuOpen ? " is-open" : ""}`}
         onClick={closeMenuNow}
@@ -693,6 +707,7 @@ export function ArtfuliLanding() {
                     href={item.href}
                     className={activeMenu === item.key ? "is-active" : undefined}
                     aria-expanded={activeMenu === item.key}
+                    aria-controls="tf-mega-shell"
                     onMouseEnter={() => openMenu(item.key)}
                     onFocus={() => openMenu(item.key)}
                     onClick={closeMenuNow}
@@ -708,7 +723,11 @@ export function ArtfuliLanding() {
                 {isId ? "Hubungi Kami" : "Contact Us"}
               </a>
 
-              <Link href="/login" className="tf-util-link tf-desktop-only" aria-label={isId ? "Akun" : "Account"}>
+              <Link
+                href={user ? "/account" : "/login"}
+                className="tf-util-link tf-desktop-only"
+                aria-label={user ? (isId ? "Akun Saya" : "My Account") : isId ? "Masuk" : "Sign In"}
+              >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6" />
@@ -737,10 +756,12 @@ export function ArtfuliLanding() {
 
         {/* Full-Width Flagship Mega Menu (Desktop) */}
         <div
+          id="tf-mega-shell"
           className={`tf-mega-shell${isMenuOpen ? " is-open" : ""}`}
           role="region"
           aria-label={isId ? renderedMenuSection.labelId : renderedMenuSection.labelEn}
           aria-hidden={!isMenuOpen}
+          inert={!isMenuOpen}
           onMouseEnter={clearCloseMenuTimer}
         >
           <div className="tf-mega-shell-clip">
@@ -839,7 +860,7 @@ export function ArtfuliLanding() {
         </div>
       </div>
 
-      <main>
+      <main id="content">
         {/* 1. Full-Bleed Sticky Video Hero */}
         <section className="tf-hero" aria-label="Featured Campaign">
           {!hasHeroVideo && (
@@ -865,7 +886,7 @@ export function ArtfuliLanding() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             onLoadedData={() => {
               setHasHeroVideo(true);
               if (heroVideoRef.current) heroVideoRef.current.playbackRate = 0.9;
@@ -996,18 +1017,20 @@ export function ArtfuliLanding() {
                 return (
                   <article className="tf-product-card" key={piece.id}>
                     <div className="tf-product-media">
-                      {piece.photo ? (
-                        <img
-                          src={piece.photo}
-                          alt={pieceTitle}
-                          className="tf-product-img"
-                        />
-                      ) : (
-                        <PhotoPlaceholder
-                          label={pieceTitle}
-                          size="800 × 800"
-                        />
-                      )}
+                      <Link href={`/shop/${piece.sku}`} className="block h-full w-full" aria-label={pieceTitle}>
+                        {piece.photo ? (
+                          <img
+                            src={piece.photo}
+                            alt={pieceTitle}
+                            className="tf-product-img"
+                          />
+                        ) : (
+                          <PhotoPlaceholder
+                            label={pieceTitle}
+                            size="800 × 800"
+                          />
+                        )}
+                      </Link>
                       <button
                         type="button"
                         className="tf-quick-add"
@@ -1018,7 +1041,11 @@ export function ArtfuliLanding() {
                     </div>
                     <div className="tf-product-meta">
                       <p className="tf-product-collection">{piece.collection}</p>
-                      <h3 className="tf-product-name">{pieceTitle}</h3>
+                      <h3 className="tf-product-name">
+                        <Link href={`/shop/${piece.sku}`} style={{ color: "inherit", textDecoration: "none" }}>
+                          {pieceTitle}
+                        </Link>
+                      </h3>
                       <p className="tf-product-price">{price.formatted}</p>
                     </div>
                   </article>
@@ -1464,6 +1491,9 @@ export function ArtfuliLanding() {
               </button>
             </div>
             <nav className="tf-mobile-links">
+              <Link href="/shop" onClick={() => setMobileMenuOpen(false)}>
+                {isId ? "Cari Katalog" : "Search Catalog"}
+              </Link>
               {navLinks.map((item) => (
                 <Link
                   key={item.label}
@@ -1473,6 +1503,12 @@ export function ArtfuliLanding() {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href={user ? "/account" : "/login"}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {user ? (isId ? "Akun Saya" : "My Account") : isId ? "Masuk / Daftar" : "Sign In"}
+              </Link>
               <Link href="/admin/login" onClick={() => setMobileMenuOpen(false)}>
                 Admin
               </Link>
@@ -1524,7 +1560,23 @@ export function ArtfuliLanding() {
               ) : (
                 bag.map((item, idx) => (
                   <div className="tf-drawer-item" key={`${item.id}-${item.alloy}-${item.size}`}>
-                    <PhotoPlaceholder label={item.name} tone="thumb" />
+                    {item.img ? (
+                      <img
+                        src={item.img}
+                        alt={item.name}
+                        width={80}
+                        height={80}
+                        style={{
+                          width: 80,
+                          height: 80,
+                          objectFit: "contain",
+                          background: "#ffffff",
+                          border: "1px solid #eceae6",
+                        }}
+                      />
+                    ) : (
+                      <PhotoPlaceholder label={item.name} tone="thumb" />
+                    )}
                     <div>
                       <p className="tf-drawer-item-name">{item.name}</p>
                       <p className="tf-drawer-item-spec">

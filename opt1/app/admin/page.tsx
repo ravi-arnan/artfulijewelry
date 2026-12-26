@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, BellRing, Download, Inbox, Package } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { db, products, inquiries as inquiriesTable, inquiryItems, desc, eq } from "@/lib/db";
+import { db, products, inquiries as inquiriesTable, inquiryItems, desc, inArray } from "@/lib/db";
 import { count } from "drizzle-orm";
 import { getAllProducts } from "@/lib/products";
 import { InquiryBoard, type AdminInquiry } from "@/components/admin/InquiryBoard";
@@ -41,30 +41,39 @@ export default async function AdminPage() {
       .orderBy(desc(inquiriesTable.createdAt))
       .limit(100);
 
-    inquiries = await Promise.all(
-      rows.map(async (inq) => {
-        const items = await db
-          .select()
-          .from(inquiryItems)
-          .where(eq(inquiryItems.inquiryId, inq.id));
-        return {
-          id: inq.id,
-          created_at: inq.createdAt,
-          name: inq.name,
-          email: inq.email,
-          company: inq.company,
-          message: inq.message,
-          status: inq.status as AdminInquiry["status"],
-          inquiry_items: items.map((it) => ({
-            name: it.name,
-            material: it.material,
-            quantity: it.quantity,
-            price_from: it.priceFrom,
-            min_order: it.minOrder,
-          })),
-        };
-      }),
-    );
+    const ids = rows.map((r) => r.id);
+    const itemsByInquiry = new Map<string, (typeof inquiryItems.$inferSelect)[]>();
+    if (ids.length > 0) {
+      const allItems = await db
+        .select()
+        .from(inquiryItems)
+        .where(inArray(inquiryItems.inquiryId, ids));
+      for (const it of allItems) {
+        const list = itemsByInquiry.get(it.inquiryId) ?? [];
+        list.push(it);
+        itemsByInquiry.set(it.inquiryId, list);
+      }
+    }
+
+    inquiries = rows.map((inq) => {
+      const items = itemsByInquiry.get(inq.id) ?? [];
+      return {
+        id: inq.id,
+        created_at: inq.createdAt,
+        name: inq.name,
+        email: inq.email,
+        company: inq.company,
+        message: inq.message,
+        status: inq.status as AdminInquiry["status"],
+        inquiry_items: items.map((it) => ({
+          name: it.name,
+          material: it.material,
+          quantity: it.quantity,
+          price_from: it.priceFrom,
+          min_order: it.minOrder,
+        })),
+      };
+    });
   } catch {
     inquiries = [];
   }

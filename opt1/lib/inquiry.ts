@@ -44,7 +44,7 @@ function quoteLines(items: InquiryItem[]): string {
 }
 
 export function buildWhatsAppHref(items: InquiryItem[]): string {
-  const text = `Hello Bali Handmade, I would like a wholesale quote for:\n\n${quoteLines(
+  const text = `Hello Artfuli Jewelry, I would like a wholesale quote for:\n\n${quoteLines(
     items,
   )}\n\nApprox. ${inquiryTotalPieces(
     items,
@@ -54,7 +54,7 @@ export function buildWhatsAppHref(items: InquiryItem[]): string {
 
 export function buildMailtoHref(items: InquiryItem[]): string {
   const subject = "Wholesale inquiry";
-  const body = `Dear Bali Handmade,\n\nI would like a quote for the following:\n\n${quoteLines(
+  const body = `Dear Artfuli Jewelry,\n\nI would like a quote for the following:\n\n${quoteLines(
     items,
   )}\n\nApprox. ${inquiryTotalPieces(
     items,

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { sanitizeNext } from "@/lib/sanitizeNext";
 
 function GoogleIcon() {
   return (
@@ -27,17 +27,34 @@ function GoogleIcon() {
   );
 }
 
+function SpinnerIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4 animate-spin"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" opacity="0.25" />
+      <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Starts the Better Auth Google OAuth flow. */
 export function GoogleSignInButton({ next = "/" }: { next?: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const safeNext = sanitizeNext(next, "/");
 
   async function handleClick() {
     setError(null);
     setPending(true);
     const { error: oauthError } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: next,
+      callbackURL: safeNext,
     });
     if (oauthError) {
       setError(oauthError.message || "Google sign-in failed.");
@@ -53,7 +70,7 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         disabled={pending}
         className="inline-flex w-full min-h-[48px] items-center justify-center gap-3 rounded-full border border-line bg-paper px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-gold hover:bg-paper-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+        {pending ? <SpinnerIcon /> : <GoogleIcon />}
         Continue with Google
       </button>
       {error && (

@@ -1,7 +1,28 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { setAdminSession } from "@/lib/adminAuth";
 import { auth } from "@/lib/auth";
+
+function getCanonicalOrigin(request: Request): string {
+  const configured =
+    process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // ignore malformed env
+    }
+  }
+  return new URL(request.url).origin;
+}
+
+function timingSafeEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 export async function GET(request: Request) {
   const cookieStore = await cookies();
@@ -12,22 +33,24 @@ export async function GET(request: Request) {
     return auth.handler(request);
   }
 
-  const { searchParams, origin } = new URL(request.url);
+  // Always clear admin OAuth state cookie immediately so cancelled attempts never block customer login.
+  cookieStore.delete("google_oauth_state");
+
+  const origin = getCanonicalOrigin(request);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const errorParam = searchParams.get("error");
 
   if (errorParam || !code || !state) {
     return NextResponse.redirect(
-      new URL("/admin/login?error=oauth_failed", origin)
+      new URL("/admin/login?error=oauth_failed", origin),
     );
   }
 
-  cookieStore.delete("google_oauth_state");
-
-  if (savedState !== state) {
+  if (!timingSafeEquals(savedState, state)) {
     return NextResponse.redirect(
-      new URL("/admin/login?error=invalid_state", origin)
+      new URL("/admin/login?error=invalid_state", origin),
     );
   }
 
@@ -36,7 +59,7 @@ export async function GET(request: Request) {
 
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
-      new URL("/admin/login?error=google_not_configured", origin)
+      new URL("/admin/login?error=google_not_configured", origin),
     );
   }
 
@@ -56,14 +79,19 @@ export async function GET(request: Request) {
     });
 
     if (!tokenRes.ok) {
-      console.error("Google token exchange error:", await tokenRes.text());
+      console.error("Google token exchange error:", tokenRes.status);
       return NextResponse.redirect(
-        new URL("/admin/login?error=token_exchange_failed", origin)
+        new URL("/admin/login?error=token_exchange_failed", origin),
       );
     }
 
-    const tokenData = await tokenRes.json();
+    const tokenData = (await tokenRes.json()) as { access_token?: string };
     const accessToken = tokenData.access_token;
+    if (!accessToken) {
+      return NextResponse.redirect(
+        new URL("/admin/login?error=token_exchange_failed", origin),
+      );
+    }
 
     const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -71,34 +99,36 @@ export async function GET(request: Request) {
 
     if (!userRes.ok) {
       return NextResponse.redirect(
-        new URL("/admin/login?error=userinfo_failed", origin)
+        new URL("/admin/login?error=userinfo_failed", origin),
       );
     }
 
-    const userData = await userRes.json();
+    const userData = (await userRes.json()) as {
+      email?: string;
+      email_verified?: boolean;
+    };
     const userEmail = (userData.email || "").toLowerCase().trim();
 
-    const envEmails = (process.env.ADMIN_EMAILS || "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean);
+    if (!userEmail || userData.email_verified !== true) {
+      return NextResponse.redirect(
+        new URL("/admin/login?error=unauthorized_email", origin),
+      );
+    }
 
-    const allowedEmails = new Set([
-      "raviarnankeren@gmail.com",
-      "admin@bali-handmade.com",
-      ...envEmails,
-    ]);
+    const allowedEmails = new Set(
+      (process.env.ADMIN_EMAILS || "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean),
+    );
 
-    const isDomainAllowed = userEmail.endsWith("@bali-handmade.com");
-    const isEmailAllowed = allowedEmails.has(userEmail);
-
-    if (!isDomainAllowed && !isEmailAllowed) {
+    if (!allowedEmails.has(userEmail)) {
       console.warn(`Unauthorized Google login attempt from: ${userEmail}`);
       return NextResponse.redirect(
         new URL(
           `/admin/login?error=unauthorized_email&email=${encodeURIComponent(userEmail)}`,
-          origin
-        )
+          origin,
+        ),
       );
     }
 
@@ -107,7 +137,7 @@ export async function GET(request: Request) {
   } catch (err) {
     console.error("Google OAuth error:", err);
     return NextResponse.redirect(
-      new URL("/admin/login?error=oauth_exception", origin)
+      new URL("/admin/login?error=oauth_exception", origin),
     );
   }
 }
