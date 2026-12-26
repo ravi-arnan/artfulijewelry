@@ -1,6 +1,9 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import crypto from "node:crypto";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { db, inquiries, inquiryItems } from "@/lib/db";
 
 // Payload sent from the inquiry page. Mirrors lib/inquiry.ts InquiryItem, but is
 // re-validated here because a Server Action is a public, untrusted boundary.
@@ -27,13 +30,6 @@ export type SubmitInquiryResult =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_ITEMS = 200;
-
-function isConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
-}
 
 function validate(input: unknown): InquiryInput | null {
   if (typeof input !== "object" || input === null) return null;
@@ -77,10 +73,6 @@ function validate(input: unknown): InquiryInput | null {
   return { name, email, company, message, items };
 }
 
-// Persists a wholesale inquiry (lead + items) via the security-definer
-// submit_inquiry RPC. Runs in addition to the WhatsApp/email handoff: if the
-// backend is not configured yet, it no-ops cleanly so the handoff still carries
-// the lead.
 export async function submitInquiry(
   input: InquiryInput,
 ): Promise<SubmitInquiryResult> {
@@ -89,36 +81,36 @@ export async function submitInquiry(
     return { ok: false, error: "Please check your name, email and item list." };
   }
 
-  if (!isConfigured()) {
-    return { ok: true, id: null, persisted: false };
-  }
-
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc("submit_inquiry", {
-      p_name: parsed.name,
-      p_email: parsed.email,
-      p_company: parsed.company ?? "",
-      p_message: parsed.message ?? "",
-      p_items: parsed.items.map((i) => ({
-        productId: i.productId,
-        name: i.name,
-        material: i.material ?? "",
-        priceFrom: i.priceFrom ?? null,
-        minOrder: i.minOrder ?? null,
-        quantity: i.quantity,
-      })),
+    const session = await auth.api.getSession({ headers: await headers() });
+    const inquiryId = crypto.randomUUID();
+
+    await db.insert(inquiries).values({
+      id: inquiryId,
+      userId: session?.user?.id ?? null,
+      name: parsed.name,
+      email: parsed.email,
+      company: parsed.company ?? "",
+      message: parsed.message ?? "",
+      status: "new",
     });
 
-    if (error) {
-      return {
-        ok: false,
-        error:
-          "We could not save your inquiry. Please use the WhatsApp or email option below.",
-      };
+    if (parsed.items.length > 0) {
+      await db.insert(inquiryItems).values(
+        parsed.items.map((i) => ({
+          id: crypto.randomUUID(),
+          inquiryId,
+          productId: i.productId,
+          name: i.name,
+          material: i.material ?? "",
+          priceFrom: i.priceFrom ?? null,
+          minOrder: i.minOrder ?? null,
+          quantity: i.quantity,
+        })),
+      );
     }
 
-    return { ok: true, id: (data as string) ?? null, persisted: true };
+    return { ok: true, id: inquiryId, persisted: true };
   } catch {
     return {
       ok: false,

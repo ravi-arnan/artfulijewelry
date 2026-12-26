@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Mail, Building2, CalendarDays } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -9,59 +10,83 @@ import {
   InquiryHistory,
   type AccountInquiry,
 } from "@/components/account/InquiryHistory";
-import { createClient } from "@/lib/supabase/server";
+import { auth } from "@/lib/auth";
+import { db, inquiries, inquiryItems, eq, desc } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "My account",
   robots: { index: false },
 };
 
-function formatDate(value: string | undefined): string {
+function formatDate(value: string | Date | undefined): string {
   if (!value) return "Unknown";
-  const d = new Date(value);
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const d = value instanceof Date ? value : new Date(value);
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 export default async function AccountPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await auth.api.getSession({ headers: await headers() });
+  const user = session?.user as
+    | {
+        id: string;
+        email: string;
+        name: string;
+        company?: string | null;
+        createdAt?: string | Date;
+      }
+    | undefined;
 
   if (!user) redirect("/login?next=/account");
 
-  // Company can live on the profile row or the auth metadata.
-  let company: string | null = (user.user_metadata?.company as string) ?? null;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("company")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (profile?.company) company = profile.company;
+  let userInquiries: AccountInquiry[] = [];
+  try {
+    const rows = await db
+      .select()
+      .from(inquiries)
+      .where(eq(inquiries.userId, user.id))
+      .orderBy(desc(inquiries.createdAt))
+      .limit(25);
 
-  // The buyer's own submitted inquiries. RLS already restricts reads to the
-  // owner, but scope explicitly by user_id so an admin viewing their own
-  // account sees only their inquiries, not every customer's.
-  const { data: inquiriesData } = await supabase
-    .from("inquiries")
-    .select("id, created_at, status, inquiry_items(name, quantity, price_from)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(25);
-  const inquiries = (inquiriesData ?? []) as AccountInquiry[];
+    userInquiries = await Promise.all(
+      rows.map(async (inq) => {
+        const items = await db
+          .select()
+          .from(inquiryItems)
+          .where(eq(inquiryItems.inquiryId, inq.id));
+        return {
+          id: inq.id,
+          created_at: inq.createdAt,
+          status: inq.status as AccountInquiry["status"],
+          inquiry_items: items.map((it) => ({
+            name: it.name,
+            quantity: it.quantity,
+            price_from: it.priceFrom,
+          })),
+        };
+      }),
+    );
+  } catch {
+    userInquiries = [];
+  }
 
   const rows = [
-    { icon: Mail, label: "Email", value: user.email ?? "Unknown" },
-    { icon: Building2, label: "Company", value: company || "Not set" },
-    { icon: CalendarDays, label: "Member since", value: formatDate(user.created_at) },
+    { icon: Mail, label: "Email", value: user.email || "Unknown" },
+    { icon: Building2, label: "Company", value: user.company || "Not set" },
+    { icon: CalendarDays, label: "Member since", value: formatDate(user.createdAt) },
   ];
 
   return (
     <SiteShell>
       <PageHeader
-        eyebrow="Wholesale account"
+        eyebrow="Artfuli Jewelry account"
         title="My account"
-        subtitle="Your account details and quick links. Wholesale pricing is unlocked while you are signed in."
+        subtitle="Your account details and inquiry history."
       />
 
       <section className="mx-auto max-w-3xl px-4 py-[var(--spacing-section)] sm:px-6">
@@ -86,7 +111,7 @@ export default async function AccountPage() {
           <p className="mt-1 mb-5 text-sm text-ink-soft">
             Quote requests you have submitted while signed in.
           </p>
-          <InquiryHistory inquiries={inquiries} />
+          <InquiryHistory inquiries={userInquiries} />
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -106,7 +131,7 @@ export default async function AccountPage() {
           >
             <div>
               <p className="font-display text-lg text-ink">Browse the catalog</p>
-              <p className="mt-1 text-sm text-ink-soft">See wholesale prices across the range.</p>
+              <p className="mt-1 text-sm text-ink-soft">Explore sterling silver and gold vermeil.</p>
             </div>
             <ArrowUpRight className="h-5 w-5 text-gold-deep" />
           </Link>

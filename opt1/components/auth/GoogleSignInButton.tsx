@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-
-const CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-);
+import { authClient } from "@/lib/auth-client";
 
 function GoogleIcon() {
   return (
@@ -32,29 +27,22 @@ function GoogleIcon() {
   );
 }
 
-/** Starts the Supabase Google OAuth flow, returning to /auth/callback. */
+/** Starts the Better Auth Google OAuth flow. */
 export function GoogleSignInButton({ next = "/" }: { next?: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleClick() {
     setError(null);
-    if (!CONFIGURED) {
-      setError("Accounts are not enabled yet. Please check back soon.");
-      return;
-    }
     setPending(true);
-    const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await authClient.signIn.social({
       provider: "google",
-      options: { redirectTo },
+      callbackURL: next,
     });
     if (oauthError) {
-      setError(oauthError.message);
+      setError(oauthError.message || "Google sign-in failed.");
       setPending(false);
     }
-    // On success the browser navigates to Google, so we leave pending true.
   }
 
   return (

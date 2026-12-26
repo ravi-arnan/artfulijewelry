@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, BellRing, Download, Inbox, Package } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { createClient } from "@/lib/supabase/server";
-import { db, products } from "@/lib/db";
+import { db, products, inquiries as inquiriesTable, inquiryItems, desc, eq } from "@/lib/db";
 import { count } from "drizzle-orm";
 import { getAllProducts } from "@/lib/products";
 import { InquiryBoard, type AdminInquiry } from "@/components/admin/InquiryBoard";
@@ -35,25 +34,39 @@ export default async function AdminPage() {
   }
 
   let inquiries: AdminInquiry[] = [];
-  if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
-    try {
-      const supabase = await createClient();
-      const { data: inquiriesData } = await supabase
-        .from("inquiries")
-        .select(
-          "id, created_at, name, email, company, message, status, inquiry_items(name, material, quantity, price_from, min_order)",
-        )
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (inquiriesData) {
-        inquiries = inquiriesData as AdminInquiry[];
-      }
-    } catch {
-      inquiries = [];
-    }
+  try {
+    const rows = await db
+      .select()
+      .from(inquiriesTable)
+      .orderBy(desc(inquiriesTable.createdAt))
+      .limit(100);
+
+    inquiries = await Promise.all(
+      rows.map(async (inq) => {
+        const items = await db
+          .select()
+          .from(inquiryItems)
+          .where(eq(inquiryItems.inquiryId, inq.id));
+        return {
+          id: inq.id,
+          created_at: inq.createdAt,
+          name: inq.name,
+          email: inq.email,
+          company: inq.company,
+          message: inq.message,
+          status: inq.status as AdminInquiry["status"],
+          inquiry_items: items.map((it) => ({
+            name: it.name,
+            material: it.material,
+            quantity: it.quantity,
+            price_from: it.priceFrom,
+            min_order: it.minOrder,
+          })),
+        };
+      }),
+    );
+  } catch {
+    inquiries = [];
   }
 
   const openCount = inquiries.filter((i) => i.status === "new").length;

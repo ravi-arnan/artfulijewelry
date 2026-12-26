@@ -27,7 +27,7 @@ export function hashId(id: string): number {
   return h;
 }
 
-// Taxonomy normalization applied to whatever source loaded (live Supabase or the
+// Taxonomy normalization applied to whatever source loaded (database or the
 // generated seed) so the catalog is consistent everywhere. Idempotent: re-running
 // on already-normalized data is a no-op.
 //   - The source lumps brass + bronze under metal "bronze"; split by name.

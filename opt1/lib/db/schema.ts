@@ -173,6 +173,36 @@ export const verification = sqliteTable("verification", {
     .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`),
 });
 
+/**
+ * 6. Inquiries & Inquiry Items Tables
+ * Menyimpan permintaan penawaran wholesale / custom order dari pelanggan.
+ */
+export const inquiries = sqliteTable("inquiries", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  company: text("company").notNull().default(""),
+  message: text("message").notNull().default(""),
+  status: text("status").notNull().default("new"), // 'new' | 'contacted' | 'closed'
+  createdAt: text("created_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const inquiryItems = sqliteTable("inquiry_items", {
+  id: text("id").primaryKey(),
+  inquiryId: text("inquiry_id")
+    .notNull()
+    .references(() => inquiries.id, { onDelete: "cascade" }),
+  productId: text("product_id").notNull().default(""),
+  name: text("name").notNull(),
+  material: text("material").notNull().default(""),
+  priceFrom: real("price_from"),
+  minOrder: integer("min_order"),
+  quantity: integer("quantity").notNull().default(1),
+});
+
 export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;
 export type Order = typeof orders.$inferSelect;
@@ -182,3 +212,5 @@ export type NewOrderItem = typeof orderItems.$inferInsert;
 export type SavedCart = typeof savedCarts.$inferSelect;
 export type NewSavedCart = typeof savedCarts.$inferInsert;
 export type AuthUser = typeof user.$inferSelect;
+export type InquiryRow = typeof inquiries.$inferSelect;
+export type InquiryItemRow = typeof inquiryItems.$inferSelect;

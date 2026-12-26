@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { createClient } from "@/lib/supabase/server";
+import { db, products, eq } from "@/lib/db";
 
 export interface ProductPatch {
   priceFrom: number;
@@ -40,24 +40,16 @@ export async function updateProduct(
   const authed = await isAdminAuthenticated();
   if (!authed) return { ok: false, error: "Not authorized." };
 
-  if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
-    try {
-      const supabase = await createClient();
-      await supabase
-        .from("products")
-        .update({
-          price_from: patch.priceFrom,
-          min_order: patch.minOrder,
-          is_new: patch.isNew,
-          is_sale: patch.isSale,
-        })
-        .eq("id", id);
-    } catch {
-      // ignore
-    }
+  try {
+    await db
+      .update(products)
+      .set({
+        priceUsd: patch.priceFrom,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(products.id, id));
+  } catch {
+    return { ok: false, error: "Could not update product." };
   }
 
   revalidatePath("/admin/products");

@@ -1,11 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-// Ensure no Supabase env leaks in from the shell, so getAllProducts exercises
-// the generated-catalog fallback deterministically. mapRow is tested directly.
-delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
+// Test getAllProducts against the generated catalog and mapRow directly.
 const { mapRow, getAllProducts, getProductById, getProductsByCategory } =
   await import("./products.ts");
 const { PRODUCTS: SEED } = await import("./catalog.products.generated.ts");

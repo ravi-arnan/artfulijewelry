@@ -12,7 +12,6 @@ import type { Product } from "@/lib/data";
 import { type InquiryItem, toInquiryItem } from "@/lib/inquiry";
 import { mergeCarts } from "@/lib/cart-merge";
 import { useAuth } from "@/context/AuthContext";
-import { createClient } from "@/lib/supabase/client";
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -138,20 +137,16 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase
-          .from("saved_carts")
-          .select("items")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (error || cancelled || !data) return;
+        const res = await fetch("/api/cart", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { items?: unknown };
         const remote = Array.isArray(data.items)
-          ? (data.items as unknown[]).filter(isValidItem)
+          ? data.items.filter(isValidItem)
           : [];
         if (remote.length === 0) return;
         dispatch({ type: "HYDRATE", items: mergeCarts(itemsRef.current, remote) });
       } catch {
-        // Table missing / network error: stay on the local list.
+        // Offline / error: stay on local list.
       }
     })();
     return () => {
@@ -165,22 +160,11 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
     if (!state.hydrated || !user) return;
     if (mergedUserRef.current !== user.id) return;
     const handle = setTimeout(() => {
-      try {
-        const supabase = createClient();
-        void supabase
-          .from("saved_carts")
-          .upsert({
-            user_id: user.id,
-            items: state.items,
-            updated_at: new Date().toISOString(),
-          })
-          .then(
-            () => {},
-            () => {},
-          );
-      } catch {
-        // ignore
-      }
+      void fetch("/api/cart", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: state.items }),
+      }).catch(() => {});
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(handle);
   }, [state.items, state.hydrated, user]);

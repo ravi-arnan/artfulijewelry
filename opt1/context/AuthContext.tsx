@@ -1,25 +1,22 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import type { User } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
+import { createContext, useContext, useMemo } from "react";
+import { authClient } from "@/lib/auth-client";
+
+export interface AuthUserSummary {
+  id: string;
+  email: string;
+  name: string;
+  company?: string | null;
+  image?: string | null;
+  createdAt?: string | Date;
+}
 
 interface AuthState {
-  user: User | null;
+  user: AuthUserSummary | null;
   loading: boolean;
   signOut: () => Promise<void>;
 }
-
-const CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-);
 
 const AuthContext = createContext<AuthState>({
   user: null,
@@ -28,32 +25,30 @@ const AuthContext = createContext<AuthState>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  // Only "loading" when there is a backend to ask; otherwise resolve to
-  // logged-out immediately so the static site renders without flicker.
-  const [loading, setLoading] = useState(CONFIGURED);
+  const { data, isPending } = authClient.useSession();
 
-  const supabase = useMemo(() => (CONFIGURED ? createClient() : null), []);
+  const value = useMemo<AuthState>(() => {
+    const rawUser = data?.user as
+      | (AuthUserSummary & { company?: string | null })
+      | undefined;
 
-  useEffect(() => {
-    if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-    return () => data.subscription.unsubscribe();
-  }, [supabase]);
-
-  const value = useMemo<AuthState>(
-    () => ({
-      user,
-      loading,
+    return {
+      user: rawUser
+        ? {
+            id: rawUser.id,
+            email: rawUser.email,
+            name: rawUser.name,
+            company: rawUser.company ?? null,
+            image: rawUser.image ?? null,
+            createdAt: rawUser.createdAt,
+          }
+        : null,
+      loading: isPending,
       signOut: async () => {
-        await supabase?.auth.signOut();
+        await authClient.signOut();
       },
-    }),
-    [user, loading, supabase],
-  );
+    };
+  }, [data, isPending]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -3,13 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 import { fieldClass } from "./authStyles";
-
-const CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-);
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -21,10 +16,6 @@ export function ResetPasswordForm() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (!CONFIGURED) {
-      setError("Accounts are not enabled yet. Please check back soon.");
-      return;
-    }
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -33,14 +24,24 @@ export function ResetPasswordForm() {
       setError("Passwords do not match.");
       return;
     }
+    const token =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("token") ?? undefined
+        : undefined;
+    if (!token) {
+      setError("Reset link is missing or expired. Please contact support.");
+      return;
+    }
     startTransition(async () => {
-      const supabase = createClient();
-      const { error: updateError } = await supabase.auth.updateUser({ password });
+      const { error: updateError } = await authClient.resetPassword({
+        newPassword: password,
+        token,
+      });
       if (updateError) {
-        setError(updateError.message);
+        setError(updateError.message || "Could not reset password.");
         return;
       }
-      router.push("/account");
+      router.push("/login");
       router.refresh();
     });
   }

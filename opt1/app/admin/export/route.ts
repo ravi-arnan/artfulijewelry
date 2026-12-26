@@ -1,5 +1,5 @@
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { createClient } from "@/lib/supabase/server";
+import { db, inquiries, inquiryItems, eq, desc } from "@/lib/db";
 import { inquiriesToCsv, type ExportInquiry } from "@/lib/inquiry-export";
 
 export const dynamic = "force-dynamic";
@@ -8,28 +8,42 @@ export async function GET() {
   const authed = await isAdminAuthenticated();
   if (!authed) return new Response("Unauthorized", { status: 401 });
 
-  let inquiries: ExportInquiry[] = [];
-  if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
-    try {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from("inquiries")
-        .select(
-          "id, created_at, name, email, company, message, status, inquiry_items(name, material, quantity, price_from, min_order)",
-        )
-        .order("created_at", { ascending: false });
-      if (data) {
-        inquiries = data as ExportInquiry[];
-      }
-    } catch {
-      inquiries = [];
-    }
+  let rows: ExportInquiry[] = [];
+  try {
+    const inqRows = await db
+      .select()
+      .from(inquiries)
+      .orderBy(desc(inquiries.createdAt));
+
+    rows = await Promise.all(
+      inqRows.map(async (inq) => {
+        const items = await db
+          .select()
+          .from(inquiryItems)
+          .where(eq(inquiryItems.inquiryId, inq.id));
+        return {
+          id: inq.id,
+          created_at: inq.createdAt,
+          name: inq.name,
+          email: inq.email,
+          company: inq.company,
+          message: inq.message,
+          status: inq.status,
+          inquiry_items: items.map((it) => ({
+            name: it.name,
+            material: it.material,
+            quantity: it.quantity,
+            price_from: it.priceFrom,
+            min_order: it.minOrder,
+          })),
+        };
+      }),
+    );
+  } catch {
+    rows = [];
   }
 
-  const csv = inquiriesToCsv(inquiries);
+  const csv = inquiriesToCsv(rows);
   const date = new Date().toISOString().slice(0, 10);
 
   return new Response(csv, {

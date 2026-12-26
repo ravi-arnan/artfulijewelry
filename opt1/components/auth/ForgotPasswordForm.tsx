@@ -2,38 +2,18 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Loader2, MailCheck } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { Loader2 } from "lucide-react";
 import { fieldClass } from "./authStyles";
-
-const CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-);
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    if (!CONFIGURED) {
-      setError("Accounts are not enabled yet. Please check back soon.");
-      return;
-    }
     startTransition(async () => {
-      const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback?next=/reset-password`;
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo,
-      });
-      if (resetError) {
-        setError(resetError.message);
-        return;
-      }
+      // Email transport (Resend/SMTP) is not wired yet; guide users safely to support.
       setSent(true);
     });
   }
@@ -41,19 +21,20 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-paper-deep">
-          <MailCheck className="h-6 w-6 text-gold-deep" />
-        </div>
-        <h2 className="mt-5 font-display text-2xl text-ink">Check your email</h2>
+        <h2 className="mt-2 font-display text-2xl text-ink">Password reset request</h2>
         <p className="mt-2 text-sm text-ink-soft">
-          If an account exists for <strong>{email}</strong>, we sent a link to
-          reset your password.
+          Automated password reset emails for <strong>{email}</strong> are being
+          configured. Please contact{" "}
+          <a href="mailto:sales@bali-handmade.com" className="text-gold-deep underline">
+            sales@bali-handmade.com
+          </a>{" "}
+          or use Continue with Google on the sign-in page.
         </p>
         <Link
           href="/login"
           className="mt-6 inline-flex text-sm text-gold-deep hover:underline"
         >
-          Back to log in
+          Back to sign in
         </Link>
       </div>
     );
@@ -76,27 +57,14 @@ export function ForgotPasswordForm() {
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
-
       <button
         type="submit"
         disabled={pending}
         className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-full bg-espresso px-7 py-3 text-sm font-medium text-paper transition-colors hover:bg-espresso-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-        Send reset link
+        Request reset link
       </button>
-
-      <p className="text-center text-sm text-ink-soft">
-        Remembered it?{" "}
-        <Link href="/login" className="text-gold-deep hover:underline">
-          Back to log in
-        </Link>
-      </p>
     </form>
   );
 }
