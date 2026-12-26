@@ -511,8 +511,9 @@
       if (trackLink) trackLink.href = `track.html?order=${encodeURIComponent(order.orderNumber)}`;
 
       document.getElementById("custName").textContent = order.customer.name;
-      document.getElementById("custContact").textContent = `${order.customer.email} · ${order.customer.phone}`;
-      document.getElementById("custAddress").textContent = `${order.shipping.address}, ${order.shipping.city}, ${order.shipping.province} ${order.shipping.postal}, ${order.shipping.country}`;
+      document.getElementById("custContact").textContent = [order.customer.email, order.customer.phone].filter(Boolean).join(" · ") || "—";
+      const cityLine = [order.shipping.city, [order.shipping.province, order.shipping.postal].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+      document.getElementById("custAddress").textContent = [order.shipping.address, cityLine, order.shipping.country].filter(Boolean).join(", ") || "To be confirmed with client";
 
       document.getElementById("payMethod").textContent = order.paymentMethod;
       document.getElementById("shipMethod").textContent = `${order.shipping.methodName} (${order.shipping.eta})`;

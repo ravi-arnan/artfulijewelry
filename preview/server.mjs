@@ -758,6 +758,123 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, inquiry: target });
   }
 
+  const convertMatch = pathname.match(/^\/api\/inquiries\/(INQ-\d{8}-\d{4})\/convert$/);
+  if (convertMatch && req.method === "POST") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    let body;
+    try { body = JSON.parse((await readBody(req, 32 * 1024)).toString("utf8")); }
+    catch { return sendJson(res, 400, { error: "Invalid JSON body" }); }
+
+    const itemName = String(body?.itemName || "").trim().slice(0, 160);
+    const alloy = String(body?.alloy || "").trim().slice(0, 160);
+    const size = String(body?.size || "Custom Spec").trim().slice(0, 80);
+    const qty = Math.max(1, Math.floor(Number(body?.qty) || 1));
+    const unitPrice = Number(body?.unitPrice);
+    const shippingCost = Math.max(0, Number(body?.shippingCost) || 0);
+    const destination = body?.destination === "international" ? "international" : "domestic";
+    const shippingMethod = String(body?.shippingMethod || "Atelier Custom Insured Delivery").trim().slice(0, 120);
+    const paymentMethod = String(body?.paymentMethod || "Atelier Concierge Bank Transfer").trim().slice(0, 120);
+    const allowedInitStatuses = new Set(["pending_payment", "paid", "crafting"]);
+    const initStatus = allowedInitStatuses.has(body?.status) ? body.status : "pending_payment";
+
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      return sendJson(res, 422, { error: "Agreed unit price must be greater than 0 USD." });
+    }
+    if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+      return sendJson(res, 422, { error: "Shipping cost cannot be negative." });
+    }
+
+    let result;
+    try {
+      result = await withDataLock(async () => {
+        const inquiries = loadInquiries();
+        const target = inquiries.find((i) => i.id === convertMatch[1]);
+        if (!target) return { status: 404, body: { error: "Inquiry not found" } };
+
+        const orders = loadOrders();
+        if (target.convertedOrderNumber && orders.some((o) => o.orderNumber === target.convertedOrderNumber)) {
+          return {
+            status: 409,
+            body: { error: `This inquiry was already converted to order ${target.convertedOrderNumber}.` }
+          };
+        }
+
+        const custEmail = String(body?.email ?? target.email ?? "").trim().slice(0, 160);
+        const custPhone = String(body?.phone ?? target.phone ?? "").trim().slice(0, 40);
+        if (custEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custEmail)) {
+          return { status: 422, body: { error: "Please enter a valid customer email address." } };
+        }
+        if (!custEmail && !custPhone) {
+          return { status: 422, body: { error: "At least an email address or phone number is required." } };
+        }
+
+        const existingIds = new Set(orders.map((o) => o.orderNumber));
+        const orderNumber = generateUniqueId("ORD", existingIds);
+        const nowIso = new Date().toISOString();
+        const lineTotal = Number((qty * unitPrice).toFixed(2));
+        const order = {
+          orderNumber,
+          invoiceNumber: orderNumber.replace("ORD-", "INV-"),
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          status: initStatus,
+          currency: "USD",
+          sourceInquiryId: target.id,
+          stockDeducted: false,
+          stockRestored: false,
+          customer: {
+            name: String(body?.customerName || target.name || "Custom Client").trim().slice(0, 120),
+            email: custEmail,
+            phone: custPhone
+          },
+          shipping: {
+            destination,
+            address: String(body?.address || "").trim().slice(0, 400),
+            city: String(body?.city || "").trim().slice(0, 100),
+            province: String(body?.province || "").trim().slice(0, 100),
+            postal: String(body?.postal || "").trim().slice(0, 30),
+            country: String(body?.country || (destination === "domestic" ? "Indonesia" : "")).trim().slice(0, 80),
+            methodName: shippingMethod,
+            eta: destination === "domestic" ? "Custom lead time · Indonesia" : "Custom lead time · Worldwide",
+            cost: shippingCost
+          },
+          paymentMethod,
+          notes: String(body?.notes ?? target.notes ?? "").trim().slice(0, 1000),
+          courier: inferCourierFromMethod(shippingMethod),
+          trackingNumber: "",
+          totalWeightGrams: Math.max(0, Number(body?.totalWeightGrams) || 0),
+          items: [
+            {
+              id: target.id,
+              name: itemName || target.commissionType || "Custom Atelier Commission",
+              alloy: alloy || target.metal || "Custom Alloy",
+              size: size || "Custom Spec",
+              qty,
+              unitPrice: Number(unitPrice.toFixed(2)),
+              lineTotal
+            }
+          ],
+          subtotal: lineTotal,
+          shippingCost,
+          grandTotal: Number((lineTotal + shippingCost).toFixed(2))
+        };
+
+        orders.unshift(order);
+        target.status = "completed";
+        target.convertedOrderNumber = order.orderNumber;
+        target.convertedAt = nowIso;
+        target.updatedAt = nowIso;
+
+        writeJsonAtomic(ORDERS_FILE, orders);
+        writeJsonAtomic(INQUIRIES_FILE, inquiries);
+        return { status: 201, body: { ok: true, order, inquiry: target } };
+      });
+    } catch {
+      return sendJson(res, 500, { error: "Could not convert inquiry to order" });
+    }
+    return sendJson(res, result.status, result.body);
+  }
+
   if (inquiryMatch && req.method === "DELETE") {
     if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
     const inquiries = loadInquiries();
@@ -782,6 +899,75 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { path: result.path });
   }
 
+  /* Admin cleanup for orphaned upload files not referenced in content.json or inquiries.json */
+  if (pathname === "/api/uploads/cleanup" && req.method === "POST") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    let body = {};
+    try {
+      const raw = (await readBody(req, 4096)).toString("utf8").trim();
+      if (raw) body = JSON.parse(raw);
+    } catch {
+      return sendJson(res, 400, { error: "Invalid JSON body" });
+    }
+    const dryRun = Boolean(body.dryRun);
+    const graceMs = 5 * 60 * 1000;
+    const now = Date.now();
+
+    const referenced = new Set();
+    const collectRefs = (val) => {
+      if (typeof val === "string") {
+        const clean = val.trim().replace(/^\/+/, "").replace(/\\/g, "/");
+        if (clean.startsWith("images/uploads/")) referenced.add(clean);
+      } else if (Array.isArray(val)) {
+        val.forEach(collectRefs);
+      } else if (val && typeof val === "object") {
+        Object.values(val).forEach(collectRefs);
+      }
+    };
+
+    try {
+      if (fs.existsSync(CONTENT_FILE)) collectRefs(JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8")));
+      collectRefs(loadInquiries());
+      collectRefs(loadOrders());
+
+      const scanTargets = [
+        { dir: UPLOAD_DIR, prefix: "images/uploads" },
+        { dir: INQUIRY_UPLOAD_DIR, prefix: "images/uploads/inquiries" }
+      ];
+      const orphans = [];
+      let totalBytes = 0;
+
+      for (const { dir, prefix } of scanTargets) {
+        if (!fs.existsSync(dir)) continue;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (!entry.isFile() || entry.name.startsWith(".")) continue;
+          const relPath = `${prefix}/${entry.name}`;
+          if (referenced.has(relPath)) continue;
+          const absPath = path.join(dir, entry.name);
+          const stat = fs.statSync(absPath);
+          if (now - stat.mtimeMs < graceMs) continue;
+          orphans.push({ relPath, absPath, size: stat.size });
+          totalBytes += stat.size;
+        }
+      }
+
+      if (!dryRun) {
+        for (const f of orphans) {
+          if (fs.existsSync(f.absPath)) fs.unlinkSync(f.absPath);
+        }
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        dryRun,
+        count: orphans.length,
+        bytes: totalBytes,
+        files: orphans.map((f) => f.relPath)
+      });
+    } catch {
+      return sendJson(res, 500, { error: "Could not scan or clean unused uploads" });
+    }
+  }
+
   return sendJson(res, 404, { error: "Not found" });
 }
 
@@ -795,7 +981,7 @@ const server = http.createServer(async (req, res) => {
     catch { return sendJson(res, 500, { error: "Server error" }); }
   }
 
-  if (pathname === "/") pathname = "/index.html";
+  if (pathname === "/") pathname = "/landing.html";
   if (pathname === "/admin") pathname = "/admin.html";
   if (pathname === "/catalog") pathname = "/catalog.html";
   if (pathname === "/checkout") pathname = "/checkout.html";
