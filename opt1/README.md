@@ -1,49 +1,39 @@
-# Artfuli Jewelry (Next.js 16 Application)
+# Artfuli Jewelry (`opt1`)
 
-Aplikasi Next.js 16 App Router untuk storefront editorial dan sistem e-commerce ritel Artfuli Jewelry.
+Active Next.js 16 (App Router) storefront and wholesale platform deployed to [artfulijewelry.id](https://artfulijewelry.id).
 
-Dokumentasi lengkap proyek, arsitektur, dan panduan Kerja Praktek (KP) tersedia di root repository:
-- Master Documentation: [../README.md](../README.md)
-- Timeline & Roadmap KP: [../TIMELINE_KP.md](../TIMELINE_KP.md)
-- Spesifikasi Arsitektur: [../ARCHITECTURE.md](../ARCHITECTURE.md)
-- Panduan Deployment: [../DEPLOY.md](../DEPLOY.md)
+See the repository root [README.md](../README.md) for full architecture, routes, environment variables, and deployment instructions.
 
----
+## Local Development
 
-## Menjalankan Aplikasi di Lokal
-
-### 1. Instalasi Dependensi
 ```bash
 npm install
-```
-
-### 2. Menjalankan Server Development
-```bash
+cp .env.local.example .env.local
 nice -n 19 npm run dev
 ```
-Buka browser pada `http://localhost:3000`.  
-*(Gunakan selalu webpack dev sesuai script `package.json` untuk menjaga kestabilan laptop).*
 
-### 3. Operasi Database Turso (libSQL) & Drizzle ORM
-Database otomatis memakai SQLite lokal `file:local.db` saat variabel `TURSO_DATABASE_URL` belum diset:
+Open `http://localhost:3000`. Dev uses `next dev --webpack`.
+
+## Scripts & Checks
 
 ```bash
-# Push schema Drizzle ke database lokal/cloud
-nice -n 19 npx drizzle-kit push
+# Type check
+npx tsc --noEmit
 
-# Generate migration SQL
-nice -n 19 npx drizzle-kit generate
+# Unit tests (65 tests, Node.js native test runner)
+npm test
 
-# Buka Drizzle Studio web GUI
-nice -n 19 npx drizzle-kit studio
+# Production build
+nice -n 19 npx next build --webpack
+
+# Drizzle ORM (uses file:local.db if TURSO_DATABASE_URL is unset)
+npx drizzle-kit generate
+npx drizzle-kit push
+npx drizzle-kit studio
 ```
 
-### 4. Menjalankan Unit Test
-```bash
-nice -n 19 npm test
-```
+## Notes
 
-### 5. Memeriksa Tipe TypeScript
-```bash
-nice -n 19 npx tsc --noEmit
-```
+- Contact email: `info@artfulijewelry.id` (Cloudflare Email Routing inbound + Resend API outbound).
+- Auth: Better Auth + Google OAuth backed by Turso (libSQL). Admin console (`/admin/login`) uses HMAC-signed cookies with `ADMIN_SESSION_SECRET`, Google SSO (`ADMIN_EMAILS`), and rate-limited `ADMIN_PASSWORD`.
+- Vercel Root Directory is set to `opt1`; run `vercel --prod` from the repository root.

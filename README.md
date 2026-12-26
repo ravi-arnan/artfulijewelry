@@ -1,148 +1,143 @@
 # Artfuli Jewelry
 
-> Handcrafted Balinese Fine Jewelry & Silversmithing Workshop  
-> Production Domain: [artfulijewelry.com](https://artfulijewelry.com)  
+> Handcrafted Balinese 925 Sterling Silver & 18k Gold Vermeil Jewelry Storefront and Wholesale Platform  
+> Production: [artfulijewelry.id](https://artfulijewelry.id)  
+> Contact: [info@artfulijewelry.id](mailto:info@artfulijewelry.id)  
 > Legacy Catalog Archive: [bali-handmade.com](https://bali-handmade.com)  
-> GitHub Repository: [github.com/ravi-arnan/artfulijewelry](https://github.com/ravi-arnan/artfulijewelry)
+> Repository: [github.com/ravi-arnan/artfulijewelry](https://github.com/ravi-arnan/artfulijewelry)
 
 ---
 
 ## 1. Overview
 
-Artfuli Jewelry (Bali Handmade / ArtFuli Jewellery & Manufacturer) adalah platform e-commerce dan editorial storefront untuk perhiasan kriya perak 925, kuningan cetak, dan emas vermeil 18k khas Bali. Proyek ini memadukan estetika editorial kontemporer dengan sistem e-commerce ritel dan grosir utuh, meneruskan warisan katalog kerajinan perak Bali sejak tahun 2004.
-
-Platform ini dikembangkan dengan arsitektur modern untuk keperluan implementasi ritel nyata dan laporan Kerja Praktek (KP), mencakup sistem pembayaran terintegrasi Midtrans Payment Gateway, dukungan multi-bahasa (ID/EN), dual-currency (IDR/USD), serta manajemen pesanan dan inventaris.
+Artfuli Jewelry (established 2004 in Bali) is an editorial storefront and wholesale catalog platform for solid 925 sterling silver, 18k gold vermeil, cast brass, and bronze jewelry and components. It replaces the legacy catalog site with a modern Next.js 16 App Router architecture, multi-language support (EN/ID), dual-currency pricing (USD/IDR), user authentication (email/password and Google OAuth via Better Auth), an internal admin backoffice, and transactional email via Resend.
 
 ---
 
-## 2. Navigasi Dokumentasi Teknis
+## 2. Tech Stack
 
-Semua dokumen spesifikasi, arsitektur, dan panduan teknis tersedia di repositori ini:
-
-- [TIMELINE_KP.md](TIMELINE_KP.md): **Timeline & Roadmap Kerja Praktek (KP)**, perincian Sprint 1 sampai 6, matriks laporan KP, dan skenario pengujian simulator Midtrans.
-- [ARCHITECTURE.md](ARCHITECTURE.md): Arsitektur teknis menyeluruh, struktur data Turso/libSQL, Drizzle ORM, dan prinsip rekayasa.
-- [BRAND_IDENTITY.md](BRAND_IDENTITY.md): Identitas brand, storytelling atelier Bali, nilai luhur pande mas, dan pedoman tone of voice.
-- [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md): Sistem token warna (Obsidian, Royal Plum, Gold Leaf, Bone White), tipografi editorial, dan tata kelola anti-slop.
-- [PRD.md](PRD.md): Product Requirements Document, matriks fitur ritel, dan alur checkout.
-- [ROADMAP.md](ROADMAP.md): Peta jalan pengembangan fitur storefront dan katalog.
-- [HANDOFF.md](HANDOFF.md): Riwayat checkpoint status sesi kerja harian.
-- [DEPLOY.md](DEPLOY.md): Panduan deployment Vercel, konfigurasi domain, dan environment variables.
+- **Framework**: [Next.js 16](https://nextjs.org) (App Router, React 19, TypeScript 5, Server Components & Server Actions)
+- **Styling & Design System**: Tailwind CSS v4 + custom `.tf-maison` monochrome and turquoise design system (`#ffffff`, `#f6f6f6`, `#000000`, `#595959`, `#e5e5e5`, `#81d8d0`, `#1d6b66`; typography `Cormorant Garamond` + `Inter`). Public storefront uses custom hairline inline SVGs (`lucide-react` is limited to internal `/admin`).
+- **Database & ORM**: [Turso](https://turso.tech) (libSQL / edge SQLite) + [Drizzle ORM](https://orm.drizzle.team), with local SQLite fallback (`file:local.db`) for offline development.
+- **Authentication**: [Better Auth](https://www.better-auth.com) (email/password + Google OAuth) stored in Turso SQLite, plus dedicated HMAC-signed admin session auth (`/admin/login` with Google SSO whitelist and rate-limited password login).
+- **Email**: Cloudflare Email Routing (inbound `info@artfulijewelry.id`) + [Resend](https://resend.com) REST API (outbound notifications and password resets).
+- **Payments (configured)**: [Midtrans](https://midtrans.com) Snap integration keys supported.
+- **Testing & Security**: Node.js native test runner (`65` unit tests under `opt1/lib/**/*.test.ts`), Playwright E2E, CSP and security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
+- **Deployment**: Vercel (`Root Directory: opt1`, domain `artfulijewelry.id`).
 
 ---
 
-## 3. Struktur Direktori Repositori
+## 3. Repository Structure
 
 ```text
 .
-├── ARCHITECTURE.md          # Spesifikasi teknis & prinsip arsitektur sistem
-├── BRAND_IDENTITY.md        # Dokumen identitas brand & narasi kriya Bali
-├── DESIGN-SYSTEM.md         # Design tokens, tipografi & aturan anti-slop
-├── PRD.md                   # Product Requirements Document & matriks fitur
-├── ROADMAP.md               # Roadmap umum pengembangan storefront
-├── TIMELINE_KP.md           # Roadmap detail retail KP & integrasi Midtrans
-├── HANDOFF.md               # Catatan checkpoint progres sesi
-├── DEPLOY.md                # Panduan deployment Vercel & Turso
+├── opt1/                    # Active Next.js 16 application (deployed to Vercel)
+│   ├── app/                 # App Router routes (public storefront, auth, account, admin, API)
+│   │   ├── about/           # Brand story & heritage
+│   │   ├── account/         # Customer account & inquiry history
+│   │   ├── admin/           # Internal backoffice (orders/inquiries, products, export)
+│   │   ├── api/             # Better Auth, Google admin callback, cart sync API
+│   │   ├── certificate/     # XRF assay & purity certificates
+│   │   ├── contact/         # Direct contact channels & message form
+│   │   ├── help/            # Wholesale ordering FAQ
+│   │   ├── inquiry/         # Wholesale inquiry bag & submission
+│   │   ├── services/        # Workshop services overview & 8 detail pages
+│   │   ├── shipping/        # Worldwide DHL/EMS shipping & insurance
+│   │   ├── shop/            # Catalog PLP (928+ SKUs) & product detail pages
+│   │   ├── sitemap/         # Human-readable site directory (+ dynamic sitemap.xml)
+│   │   ├── terms/           # Terms & policies
+│   │   └── testimonials/    # Client stories
+│   ├── components/          # UI, chrome (MaisonChrome/MaisonFooter), catalog, auth, admin
+│   ├── context/             # Language (EN/ID), Currency (USD/IDR), Auth, Inquiry contexts
+│   ├── drizzle/             # Drizzle SQL migrations for libSQL/Turso
+│   ├── lib/                 # DB schema/client, auth, adminToken, email, catalog, tests
+│   └── public/images/       # Optimized WebP editorial assets & brand marks
 │
-├── opt1/                    # Aplikasi Next.js 16 aktif (App Router)
-│   ├── app/                 # Server components, routes (/shop, /inquiry, /admin, /orders)
-│   ├── components/          # Komponen UI storefront, mega menu, lookbook, cart
-│   ├── drizzle/             # File migrasi SQL libSQL yang digenerate Drizzle
-│   ├── lib/
-│   │   ├── db/              # Client Turso libSQL (@libsql/client) & Drizzle Schema
-│   │   ├── catalog.*        # Helper transformasi katalog produk
-│   │   └── inquiry.*        # Concierge WhatsApp & lead formatting
-│   └── test/                # Unit test suite (Node.js native test runner)
-│
-├── old/                     # Arsip website legacy (bali-handmade.com)
-│   ├── images/produk/       # 4.550 foto produk kriya perak asli
-│   └── *.html               # 1.600+ halaman katalog detail legacy
-│
-├── preview/                 # Lab visual prototype independen
-│   ├── footer.html          # Prototype Footer Leedlime soft blend
-│   └── landing.html         # Eksplorasi animasi dan komposisi layout
-│
-└── assets/                  # Aset master brand beresolusi tinggi
-    ├── logo/                # Master emblem spiral Bali & wordmark kaligrafi
-    └── model/               # Fotografi editorial perhiasan
+├── old/                     # Legacy bali-handmade.com archive
+├── assets/                  # Source brand assets
+├── preview/                 # Standalone prototype HTML files
+├── ARCHITECTURE.md          # Architecture notes
+├── BRAND_IDENTITY.md        # Brand narrative notes
+├── DEPLOY.md                # Deployment notes
+├── DESIGN-SYSTEM.md         # Design token notes
+├── HANDOFF.md               # Session handoff notes
+├── PRD.md                   # Product requirements
+├── ROADMAP.md               # Development roadmap
+└── TIMELINE_KP.md           # KP project timeline
 ```
 
 ---
 
-## 4. Tech Stack
+## 4. Local Development
 
-- **Framework**: [Next.js 16](https://nextjs.org) (App Router, React Server Components & Server Actions)
-- **Library UI & Style**: React 19, Tailwind CSS v4, Lucide Icons (zero icon emoji)
-- **Animasi Web**: [GSAP 3](https://gsap.com) & ScrollTrigger (masked line reveal, parallax drift, counter scrub, sticky header tone shift)
-- **Backend & Database**: [Turso](https://turso.tech) (libSQL / Edge SQLite) + [Drizzle ORM](https://orm.drizzle.team) (dukungan offline `file:local.db`, 0 cold start, kuota free tier 9GB / 500 DB)
-- **Payment Gateway**: [Midtrans](https://midtrans.com) Snap API & Core Webhook Handler (QRIS, GoPay, ShopeePay, Virtual Account Bank, Kartu Kredit)
-- **Internasionalisasi**: Dual-language (ID/EN) dan Dual-currency (IDR/USD discrete pricing)
-- **Pengujian**: Node.js Native Test Runner (`lib/**/*.test.ts`), Playwright E2E
-- **Standar Kualitas Visual**: TasteSkill v2 (`.agents/skills/design-taste-frontend`) penegakan anti-slop
+Wrap heavy commands (`dev`, `build`, `test`) with `nice -n 19` on thermal-constrained machines.
 
----
-
-## 5. Menjalankan di Lingkungan Lokal (Development)
-
-Sesuai aturan operasional laptop kerja (Thermal Guard), seluruh perintah build, compile, dan dev dibungkus dengan `nice -n 19`.
-
-### 1. Menjalankan Next.js Storefront (`opt1`)
 ```bash
 cd opt1
 npm install
+cp .env.local.example .env.local
 nice -n 19 npm run dev
 ```
-Akses di browser: `http://localhost:3000`  
-*(Catatan: script dev menggunakan flag `--webpack` untuk stabilitas proses compiler).*
 
-### 2. Operasi Database Turso & Drizzle ORM
-Secara default, database otomatis berjalan pada SQLite lokal (`file:local.db`) tanpa perlu instalasi cloud terlebih dahulu.
+Open `http://localhost:3000`. The dev script runs `next dev --webpack`.
+
+### Useful Commands
 
 ```bash
-cd opt1
+# Type check
+npm --prefix opt1 exec -- tsc --noEmit -p opt1/tsconfig.json
 
-# Membuat file migrasi baru dari perubahan schema.ts
-nice -n 19 npx drizzle-kit generate
+# Unit tests (65 tests)
+npm --prefix opt1 test
 
-# Menerapkan schema ke database (lokal atau cloud Turso)
-nice -n 19 npx drizzle-kit push
+# Production build (webpack)
+nice -n 19 npm --prefix opt1 exec -- next build --webpack opt1
 
-# Membuka Drizzle Studio GUI untuk inspeksi data
-nice -n 19 npx drizzle-kit studio
-```
-
-### 3. Menjalankan Unit Tests (50+ Tests)
-```bash
-cd opt1
-nice -n 19 npm test
-```
-
-### 4. Verifikasi Standar Desain Anti-Slop (TasteSkill Linter)
-```bash
-node .agents/skills/design-taste-frontend/scripts/lint.mjs opt1/components/landing/ArtfuliLanding.tsx opt1/app/landing.css
+# Drizzle ORM (local SQLite file:local.db or Turso cloud)
+cd opt1 && npx drizzle-kit generate
+cd opt1 && npx drizzle-kit push
+cd opt1 && npx drizzle-kit studio
 ```
 
 ---
 
-## 6. Deployment ke Produksi
+## 5. Deployment & Environment Variables
 
-Aplikasi siap dideploy ke **Vercel** dengan konfigurasi:
+Vercel is configured with **Root Directory** set to `opt1`. Always run `vercel --prod` from the repository root (not `--cwd opt1`).
 
-- **Repository**: `ravi-arnan/artfulijewelry`
-- **Vercel Project**: `artfulijewelry`
-- **Root Directory**: `opt1`
-- **Build Command**: `next build`
-- **Output Directory**: `.next`
+Required and optional environment variables (see `opt1/.env.local.example`):
 
-### Variabel Lingkungan (Environment Variables)
-Tambahkan variabel berikut pada Vercel Project Settings:
 ```env
-# Database Turso (Production Cloud)
-TURSO_DATABASE_URL=libsql://artfuli-[tenant].turso.io
+# Database (Turso libSQL)
+TURSO_DATABASE_URL=libsql://your-db.turso.io
 TURSO_AUTH_TOKEN=your-turso-auth-token
 
-# Midtrans Payment Gateway
-MIDTRANS_SERVER_KEY=your-midtrans-server-key
-MIDTRANS_CLIENT_KEY=your-midtrans-client-key
+# Better Auth & Google OAuth
+BETTER_AUTH_SECRET=random-secret-min-32-chars
+BETTER_AUTH_URL=https://artfulijewelry.id
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+
+# Admin Console Auth
+ADMIN_EMAILS=admin@example.com
+ADMIN_PASSWORD=strong-admin-password
+ADMIN_SESSION_SECRET=random-secret-min-32-chars
+
+# Transactional Email (Resend)
+RESEND_API_KEY=re_xxxxxxxxx
+EMAIL_FROM="Artfuli Jewelry <info@artfulijewelry.id>"
+EMAIL_NOTIFY_TO=info@artfulijewelry.id
+
+# Midtrans (optional / Snap checkout)
 MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_SERVER_KEY=
+MIDTRANS_CLIENT_KEY=
+NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=
+MIDTRANS_SIGNATURE_KEY=
 ```
-Panduan konfigurasi deployment terinci dapat dibaca pada [DEPLOY.md](DEPLOY.md).
+
+---
+
+## 6. Branch Protection
+
+`main` is protected against force pushes and deletion, requires the `Vercel` status check, requires conversation resolution, and requires pull request review for non-admin contributors.
