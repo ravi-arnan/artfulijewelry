@@ -12,59 +12,55 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const href = `/shop/${product.id}`;
+  const badge = getProductBadge(product);
 
   return (
-    <article className="group flex flex-col">
-      <div className="relative">
-        <Link href={href} aria-hidden tabIndex={-1} className="block">
+    <article className="tf-product-card group flex flex-col">
+      <div className="relative aspect-square w-full overflow-hidden border border-transparent bg-white transition-colors duration-300 group-hover:border-line">
+        <Link href={href} aria-label={product.name} className="block h-full w-full">
           {product.image ? (
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-line">
-              <Image
-                src={product.image}
-                alt={`${product.name} in ${product.material}`}
-                fill
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
+            <Image
+              src={product.image}
+              alt={`${product.name} in ${product.material}`}
+              fill
+              sizes="(max-width: 768px) 50vw, 25vw"
+              className="object-contain p-5 transition-transform duration-500 group-hover:scale-105"
+            />
           ) : (
             <MetalTile
               metal={product.metal}
               label={`${product.name} in ${product.material}`}
-              className="aspect-square w-full"
+              className="h-full w-full"
             />
           )}
         </Link>
-        {(() => {
-          const badge = getProductBadge(product);
-          if (!badge) return null;
-          return (
-            <span
-              className={`pointer-events-none absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-medium tracking-wide ${badge.className}`}
-            >
-              {badge.label}
-            </span>
-          );
-        })()}
+
+        {badge && (
+          <span
+            className={`pointer-events-none absolute left-3 top-3 px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.14em] ${badge.className}`}
+          >
+            {badge.label}
+          </span>
+        )}
+
+        <AddToInquiryButton product={product} variant="overlay" />
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col">
-        <h3 className="font-display text-base leading-snug text-ink sm:text-lg">
-          <Link href={href} className="line-clamp-2 hover:text-gold-deep">
+      {/* Centered Tiffany-Style Caption Stack */}
+      <div className="mt-4 flex flex-1 flex-col items-center px-2 text-center">
+        <p className="text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">
+          {product.material}
+        </p>
+        <h3 className="mt-1 font-display text-[1.15rem] font-normal leading-snug text-ink">
+          <Link href={href} className="line-clamp-2 transition-opacity hover:opacity-65">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1 text-sm text-ink-soft">{product.material}</p>
-        <div className="mt-3 flex items-end justify-between border-t border-line pt-3">
-          <div>
-            <WholesalePrice price={product.priceFrom} variant="card" />
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <span className="text-xs text-ink-soft">
-              min {product.minOrder} pcs
-            </span>
-            <AddToInquiryButton product={product} />
-          </div>
+        <div className="mt-1.5 flex flex-col items-center">
+          <WholesalePrice price={product.priceFrom} variant="card" />
+          <span className="mt-0.5 text-[11px] text-ink-soft">
+            min {product.minOrder} pcs
+          </span>
         </div>
       </div>
     </article>

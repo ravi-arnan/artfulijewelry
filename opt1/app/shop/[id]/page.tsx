@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { getCategory } from "@/lib/data";
 import { getAllProducts, getProductById } from "@/lib/products";
-import { AnnouncementBar } from "@/components/site/AnnouncementBar";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
+import { SiteShell } from "@/components/site/SiteShell";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductMeta } from "@/components/product/ProductMeta";
 import { FinishSelector } from "@/components/product/FinishSelector";
 import { ProductInquiryCTA } from "@/components/product/ProductInquiryCTA";
 import { ProductRelated } from "@/components/product/ProductRelated";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { SkipLink } from "@/components/site/SkipLink";
 
 export const dynamicParams = false;
 
@@ -107,31 +103,27 @@ export default async function ProductPage({
   };
 
   return (
-    <>
-      <SkipLink />
-      <AnnouncementBar />
-      <Header />
-      <main id="content">
-        <JsonLd data={jsonLd} />
+    <SiteShell>
+      <JsonLd data={jsonLd} />
 
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1 text-sm text-ink-soft"
+            className="flex flex-wrap items-center gap-2 text-[11.5px] uppercase tracking-[0.14em] text-ink-soft"
           >
-            <Link href="/shop" className="hover:text-gold-deep">
+            <Link href="/shop" className="transition-colors hover:text-ink">
               Shop
             </Link>
-            <ChevronRight className="h-4 w-4" aria-hidden />
+            <span aria-hidden="true">/</span>
             {category && (
               <>
                 <Link
                   href={`/shop?category=${category.slug}`}
-                  className="hover:text-gold-deep"
+                  className="transition-colors hover:text-ink"
                 >
                   {category.name}
                 </Link>
-                <ChevronRight className="h-4 w-4" aria-hidden />
+                <span aria-hidden="true">/</span>
               </>
             )}
             <span aria-current="page" className="text-ink">
@@ -150,8 +142,6 @@ export default async function ProductPage({
         </div>
 
         <ProductRelated categorySlug={product.category} excludeId={product.id} />
-      </main>
-      <Footer />
-    </>
+    </SiteShell>
   );
 }

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { AnnouncementBar } from "@/components/site/AnnouncementBar";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
+import { SiteShell } from "@/components/site/SiteShell";
 import { InquiryPageClient } from "@/components/inquiry/InquiryPageClient";
 
 export const metadata: Metadata = {
@@ -13,13 +11,8 @@ export const metadata: Metadata = {
 
 export default function InquiryPage() {
   return (
-    <>
-      <AnnouncementBar />
-      <Header />
-      <main>
-        <InquiryPageClient />
-      </main>
-      <Footer />
-    </>
+    <SiteShell>
+      <InquiryPageClient />
+    </SiteShell>
   );
 }

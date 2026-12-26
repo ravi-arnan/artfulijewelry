@@ -12,6 +12,7 @@ const STATIC_PATHS = [
   "/services",
   "/certificate",
   "/help",
+  "/contact",
   "/testimonials",
   "/terms",
 ];

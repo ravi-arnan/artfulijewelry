@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Info } from "lucide-react";
 import { FINISHES, FTC_VERMEIL_NOTE } from "@/lib/data";
 
 export function FinishSelector() {
@@ -9,12 +8,14 @@ export function FinishSelector() {
   const selected = FINISHES.find((f) => f.code === active) ?? FINISHES[0];
 
   return (
-    <div className="mt-8 border-t border-line pt-6">
+    <div className="mt-8">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-xs uppercase tracking-widest text-ink-soft">
-          Available finishes
+        <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-soft">
+          Available Finishes
         </h2>
-        <span className="text-xs text-ink-soft">made to order</span>
+        <span className="text-[11px] uppercase tracking-[0.12em] text-ink-soft">
+          Made to order
+        </span>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -27,16 +28,16 @@ export function FinishSelector() {
               onClick={() => setActive(f.code)}
               aria-pressed={isActive}
               title={f.name}
-              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors ${
+              className={`flex cursor-pointer items-center gap-2 border px-3 py-1.5 text-[11.5px] uppercase tracking-[0.1em] transition-colors ${
                 isActive
-                  ? "bg-espresso text-paper"
-                  : "border border-line text-ink-soft hover:border-gold hover:text-gold-deep"
+                  ? "border-ink bg-ink text-paper"
+                  : "border-line bg-paper text-ink-soft hover:border-ink hover:text-ink"
               }`}
             >
               <span
-                className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10"
+                className="h-3 w-3 border border-black/15"
                 style={{ background: f.swatch }}
-                aria-hidden
+                aria-hidden="true"
               />
               {f.code}
             </button>
@@ -44,14 +45,13 @@ export function FinishSelector() {
         })}
       </div>
 
-      <p className="mt-3 text-sm text-ink-soft">
+      <p className="mt-3.5 text-[13.5px] leading-relaxed text-ink-soft">
         <span className="font-medium text-ink">{selected.name}.</span>{" "}
         {selected.description}
       </p>
 
       {selected.code === "VR" && (
-        <p className="mt-2 flex items-start gap-2 text-xs leading-relaxed text-ink-soft">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-deep" aria-hidden />
+        <p className="mt-2.5 border-l border-gold pl-3 text-[12px] leading-relaxed text-ink-soft">
           {FTC_VERMEIL_NOTE}
         </p>
       )}

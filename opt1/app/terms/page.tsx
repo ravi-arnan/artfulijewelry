@@ -41,13 +41,16 @@ const TERMS = [
 
 function BulletSection({ title, items }: { title: string; items: string[] }) {
   return (
-    <div>
-      <h2 className="font-display text-2xl text-ink">{title}</h2>
-      <ul className="mt-4 space-y-3">
+    <div className="border-t border-line pt-10 first:border-t-0 first:pt-0">
+      <h2 className="font-display text-3xl font-normal text-ink">{title}</h2>
+      <ul className="mt-5 space-y-3.5">
         {items.map((item) => (
-          <li key={item} className="flex gap-3 text-base leading-relaxed text-ink-soft">
-            <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
-            {item}
+          <li
+            key={item}
+            className="flex gap-3.5 text-[14.5px] leading-[1.8] text-ink-soft"
+          >
+            <span className="mt-3 h-1 w-1 shrink-0 bg-ink" aria-hidden="true" />
+            <span>{item}</span>
           </li>
         ))}
       </ul>
@@ -61,21 +64,28 @@ export default function TermsPage() {
       <PageHeader
         eyebrow="Policies"
         title="Terms & Conditions"
-        subtitle="How ordering works, how we handle your data, and the terms that apply to every wholesale order."
+        subtitle="How ordering works, how we handle your data, and the terms that apply to every order."
       />
 
-      <section className="mx-auto max-w-3xl px-4 py-[var(--spacing-section)] sm:px-6">
+      <section className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
         <div className="space-y-12">
           <BulletSection title="Ordering info" items={ORDERING_INFO} />
           <BulletSection title="Privacy policy" items={PRIVACY_POLICY} />
           <BulletSection title="Special handling" items={SPECIAL_HANDLING} />
 
-          <div>
-            <h2 className="font-display text-2xl text-ink">Terms &amp; conditions</h2>
-            <ol className="mt-4 space-y-4">
+          <div className="border-t border-line pt-10">
+            <h2 className="font-display text-3xl font-normal text-ink">
+              Terms &amp; conditions
+            </h2>
+            <ol className="mt-5 space-y-4">
               {TERMS.map((item, i) => (
-                <li key={item} className="flex gap-4 text-base leading-relaxed text-ink-soft">
-                  <span className="font-display text-lg text-gold-deep">{i + 1}.</span>
+                <li
+                  key={item}
+                  className="flex gap-4 text-[14.5px] leading-[1.8] text-ink-soft"
+                >
+                  <span className="w-6 shrink-0 font-display text-lg text-ink">
+                    {String(i + 1).padStart(2, "0")}.
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}

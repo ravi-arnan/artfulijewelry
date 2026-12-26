@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Mail, Building2, CalendarDays } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { PageHeader } from "@/components/site/PageHeader";
 import { SignOutButton } from "@/components/auth/SignOutButton";
@@ -85,28 +84,31 @@ export default async function AccountPage() {
   }
 
   const rows = [
-    { icon: Mail, label: "Email", value: user.email || "Unknown" },
-    { icon: Building2, label: "Company", value: user.company || "Not set" },
-    { icon: CalendarDays, label: "Member since", value: formatDate(user.createdAt) },
+    { label: "Email", value: user.email || "Unknown" },
+    { label: "Company", value: user.company || "Not set" },
+    { label: "Member since", value: formatDate(user.createdAt) },
   ];
 
   return (
     <SiteShell>
       <PageHeader
-        eyebrow="Artfuli Jewelry account"
-        title="My account"
-        subtitle="Your account details and inquiry history."
+        eyebrow="Account"
+        title="My Account"
+        subtitle="Your profile details and inquiry history."
       />
 
-      <section className="mx-auto max-w-3xl px-4 py-[var(--spacing-section)] sm:px-6">
-        <div className="rounded-2xl border border-line p-7 sm:p-8">
-          <h2 className="font-display text-2xl text-ink">Account details</h2>
-          <dl className="mt-6 divide-y divide-line">
+      <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-20">
+        <div className="border border-line bg-paper p-7 sm:p-9">
+          <h2 className="font-display text-2xl font-normal text-ink">
+            Account Details
+          </h2>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center gap-4 py-4">
-                <row.icon className="h-5 w-5 shrink-0 text-gold-deep" aria-hidden />
-                <dt className="w-32 shrink-0 text-sm text-ink-soft">{row.label}</dt>
-                <dd className="truncate text-sm font-medium text-ink">{row.value}</dd>
+                <dt className="w-32 shrink-0 text-[11.5px] uppercase tracking-[0.14em] text-ink-soft">
+                  {row.label}
+                </dt>
+                <dd className="truncate text-[14px] text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -115,34 +117,50 @@ export default async function AccountPage() {
           </div>
         </div>
 
-        <div className="mt-10">
-          <h2 className="font-display text-2xl text-ink">Your inquiries</h2>
-          <p className="mt-1 mb-5 text-sm text-ink-soft">
-            Quote requests you have submitted while signed in.
+        <div className="mt-12">
+          <h2 className="font-display text-2xl font-normal text-ink">
+            Your Inquiries
+          </h2>
+          <p className="mb-5 mt-1 text-[13.5px] text-ink-soft">
+            Quote requests submitted while signed in.
           </p>
           <InquiryHistory inquiries={userInquiries} />
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2">
           <Link
             href="/inquiry"
-            className="group flex items-center justify-between rounded-2xl bg-paper-deep p-6 ring-1 ring-line transition-shadow hover:shadow-lg"
+            className="group flex items-center justify-between border border-line bg-paper-deep p-6 transition-colors hover:border-ink"
           >
             <div>
-              <p className="font-display text-lg text-ink">My inquiry list</p>
-              <p className="mt-1 text-sm text-ink-soft">Review and submit your quote request.</p>
+              <p className="font-display text-xl font-normal text-ink">
+                My Shopping Bag
+              </p>
+              <p className="mt-1 text-[13px] text-ink-soft">
+                Review and submit your quote request.
+              </p>
             </div>
-            <ArrowUpRight className="h-5 w-5 text-gold-deep" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink transition-transform group-hover:translate-x-1" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="13 6 19 12 13 18" />
+            </svg>
           </Link>
           <Link
             href="/shop"
-            className="group flex items-center justify-between rounded-2xl bg-paper-deep p-6 ring-1 ring-line transition-shadow hover:shadow-lg"
+            className="group flex items-center justify-between border border-line bg-paper-deep p-6 transition-colors hover:border-ink"
           >
             <div>
-              <p className="font-display text-lg text-ink">Browse the catalog</p>
-              <p className="mt-1 text-sm text-ink-soft">Explore sterling silver and gold vermeil.</p>
+              <p className="font-display text-xl font-normal text-ink">
+                Explore Catalog
+              </p>
+              <p className="mt-1 text-[13px] text-ink-soft">
+                Browse sterling silver and gold vermeil.
+              </p>
             </div>
-            <ArrowUpRight className="h-5 w-5 text-gold-deep" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink transition-transform group-hover:translate-x-1" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="13 6 19 12 13 18" />
+            </svg>
           </Link>
         </div>
       </section>

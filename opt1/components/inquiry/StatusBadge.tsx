@@ -1,22 +1,19 @@
 import type { InquiryStatus } from "@/app/actions/admin";
 
-// Shared status presentation for inquiries, used by both the admin board and the
-// buyer's account history. On-brand palette: gold for new (needs attention), a
-// restrained blue for in-progress, muted neutral for closed.
 const STYLE: Record<InquiryStatus, { label: string; pill: string; dot: string }> = {
   new: {
     label: "New",
-    pill: "bg-gold/15 text-gold-deep ring-gold/30",
+    pill: "border-gold-deep/40 bg-gold/20 text-ink",
     dot: "bg-gold-deep",
   },
   contacted: {
     label: "Contacted",
-    pill: "bg-[oklch(95%_0.03_240)] text-[oklch(45%_0.1_245)] ring-[oklch(82%_0.05_240)]",
-    dot: "bg-[oklch(55%_0.12_245)]",
+    pill: "border-ink/25 bg-paper text-ink",
+    dot: "bg-ink",
   },
   closed: {
     label: "Closed",
-    pill: "bg-paper-deep text-ink-soft ring-line",
+    pill: "border-line bg-paper-deep text-ink-soft",
     dot: "bg-ink-soft",
   },
 };
@@ -37,9 +34,9 @@ export function StatusBadge({ status }: { status: InquiryStatus }) {
   const style = STYLE[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.7rem] font-medium ring-1 ${style.pill}`}
+      className={`inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.12em] ${style.pill}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden />
+      <span className={`h-1.5 w-1.5 ${style.dot}`} aria-hidden="true" />
       {style.label}
     </span>
   );

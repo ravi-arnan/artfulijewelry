@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
 import type { InquiryStatus } from "@/app/actions/admin";
 import { StatusBadge } from "@/components/inquiry/StatusBadge";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -38,26 +37,25 @@ function totals(items: AccountInquiryItem[]): { pieces: number; estimate: number
 
 export function InquiryHistory({ inquiries }: { inquiries: AccountInquiry[] }) {
   const { resolvePrice } = useCurrency();
+
   if (inquiries.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line bg-paper-deep/40 px-6 py-12 text-center">
-        <ShoppingBag className="mx-auto h-7 w-7 text-ink-soft/60" aria-hidden />
-        <p className="mt-3 font-display text-lg text-ink">No inquiries yet</p>
-        <p className="mt-1 text-sm text-ink-soft">
-          Add items to your inquiry list and submit a quote request to see it here.
+      <div className="border border-line bg-paper-deep px-6 py-14 text-center">
+        <p className="font-display text-2xl font-normal text-ink">
+          No inquiries yet
         </p>
-        <Link
-          href="/shop"
-          className="mt-5 inline-flex rounded-full bg-espresso px-5 py-2.5 text-sm text-paper transition-colors hover:bg-espresso-deep"
-        >
-          Browse the catalog
+        <p className="mx-auto mt-2 max-w-sm text-[13.5px] text-ink-soft">
+          Add pieces to your bag and submit a quote request to track it here.
+        </p>
+        <Link href="/shop" className="tf-btn tf-btn-outline mt-6">
+          Explore Collection
         </Link>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-line border border-line bg-paper">
       {inquiries.map((inquiry) => {
         const { pieces, estimate } = totals(inquiry.inquiry_items);
         const names = inquiry.inquiry_items
@@ -66,25 +64,22 @@ export function InquiryHistory({ inquiries }: { inquiries: AccountInquiry[] }) {
           .join(", ");
         const extra = inquiry.inquiry_items.length - 3;
         return (
-          <li
-            key={inquiry.id}
-            className="rounded-2xl bg-paper ring-1 ring-line p-5 shadow-[0_18px_48px_-30px_rgba(60,45,30,0.3)]"
-          >
+          <li key={inquiry.id} className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <StatusBadge status={inquiry.status} />
-                <time className="text-xs text-ink-soft">
+                <time className="text-[12px] text-ink-soft">
                   {DATE_FMT.format(new Date(inquiry.created_at))}
                 </time>
               </div>
-              <span className="text-sm tabular-nums text-ink-soft">
+              <span className="text-[12.5px] tabular-nums text-ink-soft">
                 {inquiry.inquiry_items.length} item
                 {inquiry.inquiry_items.length === 1 ? "" : "s"} · {pieces.toLocaleString()} pcs · est.{" "}
                 {resolvePrice({ priceUsd: estimate }).formatted}
               </span>
             </div>
             {names && (
-              <p className="mt-3 truncate text-sm text-ink">
+              <p className="mt-3 truncate text-[14px] text-ink">
                 {names}
                 {extra > 0 ? `, +${extra} more` : ""}
               </p>

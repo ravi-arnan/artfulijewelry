@@ -143,15 +143,14 @@ export function MaisonAuthPage({ initialMode = "signin" }: { initialMode?: AuthM
 
   return (
     <div className="tf-maison tf-auth-shell">
-      {/* Left: Calm Editorial Portrait Placeholder */}
+      {/* Left: Calm Editorial Portrait */}
       <div className="tf-auth-visual" aria-hidden="true">
         <div className="tf-auth-frame">
-          <div className="tf-ph">
-            <span className="tf-ph-label">
-              {isId ? "Visual Editorial Login" : "Login Editorial Image"}
-            </span>
-            <span className="tf-ph-size">4:5 Portrait</span>
-          </div>
+          <img
+            src="/images/auth-editorial.webp"
+            alt=""
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
         </div>
       </div>
 

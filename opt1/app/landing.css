@@ -41,24 +41,26 @@
   box-sizing: border-box;
 }
 
-:where(.tf-maison) img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 0;
-}
+@layer base {
+  :where(.tf-maison) img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
 
-:where(.tf-maison) a {
-  color: inherit;
-  text-decoration: none;
-}
+  :where(.tf-maison) a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-:where(.tf-maison) button,
-:where(.tf-maison) input,
-:where(.tf-maison) textarea,
-:where(.tf-maison) select {
-  font-family: var(--tf-sans);
-  color: inherit;
+  :where(.tf-maison) button,
+  :where(.tf-maison) input,
+  :where(.tf-maison) textarea,
+  :where(.tf-maison) select {
+    font-family: var(--tf-sans);
+    color: inherit;
+  }
 }
 
 .tf-maison :focus-visible {
@@ -94,6 +96,20 @@
   transform: translateY(0);
 }
 
+.tf-chrome.is-always-solid {
+  position: sticky;
+  top: 0;
+}
+
+/* Keep the mega menu out of document flow on sticky subpage headers so opening
+   or switching tabs never pushes the page down or triggers scroll jitter. */
+.tf-chrome.is-always-solid .tf-mega-shell {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
 .tf-chrome.is-solid,
 .tf-chrome.is-menu-open,
 .tf-chrome:hover {
@@ -127,6 +143,16 @@
   padding-bottom: 0;
   opacity: 0;
   pointer-events: none;
+}
+
+/* On subpages the header is sticky (in document flow), so collapsing the
+   announcement bar height causes scroll-position oscillation near 40px. */
+.tf-chrome.is-always-solid.is-scrolled .tf-announce {
+  max-height: 48px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .tf-announce a {
@@ -822,6 +848,7 @@
   padding: clamp(56px, 6.5vw, 96px) var(--tf-pad);
   max-width: var(--tf-max);
   margin: 0 auto;
+  scroll-margin-top: 96px;
 }
 
 .tf-section-head {
@@ -1428,13 +1455,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 82%;
 }
 
 .tf-banner-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.44);
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .tf-banner-content {
@@ -1537,17 +1564,17 @@
 }
 
 .tf-exp-icon {
-  width: 30px;
-  height: 30px;
+  width: 48px;
+  height: 48px;
   color: var(--maison-ink);
-  margin-bottom: 4px;
+  margin-bottom: 10px;
 }
 
 .tf-exp-title {
   margin: 0;
   font-family: var(--tf-serif);
-  font-size: 1.35rem;
-  font-weight: 500;
+  font-size: 1.5rem;
+  font-weight: 400;
   color: var(--maison-ink);
 }
 
@@ -1555,8 +1582,8 @@
   margin: 0;
   font-size: 13.5px;
   color: var(--maison-ink-muted);
-  max-width: 34ch;
-  line-height: 1.65;
+  max-width: 36ch;
+  line-height: 1.6;
 }
 
 /* ---------- 8. Private Consultation Form (Minimal Underline Inputs) ---------- */

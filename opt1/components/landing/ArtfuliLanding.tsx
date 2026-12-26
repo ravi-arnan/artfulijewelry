@@ -719,9 +719,9 @@ export function ArtfuliLanding() {
             </div>
 
             <div className="tf-header-right">
-              <a href="#bespoke" className="tf-util-link tf-desktop-only">
+              <Link href="/contact" className="tf-util-link tf-desktop-only">
                 {isId ? "Hubungi Kami" : "Contact Us"}
-              </a>
+              </Link>
 
               <Link
                 href={user ? "/account" : "/login"}
@@ -1097,10 +1097,9 @@ export function ArtfuliLanding() {
 
         {/* 5. Full-Width Heritage Banner */}
         <section className="tf-banner" aria-labelledby="heritage-banner-heading">
-          <PhotoPlaceholder
-            label={isId ? "Banner Workshop Bali" : "Bali Workshop Banner"}
-            size="1920 × 720"
-            tone="dark"
+          <img
+            src="/images/banner-workshop.webp"
+            alt={isId ? "Workshop perak Artfuli Jewelry di Bali" : "Artfuli Jewelry Bali silversmith workshop"}
           />
           <div className="tf-banner-scrim" aria-hidden="true" />
           <div className="tf-banner-content">
@@ -1119,7 +1118,7 @@ export function ArtfuliLanding() {
         </section>
 
         {/* 6. Split Editorial Campaign 2 (Reversed) */}
-        <section className="tf-split is-white is-reverse" aria-labelledby="bespoke-split-heading">
+        <section className="tf-split is-reverse" aria-labelledby="bespoke-split-heading">
           <div className="tf-split-body">
             <h2 className="tf-serif-title" id="bespoke-split-heading">
               {isId ? "Pesanan Kustom & Desain 3D" : "Custom Orders & 3D Casting"}
@@ -1139,9 +1138,10 @@ export function ArtfuliLanding() {
             </div>
           </div>
           <div className="tf-split-media">
-            <PhotoPlaceholder
-              label={isId ? "Foto Desain 3D & Casting" : "3D CAD & Casting Photo"}
-              size="1200 × 1200"
+            <img
+              src="/images/editorial-custom-3d.webp"
+              alt={isId ? "Sketsa, lilin prototipe, dan cincin perak kustom" : "Ring sketch, wax prototype, and finished custom silver signet"}
+              className="tf-split-img"
             />
           </div>
         </section>
@@ -1151,9 +1151,9 @@ export function ArtfuliLanding() {
           <div className="tf-duo-grid">
             <article className="tf-duo-card">
               <div className="tf-duo-media">
-                <PhotoPlaceholder
-                  label={isId ? "Foto Emas Vermeil 18k" : "18k Gold Vermeil Photo"}
-                  size="1200 × 900"
+                <img
+                  src="/images/duo-gold-vermeil.webp"
+                  alt={isId ? "Perhiasan emas vermeil 18k" : "18k gold vermeil cuff and dome ring"}
                 />
               </div>
               <h3 className="tf-duo-title">
@@ -1171,9 +1171,9 @@ export function ArtfuliLanding() {
 
             <article className="tf-duo-card">
               <div className="tf-duo-media">
-                <PhotoPlaceholder
-                  label={isId ? "Foto Packaging & Pengiriman" : "Packaging & Delivery Photo"}
-                  size="1200 × 900"
+                <img
+                  src="/images/duo-delivery.webp"
+                  alt={isId ? "Kemasan perhiasan turquoise dan kantong beludru" : "Turquoise jewelry gift box and navy travel pouch"}
                 />
               </div>
               <h3 className="tf-duo-title">
@@ -1202,48 +1202,84 @@ export function ArtfuliLanding() {
 
             <div className="tf-experience-grid">
               <div className="tf-exp-item">
-                <svg className="tf-exp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z" />
-                  <path d="M9 12l2 2 4-4" />
+                <svg
+                  className="tf-exp-icon"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.95"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                  aria-hidden="true"
+                >
+                  <polygon points="15,10 33,10 42,20 24,40 6,20" />
+                  <line x1="6" y1="20" x2="42" y2="20" />
+                  <polyline points="15,10 17,20 24,40" />
+                  <polyline points="33,10 31,20 24,40" />
+                  <polyline points="15,10 24,20 33,10" />
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Uji Kemurnian XRF" : "Verified 925 & 18k Assay"}
                 </h3>
                 <p className="tf-exp-copy">
                   {isId
-                    ? "Kadar perak murni 925 dan ketebalan emas vermeil 2,5 mikron diuji untuk kejelasan kualitas."
-                    : "Solid sterling silver purity and 2.5 micron gold vermeil thickness verified for transparent quality."}
+                    ? "Kadar perak 925 dan emas vermeil 18k terverifikasi kualitasnya."
+                    : "Verified 925 sterling silver and 2.5 micron 18k gold vermeil."}
                 </p>
               </div>
 
               <div className="tf-exp-item">
-                <svg className="tf-exp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <path d="M4 7h16v11H4z" />
-                  <path d="M4 7l8 6 8-6" />
+                <svg
+                  className="tf-exp-icon"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.95"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="13" width="36" height="24" />
+                  <polyline points="6,13 24,27 42,13" />
+                  <line x1="6" y1="37" x2="18.5" y2="23" />
+                  <line x1="42" y1="37" x2="29.5" y2="23" />
+                  <circle cx="24" cy="27" r="3.6" fill="var(--maison-surface)" />
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Konsultasi Pribadi" : "Dedicated Concierge"}
                 </h3>
                 <p className="tf-exp-copy">
                   {isId
-                    ? "Diskusi langsung dengan tim bengkel Bali kami melalui WhatsApp atau email untuk setiap pesanan."
-                    : "Speak directly with our Bali studio team via WhatsApp or email for sizing and custom orders."}
+                    ? "Diskusi langsung via WhatsApp atau email untuk pesanan kustom."
+                    : "Direct studio support via WhatsApp or email for custom orders."}
                 </p>
               </div>
 
               <div className="tf-exp-item">
-                <svg className="tf-exp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <rect x="3" y="6" width="18" height="12" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="12" y1="6" x2="12" y2="18" />
+                <svg
+                  className="tf-exp-icon"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.95"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="9" y="21" width="30" height="20" />
+                  <rect x="6.5" y="15.5" width="35" height="5.5" />
+                  <line x1="21.5" y1="15.5" x2="21.5" y2="41" />
+                  <line x1="26.5" y1="15.5" x2="26.5" y2="41" />
+                  <path d="M24 15.5 C20 8, 12 9.5, 14 14 C15.2 16.5, 20.5 15.5, 24 15.5 Z" />
+                  <path d="M24 15.5 C28 8, 36 9.5, 34 14 C32.8 16.5, 27.5 15.5, 24 15.5 Z" />
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Kirim ke Seluruh Dunia" : "Worldwide Insured Shipping"}
                 </h3>
                 <p className="tf-exp-copy">
                   {isId
-                    ? "Layanan pengiriman ekspres melalui DHL dan EMS lengkap dengan asuransi perjalanan."
-                    : "Reliable international fulfillment with DHL Express and EMS Worldwide, fully tracked and insured."}
+                    ? "Pengiriman DHL Express dan EMS berasuransi ke seluruh dunia."
+                    : "Tracked, insured DHL Express and EMS delivery worldwide."}
                 </p>
               </div>
             </div>
@@ -1377,7 +1413,7 @@ export function ArtfuliLanding() {
               <h4>{isId ? "DUKUNGAN" : "SUPPORT"}</h4>
               <ul>
                 <li><Link href="/shipping">{isId ? "Lacak Pesanan" : "Track Your Order"}</Link></li>
-                <li><a href="#bespoke">{isId ? "Hubungi Kami" : "Contact Us"}</a></li>
+                <li><Link href="/contact">{isId ? "Hubungi Kami" : "Contact Us"}</Link></li>
                 <li><a href="#bespoke">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</a></li>
                 <li><Link href="/help">{isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}</Link></li>
                 <li><Link href="/shipping">{isId ? "Pengiriman & Asuransi" : "Shipping & Return Policy"}</Link></li>
@@ -1503,6 +1539,9 @@ export function ArtfuliLanding() {
                   {item.label}
                 </Link>
               ))}
+              <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
+                {isId ? "Hubungi Kami" : "Contact Us"}
+              </Link>
               <Link
                 href={user ? "/account" : "/login"}
                 onClick={() => setMobileMenuOpen(false)}

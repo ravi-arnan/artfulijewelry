@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 /*
-  Bali Handmade redesign, light luxury / editorial direction.
-  Warm ivory paper, espresso ink, champagne-gold + cool-silver metallics.
+  Artfuli Jewelry flagship design tokens (unified with .tf-maison).
+  Pure white, crisp black, calm neutral grays, and signature turquoise (#81d8d0).
   Tokens live here (Tailwind v4 @theme); no tailwind.config.ts.
 */
 
 @theme {
   /* Surfaces */
-  --color-paper: oklch(97.5% 0.008 85);
-  --color-paper-deep: oklch(94% 0.012 80);
-  --color-ink: oklch(22% 0.012 60);
-  --color-ink-soft: oklch(42% 0.012 65);
-  --color-line: oklch(88% 0.012 80);
+  --color-paper: #ffffff;
+  --color-paper-deep: #f6f6f6;
+  --color-ink: #000000;
+  --color-ink-soft: #595959;
+  --color-line: #e5e5e5;
 
-  /* Metals */
-  --color-gold: oklch(72% 0.09 75);
-  --color-gold-deep: oklch(58% 0.085 70);
-  --color-silver: oklch(80% 0.012 250);
+  /* Signature accents (maps legacy gold tokens to Tiffany turquoise + deep teal) */
+  --color-gold: #81d8d0;
+  --color-gold-deep: #1d6b66;
+  --color-silver: #cfd4d6;
 
-  /* Dark band (espresso) */
-  --color-espresso: oklch(26% 0.02 55);
-  --color-espresso-deep: oklch(20% 0.018 55);
+  /* Primary dark surface / buttons */
+  --color-espresso: #000000;
+  --color-espresso-deep: #111111;
 
   /* Typography */
-  --font-display: var(--font-fraunces);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
 
   /* Rhythm */
   --spacing-section: clamp(4.5rem, 3rem + 7vw, 9rem);

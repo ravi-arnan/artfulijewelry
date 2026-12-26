@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2 } from "lucide-react";
 import type { InquiryItem } from "@/lib/inquiry";
 import { submitInquiry } from "@/app/actions/inquiry";
 import { InquirySubmitButtons } from "./InquirySubmitButtons";
@@ -14,6 +13,9 @@ type Status =
   | { kind: "idle" }
   | { kind: "saved" }
   | { kind: "error"; message: string };
+
+const INPUT_CLS =
+  "w-full border-0 border-b border-line bg-transparent px-0 py-2.5 text-[13.5px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none transition-colors";
 
 export function InquiryContactForm({ items }: InquiryContactFormProps) {
   const [name, setName] = useState("");
@@ -53,7 +55,7 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
 
   return (
     <div>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <div>
           <label htmlFor="inq-name" className="sr-only">
             Your name
@@ -65,8 +67,8 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
             onChange={(e) => setName(e.target.value)}
             required
             autoComplete="name"
-            placeholder="Your name"
-            className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+            placeholder="Your name*"
+            className={INPUT_CLS}
           />
         </div>
         <div>
@@ -81,8 +83,8 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
-            placeholder="Email address"
-            className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+            placeholder="Email address*"
+            className={INPUT_CLS}
           />
         </div>
         <div>
@@ -96,7 +98,7 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
             onChange={(e) => setCompany(e.target.value)}
             autoComplete="organization"
             placeholder="Company (optional)"
-            className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+            className={INPUT_CLS}
           />
         </div>
         <div>
@@ -108,38 +110,25 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
             name="message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            rows={3}
+            rows={2}
             placeholder="Notes for your quote (optional)"
-            className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+            className={`${INPUT_CLS} resize-none`}
           />
         </div>
 
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-espresso px-7 py-3 text-sm font-medium text-paper transition-colors hover:bg-espresso-deep disabled:cursor-not-allowed disabled:opacity-60"
+          className="tf-btn tf-btn-solid mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {pending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending.
-            </>
-          ) : saved ? (
-            <>
-              <Check className="h-4 w-4" />
-              Inquiry sent
-            </>
-          ) : (
-            "Send inquiry"
-          )}
+          {pending ? "Sending..." : saved ? "Inquiry Sent" : "Send Inquiry"}
         </button>
       </form>
 
-      <div aria-live="polite" className="mt-3 min-h-[1.25rem] text-xs">
+      <div aria-live="polite" className="mt-3 min-h-[1.25rem] text-[12px]">
         {status.kind === "saved" && (
           <p className="text-ink-soft">
-            Thank you. Our team will reply with availability and shipping. You can
-            also reach us directly below.
+            Thank you. Our studio will reply with availability and shipping.
           </p>
         )}
         {status.kind === "error" && (
@@ -147,8 +136,8 @@ export function InquiryContactForm({ items }: InquiryContactFormProps) {
         )}
       </div>
 
-      <div className="mt-4 border-t border-line pt-4">
-        <p className="mb-3 text-xs uppercase tracking-[0.2em] text-ink-soft">
+      <div className="mt-4 border-t border-line pt-5">
+        <p className="mb-3 text-[10.5px] font-medium uppercase tracking-[0.18em] text-ink-soft">
           Or send directly
         </p>
         <InquirySubmitButtons items={items} />

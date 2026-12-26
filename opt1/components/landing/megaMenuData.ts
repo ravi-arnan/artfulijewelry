@@ -84,13 +84,13 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
         titleId: "Edisi Emas Vermeil 18k",
         ctaEn: "Explore Vermeil",
         ctaId: "Jelajahi Vermeil",
-        href: "/shop?category=pendants",
+        href: "/shop?metal=gold",
       },
     ],
   },
   {
     key: "rings",
-    href: "#categories",
+    href: "/shop?category=rings",
     labelEn: "Rings",
     labelId: "Cincin",
     columns: [
@@ -159,8 +159,8 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
         headingEn: "Materials & Finish",
         headingId: "Material & Finishing",
         links: [
-          { labelEn: "Solid 925 Sterling Silver", labelId: "Perak Murni 925", href: "/shop" },
-          { labelEn: "18k Gold Vermeil (2.5 Micron)", labelId: "Emas Vermeil 18k (2,5 Mikron)", href: "/shop" },
+          { labelEn: "Solid 925 Sterling Silver", labelId: "Perak Murni 925", href: "/shop?metal=silver" },
+          { labelEn: "18k Gold Vermeil (2.5 Micron)", labelId: "Emas Vermeil 18k (2,5 Mikron)", href: "/shop?metal=gold" },
           { labelEn: "Protective Lacquer Finish", labelId: "Lapisan Anti-Kusam", href: "/services/lacquer-plating" },
           { labelEn: "Antique & Sandblasted", labelId: "Finishing Antik & Sandblasted", href: "/services/sandblasting-finishes" },
         ],

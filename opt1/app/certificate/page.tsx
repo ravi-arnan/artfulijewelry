@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PackageOpen, ScanLine, FileCheck, ShieldCheck } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
-import { PageHeader } from "@/components/site/PageHeader";
-import { ButtonLink } from "@/components/ui/Button";
 import { CERTIFICATES, CERTIFICATE_SAMPLES, CONTACT } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -14,17 +11,17 @@ export const metadata: Metadata = {
 
 const STEPS = [
   {
-    icon: PackageOpen,
+    num: "01",
     title: "Send your piece",
-    text: "Mail us the finished item, a bead, a finding, or a complete jewellery piece.",
+    text: "Mail us the finished item, a bead, a finding, or a complete jewelry piece.",
   },
   {
-    icon: ScanLine,
+    num: "02",
     title: "We scan it",
-    text: "An XRF assay reads the exact precious-metal content, non-destructively.",
+    text: "An XRF assay reads the exact precious-metal content non-destructively.",
   },
   {
-    icon: FileCheck,
+    num: "03",
     title: "Receive the certificate",
     text: "You get a signed scan certificate documenting the metal and its fineness.",
   },
@@ -33,99 +30,141 @@ const STEPS = [
 export default function CertificatePage() {
   return (
     <SiteShell>
-      <PageHeader
-        eyebrow="One-stop services"
-        title="Metal assay certificates"
-        subtitle="Independent XRF scan certificates that verify the precious-metal purity of your pieces, proof of quality you can pass on to your own customers."
-      />
-
-      <section className="mx-auto max-w-7xl px-4 py-[var(--spacing-section)] sm:px-6">
-        {/* How it works */}
-        <div className="grid gap-6 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <div key={step.title} className="rounded-2xl bg-paper-deep p-7 ring-1 ring-line">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold-deep">
-                  {i + 1}
-                </span>
-                <step.icon className="h-6 w-6 text-gold-deep" aria-hidden />
-              </div>
-              <h2 className="mt-4 font-display text-xl text-ink">{step.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.text}</p>
-            </div>
-          ))}
+      {/* 1. Split Editorial Hero */}
+      <section className="grid bg-paper-deep lg:grid-cols-2">
+        <div className="relative aspect-[4/3] w-full overflow-hidden lg:aspect-auto lg:min-h-[480px]">
+          <img
+            src="/images/mega-about-standards.webp"
+            alt="Verified 925 sterling silver XRF assay standards"
+            className="h-full w-full object-cover"
+          />
         </div>
-
-        {/* Certificate types */}
-        <h2 className="mt-16 font-display text-2xl text-ink">Certificates we issue</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          {CERTIFICATES.map((cert) => (
-            <article
-              key={cert.code}
-              className="flex flex-col rounded-2xl border border-line p-7 transition-shadow hover:shadow-lg"
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center sm:px-12 lg:px-20 lg:py-24">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
+            Verification &amp; Assay
+          </p>
+          <h1 className="mt-3 max-w-md font-display text-4xl font-normal tracking-tight text-ink sm:text-[3.2rem] sm:leading-[1.08]">
+            Metal Assay Certificates
+          </h1>
+          <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
+            Independent XRF scan certificates verifying the precious-metal purity
+            of your pieces, transparent proof you can share with your customers.
+          </p>
+          <div className="mt-9">
+            <a
+              href={CONTACT.whatsapp[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tf-btn tf-btn-solid"
             >
-              <div className="flex items-center gap-3">
-                <span
-                  className="h-6 w-6 shrink-0 rounded-full ring-1 ring-line"
-                  style={{ backgroundColor: cert.swatch }}
-                  aria-hidden
-                />
-                <h3 className="font-display text-xl text-ink">{cert.name}</h3>
-              </div>
-              <p className="mt-1 text-xs uppercase tracking-[0.18em] text-gold-deep">
-                {cert.metal}
-              </p>
-              <p className="mt-4 flex-1 text-sm leading-relaxed text-ink-soft">
-                {cert.description}
-              </p>
-            </article>
-          ))}
-        </div>
-
-        {/* Example certificates */}
-        <h2 className="mt-16 font-display text-2xl text-ink">Example certificates</h2>
-        <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-          Real XRF scan reports issued for past orders. Each documents the metal,
-          its spectrum and the measured fineness.
-        </p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {CERTIFICATE_SAMPLES.map((sample) => (
-            <figure
-              key={sample.image}
-              className="overflow-hidden rounded-2xl bg-white ring-1 ring-line"
-            >
-              <Image
-                src={sample.image}
-                alt={`${sample.metal} scan certificate example`}
-                width={600}
-                height={400}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="h-auto w-full object-contain"
-              />
-              <figcaption className="border-t border-line px-4 py-3 text-xs text-ink-soft">
-                <span className="font-medium text-ink">{sample.metal}</span>
-                {" · "}
-                {sample.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        {/* CTA */}
-        <div className="mt-12 flex flex-col items-start gap-5 rounded-2xl bg-espresso p-8 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-10">
-          <div className="flex items-start gap-4">
-            <ShieldCheck className="mt-1 h-7 w-7 shrink-0 text-gold" aria-hidden />
-            <div>
-              <h2 className="font-display text-2xl">Need a certificate?</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/70">
-                Message us to arrange an assay. Certificates are issued per piece
-                and can accompany any wholesale order.
-              </p>
-            </div>
+              Request a Certificate
+            </a>
           </div>
-          <ButtonLink href={CONTACT.whatsapp[0].href} variant="gold" className="shrink-0">
-            Request a certificate
-          </ButtonLink>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-10 lg:py-24">
+        {/* 2. Three Minimal Hairline Steps */}
+        <div className="grid gap-10 border-b border-line pb-16 sm:grid-cols-3">
+          {STEPS.map((step) => (
+            <div key={step.num}>
+              <span className="font-display text-3xl font-light text-ink">
+                {step.num}
+              </span>
+              <h2 className="mt-3 font-display text-2xl font-normal text-ink">
+                {step.title}
+              </h2>
+              <p className="mt-2.5 max-w-[34ch] text-[13.5px] leading-relaxed text-ink-soft">
+                {step.text}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* 3. Certificate Types */}
+        <div className="mt-16">
+          <h2 className="font-display text-3xl font-normal text-ink">
+            Certificates We Issue
+          </h2>
+          <div className="mt-8 grid border-l border-t border-line sm:grid-cols-2">
+            {CERTIFICATES.map((cert) => (
+              <article
+                key={cert.code}
+                className="flex flex-col border-b border-r border-line p-8 sm:p-10"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className="h-4 w-4 shrink-0 border border-line"
+                    style={{ backgroundColor: cert.swatch }}
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-display text-2xl font-normal text-ink">
+                    {cert.name}
+                  </h3>
+                </div>
+                <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gold-deep">
+                  {cert.metal}
+                </p>
+                <p className="mt-4 text-[14px] leading-relaxed text-ink-soft">
+                  {cert.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        {/* 4. Example Certificates */}
+        <div className="mt-20">
+          <h2 className="font-display text-3xl font-normal text-ink">
+            Example Certificates
+          </h2>
+          <p className="mt-2 max-w-2xl text-[14px] text-ink-soft">
+            Real XRF scan reports issued for past orders. Each documents the
+            metal, its spectrum, and the measured fineness.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CERTIFICATE_SAMPLES.map((sample) => (
+              <figure
+                key={sample.image}
+                className="border border-line bg-white"
+              >
+                <Image
+                  src={sample.image}
+                  alt={`${sample.metal} scan certificate example`}
+                  width={600}
+                  height={400}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="h-auto w-full object-contain"
+                />
+                <figcaption className="border-t border-line px-4 py-3 text-[12px] text-ink-soft">
+                  <span className="font-medium text-ink">{sample.metal}</span>
+                  {" · "}
+                  {sample.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+
+        {/* 5. Calm Bottom CTA */}
+        <div className="mt-16 flex flex-col items-start gap-6 border border-line bg-paper-deep p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
+          <div>
+            <h2 className="font-display text-3xl font-normal text-ink">
+              Need a Certificate?
+            </h2>
+            <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-ink-soft">
+              Message us to arrange an assay. Certificates are issued per piece
+              and can accompany any order.
+            </p>
+          </div>
+          <a
+            href={CONTACT.whatsapp[0].href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tf-btn tf-btn-outline shrink-0"
+          >
+            Request a Certificate
+          </a>
         </div>
       </section>
     </SiteShell>

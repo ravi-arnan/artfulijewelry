@@ -6,7 +6,7 @@ import { BRAND, CONTACT } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Help & FAQ, wholesale ordering, pricing & discounts",
   description:
-    "Answers to common questions about wholesale pricing, sign-in pricing, minimum orders, discounts, custom manufacturing and shipping at Artfuli Jewelry.",
+    "Answers to common questions about wholesale pricing, minimum orders, discounts, custom manufacturing and shipping at Artfuli Jewelry.",
 };
 
 interface Faq {
@@ -21,9 +21,9 @@ const FAQS: Faq[] = [
       "No. Our wholesale pricing is open to everyone, individual makers, designers and shops alike. There is no licence or membership requirement.",
   },
   {
-    question: "Why are prices hidden until I sign in?",
+    question: "Do I need an account to view prices?",
     answer:
-      "Wholesale pricing is shown to signed-in customers. Create a free account and sign in to see live per-piece prices across the whole catalog.",
+      "No. Live per-piece prices are displayed directly across the entire catalog in both USD and IDR.",
   },
   {
     question: "Is there a minimum order?",
@@ -62,35 +62,49 @@ export default function HelpPage() {
   return (
     <SiteShell>
       <PageHeader
-        eyebrow="Help centre"
-        title="Help & frequently asked questions"
-        subtitle="Everything you need to know about wholesale ordering, pricing, discounts and custom manufacturing. Still stuck? Message us any time."
+        eyebrow="Client Care"
+        title="Help & Frequently Asked Questions"
+        subtitle="Everything you need to know about ordering, pricing, discounts, and custom manufacturing."
       />
 
-      <section className="mx-auto max-w-3xl px-4 py-[var(--spacing-section)] sm:px-6">
-        <dl className="divide-y divide-line">
+      <section className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
+        <dl className="divide-y divide-line border-t border-b border-line">
           {FAQS.map((faq) => (
-            <div key={faq.question} className="py-7 first:pt-0">
-              <dt className="font-display text-xl text-ink">{faq.question}</dt>
-              <dd className="mt-3 text-base leading-relaxed text-ink-soft">
+            <div key={faq.question} className="py-8">
+              <dt className="font-display text-2xl font-normal text-ink">
+                {faq.question}
+              </dt>
+              <dd className="mt-3 text-[14.5px] leading-[1.8] text-ink-soft">
                 {faq.answer}
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-10 rounded-2xl border border-line bg-paper-deep p-7 sm:p-10">
-          <h2 className="font-display text-2xl text-ink">Still have a question?</h2>
-          <p className="mt-3 text-ink-soft">
+        <div className="mt-14 border border-line bg-paper-deep p-8 text-center sm:p-10">
+          <h2 className="font-display text-2xl font-normal text-ink">
+            Still Have a Question?
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-ink-soft">
             Message us on WhatsApp at {CONTACT.whatsapp[0].number} or email{" "}
             <a
               href={`mailto:${CONTACT.emails[0].address}`}
-              className="text-gold-deep underline-offset-4 hover:underline"
+              className="text-ink underline underline-offset-4 hover:opacity-65"
             >
               {CONTACT.emails[0].address}
-            </a>{" "}
-            and we will get back to you quickly.
+            </a>
+            .
           </p>
+          <div className="mt-7">
+            <a
+              href={CONTACT.whatsapp[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tf-btn tf-btn-outline"
+            >
+              Contact Studio
+            </a>
+          </div>
         </div>
       </section>
     </SiteShell>

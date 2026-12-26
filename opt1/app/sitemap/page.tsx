@@ -19,6 +19,7 @@ const MAIN_PAGES = [
   { label: "Services", href: "/services" },
   { label: "Certificates", href: "/certificate" },
   { label: "Help & FAQ", href: "/help" },
+  { label: "Contact Us", href: "/contact" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Inquiry list", href: "/inquiry" },
@@ -34,14 +35,16 @@ function LinkColumn({
   links: { label: string; href: string }[];
 }) {
   return (
-    <div>
-      <h2 className="font-display text-xl text-ink">{title}</h2>
-      <ul className="mt-4 space-y-2">
+    <div className="border-t border-line pt-6">
+      <h2 className="text-[11px] font-medium uppercase tracking-[0.2em] text-ink">
+        {title}
+      </h2>
+      <ul className="mt-5 space-y-2.5">
         {links.map((l) => (
           <li key={l.href + l.label}>
             <Link
               href={l.href}
-              className="text-ink-soft underline-offset-4 transition-colors hover:text-gold-deep hover:underline"
+              className="text-[13.5px] text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline"
             >
               {l.label}
             </Link>
@@ -71,13 +74,13 @@ export default function SitemapPage() {
       <PageHeader
         eyebrow="Directory"
         title="Sitemap"
-        subtitle="Every page on the site in one place, pick a category, a collection, or a company page."
+        subtitle="Every section of Artfuli Jewelry in one place."
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-[var(--spacing-section)] sm:px-6">
+      <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-10">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <LinkColumn title="Pages" links={MAIN_PAGES} />
-          <LinkColumn title="Shop by category" links={categoryLinks} />
+          <LinkColumn title="Shop by Category" links={categoryLinks} />
           <LinkColumn title="Collections" links={collectionLinks} />
           <LinkColumn title="Services" links={serviceLinks} />
         </div>
