@@ -758,6 +758,123 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, inquiry: target });
   }
 
+  const convertMatch = pathname.match(/^\/api\/inquiries\/(INQ-\d{8}-\d{4})\/convert$/);
+  if (convertMatch && req.method === "POST") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    let body;
+    try { body = JSON.parse((await readBody(req, 32 * 1024)).toString("utf8")); }
+    catch { return sendJson(res, 400, { error: "Invalid JSON body" }); }
+
+    const itemName = String(body?.itemName || "").trim().slice(0, 160);
+    const alloy = String(body?.alloy || "").trim().slice(0, 160);
+    const size = String(body?.size || "Custom Spec").trim().slice(0, 80);
+    const qty = Math.max(1, Math.floor(Number(body?.qty) || 1));
+    const unitPrice = Number(body?.unitPrice);
+    const shippingCost = Math.max(0, Number(body?.shippingCost) || 0);
+    const destination = body?.destination === "international" ? "international" : "domestic";
+    const shippingMethod = String(body?.shippingMethod || "Atelier Custom Insured Delivery").trim().slice(0, 120);
+    const paymentMethod = String(body?.paymentMethod || "Atelier Concierge Bank Transfer").trim().slice(0, 120);
+    const allowedInitStatuses = new Set(["pending_payment", "paid", "crafting"]);
+    const initStatus = allowedInitStatuses.has(body?.status) ? body.status : "pending_payment";
+
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      return sendJson(res, 422, { error: "Agreed unit price must be greater than 0 USD." });
+    }
+    if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+      return sendJson(res, 422, { error: "Shipping cost cannot be negative." });
+    }
+
+    let result;
+    try {
+      result = await withDataLock(async () => {
+        const inquiries = loadInquiries();
+        const target = inquiries.find((i) => i.id === convertMatch[1]);
+        if (!target) return { status: 404, body: { error: "Inquiry not found" } };
+
+        const orders = loadOrders();
+        if (target.convertedOrderNumber && orders.some((o) => o.orderNumber === target.convertedOrderNumber)) {
+          return {
+            status: 409,
+            body: { error: `This inquiry was already converted to order ${target.convertedOrderNumber}.` }
+          };
+        }
+
+        const custEmail = String(body?.email ?? target.email ?? "").trim().slice(0, 160);
+        const custPhone = String(body?.phone ?? target.phone ?? "").trim().slice(0, 40);
+        if (custEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custEmail)) {
+          return { status: 422, body: { error: "Please enter a valid customer email address." } };
+        }
+        if (!custEmail && !custPhone) {
+          return { status: 422, body: { error: "At least an email address or phone number is required." } };
+        }
+
+        const existingIds = new Set(orders.map((o) => o.orderNumber));
+        const orderNumber = generateUniqueId("ORD", existingIds);
+        const nowIso = new Date().toISOString();
+        const lineTotal = Number((qty * unitPrice).toFixed(2));
+        const order = {
+          orderNumber,
+          invoiceNumber: orderNumber.replace("ORD-", "INV-"),
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          status: initStatus,
+          currency: "USD",
+          sourceInquiryId: target.id,
+          stockDeducted: false,
+          stockRestored: false,
+          customer: {
+            name: String(body?.customerName || target.name || "Custom Client").trim().slice(0, 120),
+            email: custEmail,
+            phone: custPhone
+          },
+          shipping: {
+            destination,
+            address: String(body?.address || "").trim().slice(0, 400),
+            city: String(body?.city || "").trim().slice(0, 100),
+            province: String(body?.province || "").trim().slice(0, 100),
+            postal: String(body?.postal || "").trim().slice(0, 30),
+            country: String(body?.country || (destination === "domestic" ? "Indonesia" : "")).trim().slice(0, 80),
+            methodName: shippingMethod,
+            eta: destination === "domestic" ? "Custom lead time · Indonesia" : "Custom lead time · Worldwide",
+            cost: shippingCost
+          },
+          paymentMethod,
+          notes: String(body?.notes ?? target.notes ?? "").trim().slice(0, 1000),
+          courier: inferCourierFromMethod(shippingMethod),
+          trackingNumber: "",
+          totalWeightGrams: Math.max(0, Number(body?.totalWeightGrams) || 0),
+          items: [
+            {
+              id: target.id,
+              name: itemName || target.commissionType || "Custom Atelier Commission",
+              alloy: alloy || target.metal || "Custom Alloy",
+              size: size || "Custom Spec",
+              qty,
+              unitPrice: Number(unitPrice.toFixed(2)),
+              lineTotal
+            }
+          ],
+          subtotal: lineTotal,
+          shippingCost,
+          grandTotal: Number((lineTotal + shippingCost).toFixed(2))
+        };
+
+        orders.unshift(order);
+        target.status = "completed";
+        target.convertedOrderNumber = order.orderNumber;
+        target.convertedAt = nowIso;
+        target.updatedAt = nowIso;
+
+        writeJsonAtomic(ORDERS_FILE, orders);
+        writeJsonAtomic(INQUIRIES_FILE, inquiries);
+        return { status: 201, body: { ok: true, order, inquiry: target } };
+      });
+    } catch {
+      return sendJson(res, 500, { error: "Could not convert inquiry to order" });
+    }
+    return sendJson(res, result.status, result.body);
+  }
+
   if (inquiryMatch && req.method === "DELETE") {
     if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
     const inquiries = loadInquiries();

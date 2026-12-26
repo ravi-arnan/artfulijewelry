@@ -1079,6 +1079,10 @@
             ? inq.referenceImage
             : "";
 
+          const convertedOrd = inq.convertedOrderNumber && orders.some((o) => o.orderNumber === inq.convertedOrderNumber)
+            ? inq.convertedOrderNumber
+            : "";
+
           return `<section class="acc-card${isOpen ? " is-open" : ""}" data-inquiry-card="${inqId}">
             <button type="button" class="acc-summary" data-action="inquiry-toggle" data-inquiry="${inqId}" aria-expanded="${isOpen}">
               <div class="acc-summary-left">
@@ -1089,6 +1093,7 @@
                     <span>${esc(formatOrderDate(inq.createdAt))}</span>
                     <span>${esc(inq.commissionType || "Bespoke")}</span>
                     ${safeRefImg ? `<span class="sku-pill">Has Photo</span>` : ""}
+                    ${convertedOrd ? `<span class="sku-pill is-linked">Order: ${esc(convertedOrd)}</span>` : ""}
                   </div>
                 </div>
               </div>
@@ -1150,6 +1155,10 @@
 
                 <div class="order-action-footer">
                   <div class="order-action-left">
+                    ${convertedOrd
+                      ? `<button type="button" class="mini-btn mini-btn-accent" data-action="inquiry-open-order" data-order="${esc(convertedOrd)}">View Order</button>
+                         <a href="invoice.html?order=${encodeURIComponent(convertedOrd)}&amp;source=admin" class="mini-btn" data-action="order-invoice" data-order="${esc(convertedOrd)}">View Invoice</a>`
+                      : (inq.status !== "archived" ? `<button type="button" class="mini-btn mini-btn-accent" data-action="inquiry-convert" data-inquiry="${inqId}">Convert to Order</button>` : "")}
                     ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${replyText}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Reply ↗</a>` : ""}
                     ${inq.email ? `<a href="mailto:${encodeURIComponent(inq.email)}?subject=${mailSubject}&body=${replyText}" class="mini-btn">Email Reply ↗</a>` : ""}
                     <button type="button" class="btn-danger-ghost" data-action="inquiry-delete" data-inquiry="${inqId}">Delete Inquiry</button>
@@ -1281,6 +1290,7 @@
                     <span>${esc(formatOrderDate(o.createdAt))}</span>
                     <span>${totalItems} item${totalItems === 1 ? "" : "s"}</span>
                     ${o.shipping?.city ? `<span>${esc(o.shipping.city)}</span>` : ""}
+                    ${o.sourceInquiryId ? `<span class="sku-pill is-linked">From ${esc(o.sourceInquiryId)}</span>` : ""}
                   </div>
                 </div>
               </div>
@@ -1739,6 +1749,18 @@
         render();
         toast(`Inquiry ${inqId} updated.`, "ok");
       });
+    } else if (action === "inquiry-convert") {
+      openConvertModal(btn.dataset.inquiry);
+    } else if (action === "inquiry-open-order") {
+      const ordId = btn.dataset.order;
+      if (!ordId) return;
+      inboxTab = "orders";
+      ordersFilterStatus = "all";
+      ordersFilterDate = "all";
+      ordersSearchQuery = "";
+      expandedOrders.add(ordId);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (action === "inquiry-delete") {
       const inqId = btn.dataset.inquiry;
       if (!inqId || !confirm(`Delete inquiry ${inqId}?`)) return;
@@ -1979,6 +2001,139 @@
     topbarExportOrders.addEventListener("click", () => {
       if (inboxTab === "inquiries") exportInquiriesCsv();
       else exportOrdersCsv();
+    });
+  }
+
+  let convertingInquiryId = "";
+
+  function updateConvertTotals() {
+    const qty = Math.max(1, Math.floor(Number($("#convQty")?.value) || 1));
+    const unit = Math.max(0, Number($("#convUnitPrice")?.value) || 0);
+    const ship = Math.max(0, Number($("#convShippingCost")?.value) || 0);
+    const sub = qty * unit;
+    if ($("#convSubtotal")) $("#convSubtotal").textContent = `$${sub.toFixed(2)}`;
+    if ($("#convShipTotal")) $("#convShipTotal").textContent = `$${ship.toFixed(2)}`;
+    if ($("#convGrandTotal")) $("#convGrandTotal").textContent = `$${(sub + ship).toFixed(2)} USD`;
+  }
+
+  function openConvertModal(inqId) {
+    const inq = inquiries.find((i) => i.id === inqId);
+    if (!inq) return;
+    convertingInquiryId = inq.id;
+    $("#convertInquiryRef").textContent = `${inq.id} · ${inq.name || "Client"}`;
+    $("#convItemName").value = inq.commissionType || "Custom Atelier Commission";
+    $("#convAlloy").value = inq.metal || "";
+    $("#convSize").value = "Custom Spec";
+    $("#convQty").value = "1";
+    $("#convUnitPrice").value = "";
+    $("#convCustomerName").value = inq.name || "";
+    $("#convEmail").value = inq.email || "";
+    $("#convPhone").value = inq.phone || "";
+    $("#convDestination").value = "domestic";
+    $("#convAddress").value = "";
+    $("#convCity").value = "";
+    $("#convProvince").value = "";
+    $("#convPostal").value = "";
+    $("#convCountry").value = "Indonesia";
+    $("#convStatus").value = "pending_payment";
+    $("#convPaymentMethod").value = "Atelier Concierge Bank Transfer";
+    $("#convShippingMethod").value = "Atelier Custom Insured Delivery";
+    $("#convShippingCost").value = "0";
+    $("#convNotes").value = inq.notes || "";
+    $("#convertError").textContent = "";
+    updateConvertTotals();
+    $("#convertModal").hidden = false;
+    $("#convUnitPrice").focus();
+  }
+
+  function closeConvertModal() {
+    convertingInquiryId = "";
+    const modal = $("#convertModal");
+    if (modal) modal.hidden = true;
+  }
+
+  const convertModal = $("#convertModal");
+  if (convertModal) {
+    convertModal.addEventListener("click", (e) => {
+      if (e.target === convertModal) closeConvertModal();
+    });
+    $("#convertCloseBtn").addEventListener("click", closeConvertModal);
+    $("#convertCancelBtn").addEventListener("click", closeConvertModal);
+    ["#convQty", "#convUnitPrice", "#convShippingCost"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener("input", updateConvertTotals);
+    });
+    $("#convDestination").addEventListener("change", (e) => {
+      const country = $("#convCountry");
+      if (e.target.value === "domestic" && !country.value.trim()) country.value = "Indonesia";
+      else if (e.target.value === "international" && country.value.trim().toLowerCase() === "indonesia") country.value = "";
+    });
+    $("#convertForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!convertingInquiryId) return;
+      const errEl = $("#convertError");
+      errEl.textContent = "";
+      const unitPrice = Number($("#convUnitPrice").value);
+      if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+        errEl.textContent = "Please enter an agreed unit price greater than 0 USD.";
+        return;
+      }
+      const btn = $("#convertSubmitBtn");
+      btn.disabled = true;
+      try {
+        const { res, data } = await api(`/api/inquiries/${encodeURIComponent(convertingInquiryId)}/convert`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            itemName: $("#convItemName").value.trim(),
+            alloy: $("#convAlloy").value.trim(),
+            size: $("#convSize").value.trim(),
+            qty: Math.max(1, Math.floor(Number($("#convQty").value) || 1)),
+            unitPrice,
+            customerName: $("#convCustomerName").value.trim(),
+            email: $("#convEmail").value.trim(),
+            phone: $("#convPhone").value.trim(),
+            destination: $("#convDestination").value,
+            address: $("#convAddress").value.trim(),
+            city: $("#convCity").value.trim(),
+            province: $("#convProvince").value.trim(),
+            postal: $("#convPostal").value.trim(),
+            country: $("#convCountry").value.trim(),
+            status: $("#convStatus").value,
+            paymentMethod: $("#convPaymentMethod").value,
+            shippingMethod: $("#convShippingMethod").value.trim(),
+            shippingCost: Math.max(0, Number($("#convShippingCost").value) || 0),
+            notes: $("#convNotes").value.trim()
+          })
+        });
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          errEl.textContent = data.error || "Could not convert inquiry to order.";
+          return;
+        }
+        if (data.inquiry) {
+          const iIdx = inquiries.findIndex((i) => i.id === data.inquiry.id);
+          if (iIdx >= 0) inquiries[iIdx] = data.inquiry;
+        }
+        if (data.order) {
+          orders = [data.order, ...orders.filter((o) => o.orderNumber !== data.order.orderNumber)];
+          seenOrders.add(data.order.orderNumber);
+          saveSeenOrders(seenOrders);
+          expandedOrders.add(data.order.orderNumber);
+        }
+        closeConvertModal();
+        inboxTab = "orders";
+        ordersFilterStatus = "all";
+        ordersFilterDate = "all";
+        ordersSearchQuery = "";
+        render();
+        toast(`Converted to ${data.order.orderNumber} (${data.order.invoiceNumber}).`, "ok");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !convertModal.hidden) closeConvertModal();
     });
   }
 
