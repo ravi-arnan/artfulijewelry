@@ -1,18 +1,53 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useInquiry } from "@/context/InquiryContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { inquiryEstimateFrom, inquiryTotalPieces } from "@/lib/inquiry";
 import { InquiryLineItem } from "./InquiryLineItem";
 import { InquiryContactForm } from "./InquiryContactForm";
+import { CheckoutForm } from "./CheckoutForm";
+
+type BagMode = "checkout" | "inquiry";
 
 export function InquiryPageClient() {
   const { items, hydrated, clear } = useInquiry();
   const { resolvePrice } = useCurrency();
+  const [mode, setMode] = useState<BagMode>("checkout");
+  const [orderResult, setOrderResult] = useState<{
+    orderNumber: string;
+    state: "paid" | "pending";
+  } | null>(null);
 
   if (!hydrated) {
     return <div className="mx-auto min-h-[60vh] max-w-[1440px] px-5 py-16 sm:px-10" />;
+  }
+
+  if (orderResult) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-28 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#1d6b66]">
+          {orderResult.state === "paid" ? "Payment Received" : "Awaiting Payment"}
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-normal text-ink">
+          Order {orderResult.orderNumber}
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
+          {orderResult.state === "paid"
+            ? "Thank you for your order. Our Bali studio has received your payment and will follow up with dispatch details."
+            : "Your order has been created and is waiting for payment confirmation via Midtrans."}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
+          <Link href="/shop" className="tf-btn tf-btn-solid">
+            Continue Shopping
+          </Link>
+          <Link href="/contact" className="tf-link-underline">
+            Contact Studio
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (items.length === 0) {
@@ -35,8 +70,8 @@ export function InquiryPageClient() {
           Your Shopping Bag Is Empty
         </h1>
         <p className="mx-auto mt-3 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
-          Browse the collection and add pieces you would like a quote for. Our
-          Bali studio will confirm availability and shipping.
+          Browse the collection and add pieces you would like to order or
+          request a wholesale quote for.
         </p>
         <Link href="/shop" className="tf-btn tf-btn-solid mt-8">
           Explore Collection
@@ -50,7 +85,7 @@ export function InquiryPageClient() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
-            Order &amp; Quote Request
+            Order &amp; Checkout
           </p>
           <h1 className="mt-2 font-display text-4xl font-normal tracking-tight text-ink sm:text-[3rem]">
             Your Shopping Bag
@@ -65,7 +100,7 @@ export function InquiryPageClient() {
         </button>
       </div>
 
-      <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_24rem]">
+      <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_25rem]">
         <ul className="divide-y divide-line border-b border-line">
           {items.map((item) => (
             <InquiryLineItem key={item.productId} item={item} />
@@ -87,18 +122,62 @@ export function InquiryPageClient() {
                 <dd className="text-ink">{inquiryTotalPieces(items)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3">
-                <dt className="text-ink-soft">Estimate from</dt>
+                <dt className="text-ink-soft">Subtotal</dt>
                 <dd className="font-display text-xl text-ink">
                   {resolvePrice({ priceUsd: inquiryEstimateFrom(items) }).formatted}
                 </dd>
               </div>
             </dl>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
-              Indicative only. Final pricing and shipping are confirmed by our
-              studio on reply.
+              Free DHL / EMS shipping on orders over $2,000. Below that, final
+              shipping is confirmed separately.
             </p>
+
+            <div
+              className="mt-6 grid grid-cols-2 border border-line"
+              role="tablist"
+              aria-label="Checkout method"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "checkout"}
+                onClick={() => setMode("checkout")}
+                className={`py-2.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                  mode === "checkout"
+                    ? "bg-ink text-white"
+                    : "bg-paper text-ink-soft hover:text-ink"
+                }`}
+              >
+                Pay Online
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "inquiry"}
+                onClick={() => setMode("inquiry")}
+                className={`border-l border-line py-2.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                  mode === "inquiry"
+                    ? "bg-ink text-white"
+                    : "bg-paper text-ink-soft hover:text-ink"
+                }`}
+              >
+                Request Quote
+              </button>
+            </div>
+
             <div className="mt-6">
-              <InquiryContactForm items={items} />
+              {mode === "checkout" ? (
+                <CheckoutForm
+                  items={items}
+                  onPaid={(orderNumber, state) => {
+                    clear();
+                    setOrderResult({ orderNumber, state });
+                  }}
+                />
+              ) : (
+                <InquiryContactForm items={items} />
+              )}
             </div>
           </div>
         </aside>
