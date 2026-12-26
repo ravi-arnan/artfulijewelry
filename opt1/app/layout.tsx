@@ -21,6 +21,8 @@ const organizationLd = {
       "@id": `${SITE_URL}/#organization`,
       name: "Artfuli Jewelry",
       url: SITE_URL,
+      logo: `${SITE_URL}/icon.png`,
+      email: "info@artfulijewelry.id",
       slogan: "Handcrafted Balinese Fine Jewelry & Metallurgy",
       foundingDate: "2004",
       sameAs: [
@@ -91,6 +93,12 @@ export const metadata: Metadata = {
     url: "https://artfulijewelry.id",
     siteName: "Artfuli Jewelry",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Artfuli Jewelry | Fine Silver & Gold Vermeil Workshop, Bali",
+    description:
+      "Handcrafted 925 sterling silver and 18k gold vermeil jewelry crafted by master silversmiths in Bali since 2004.",
+  },
 };
 
 export default function RootLayout({
@@ -106,11 +114,11 @@ export default function RootLayout({
       <body className="min-h-full w-full flex flex-col">
         <JsonLd data={organizationLd} />
         <AuthProvider>
-          <LanguageProvider>
-            <CurrencyProvider>
+          <CurrencyProvider>
+            <LanguageProvider>
               <InquiryProvider>{children}</InquiryProvider>
-            </CurrencyProvider>
-          </LanguageProvider>
+            </LanguageProvider>
+          </CurrencyProvider>
         </AuthProvider>
         <Analytics />
         <SpeedInsights />

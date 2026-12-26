@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { DEFAULT_LANGUAGE, getTranslation, Language } from "@/lib/i18n";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface LanguageContextType {
   language: Language;
@@ -17,6 +18,7 @@ const COOKIE_NAME = "artfuli_language";
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(DEFAULT_LANGUAGE);
+  const { setCurrency } = useCurrency();
 
   useEffect(() => {
     // Read from localStorage or cookie on client mount
@@ -39,6 +41,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (next: Language) => {
     setLanguageState(next);
+    setCurrency(next === "id" ? "IDR" : "USD");
     try {
       localStorage.setItem(STORAGE_KEY, next);
       document.cookie = `${COOKIE_NAME}=${next};path=/;max-age=31536000;SameSite=Lax`;

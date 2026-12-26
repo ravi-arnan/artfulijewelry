@@ -17,7 +17,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="tf-product-card group flex flex-col">
       <div className="relative aspect-square w-full overflow-hidden border border-transparent bg-white transition-colors duration-300 group-hover:border-line">
-        <Link href={href} aria-label={product.name} className="block h-full w-full">
+        <Link href={href} aria-label={product.name} className="relative block h-full w-full">
           {product.image ? (
             <Image
               src={product.image}

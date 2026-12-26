@@ -1568,6 +1568,141 @@
   height: 48px;
   color: var(--maison-ink);
   margin-bottom: 10px;
+  overflow: visible;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+}
+
+.tf-exp-flap-open,
+.tf-exp-flap-closed,
+.tf-exp-lid {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, fill 0.4s ease, stroke 0.4s ease;
+}
+
+.tf-exp-flap-open {
+  transform-origin: 24px 13px;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+.tf-exp-flap-closed {
+  transform-origin: 24px 13px;
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.tf-diamond-sweep {
+  opacity: 0;
+  transform: translateX(-24px) skewX(-18deg);
+}
+
+.tf-diamond-spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.3);
+}
+
+.tf-exp-lid {
+  transform-origin: 24px 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tf-exp-item:hover .tf-exp-icon {
+    color: #1d6b66;
+  }
+
+  .tf-exp-item:hover .tf-exp-icon.is-diamond {
+    transform: translateY(-4px) scale(1.07);
+    animation: tf-diamond-glint 1.3s ease-in-out;
+  }
+
+  .tf-exp-item:hover .tf-diamond-sweep {
+    animation: tf-diamond-shine 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .tf-exp-item:hover .tf-diamond-spark.is-a {
+    animation: tf-diamond-twinkle 1.1s ease-in-out 0.15s forwards;
+  }
+
+  .tf-exp-item:hover .tf-diamond-spark.is-b {
+    animation: tf-diamond-twinkle 1.1s ease-in-out 0.35s forwards;
+  }
+
+  .tf-exp-item:hover .tf-exp-icon.is-envelope {
+    transform: translateY(-2px);
+  }
+
+  .tf-exp-item:hover .tf-exp-flap-closed {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  .tf-exp-item:hover .tf-exp-flap-open {
+    transform: scaleY(1);
+    opacity: 1;
+    transition-delay: 0.12s;
+  }
+
+  .tf-exp-item:hover .tf-exp-icon.is-gift {
+    transform: translateY(-2px);
+  }
+
+  .tf-exp-item:hover .tf-exp-lid {
+    transform: translateY(-4.5px) rotate(-3.5deg);
+  }
+}
+
+@keyframes tf-diamond-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px) skewX(-18deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(64px) skewX(-18deg);
+  }
+}
+
+@keyframes tf-diamond-twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15) rotate(22deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(45deg);
+  }
+}
+
+@keyframes tf-diamond-glint {
+  0%, 100% {
+    filter: drop-shadow(0 0 0 rgba(129, 216, 208, 0));
+  }
+  45% {
+    filter: drop-shadow(0 0 9px rgba(129, 216, 208, 0.6));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-exp-icon,
+  .tf-exp-flap-open,
+  .tf-exp-flap-closed,
+  .tf-diamond-sweep,
+  .tf-diamond-spark,
+  .tf-exp-lid {
+    transition: none;
+    animation: none;
+  }
 }
 
 .tf-exp-title {

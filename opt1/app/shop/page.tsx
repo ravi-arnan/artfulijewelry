@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Shop wholesale Bali silver, gold & bronze components",
   description:
     "Browse handmade 925 sterling silver beads, charms, findings, fine jewelry and bronze components at wholesale prices.",
+  alternates: { canonical: "/shop" },
 };
 
 const PAGE_SIZE = 48;

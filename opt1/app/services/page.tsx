@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "One-stop services: design, casting, plating & finishing",
   description:
     "From 3D design and casting to plating, stone setting, engraving and finishing, we manufacture your jewellery under one roof in Bali.",
+  alternates: { canonical: "/services" },
 };
 
 export default function ServicesPage() {

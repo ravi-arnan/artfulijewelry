@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "About, handmade silver from Bali since 2004",
   description:
     "Artfuli Jewelry is a jewelry manufacturer in Bali producing solid 925 sterling silver beads, findings and finished jewelry at wholesale prices since 2004.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

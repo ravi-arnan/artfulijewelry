@@ -32,6 +32,7 @@ export async function generateMetadata({
     description: `${product.name} in ${product.material}. Wholesale from $${product.priceFrom.toFixed(
       2,
     )} per piece, minimum order ${product.minOrder} pcs. Handmade in Bali.`,
+    alternates: { canonical: `/shop/${product.id}` },
     openGraph: {
       title: product.name,
       images: product.image ? [{ url: product.image }] : undefined,

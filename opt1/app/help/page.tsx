@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/site/SiteShell";
 import { PageHeader } from "@/components/site/PageHeader";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { BRAND, CONTACT } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Help & FAQ, wholesale ordering, pricing & discounts",
   description:
     "Answers to common questions about wholesale pricing, minimum orders, discounts, custom manufacturing and shipping at Artfuli Jewelry.",
+  alternates: { canonical: "/help" },
 };
 
 interface Faq {
@@ -59,8 +61,22 @@ const FAQS: Faq[] = [
 ];
 
 export default function HelpPage() {
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+
   return (
     <SiteShell>
+      <JsonLd data={faqLd} />
       <PageHeader
         eyebrow="Client Care"
         title="Help & Frequently Asked Questions"

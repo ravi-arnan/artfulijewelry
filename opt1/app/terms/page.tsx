@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
     "Ordering info, privacy policy, special handling and the full terms for wholesale orders from Artfuli Jewelry.",
+  alternates: { canonical: "/terms" },
 };
 
 const ORDERING_INFO = [

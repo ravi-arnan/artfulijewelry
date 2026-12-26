@@ -1203,7 +1203,7 @@ export function ArtfuliLanding() {
             <div className="tf-experience-grid">
               <div className="tf-exp-item">
                 <svg
-                  className="tf-exp-icon"
+                  className="tf-exp-icon is-diamond"
                   viewBox="0 0 48 48"
                   fill="none"
                   stroke="currentColor"
@@ -1212,11 +1212,45 @@ export function ArtfuliLanding() {
                   strokeLinejoin="miter"
                   aria-hidden="true"
                 >
+                  <defs>
+                    <clipPath id="tf-diamond-clip">
+                      <polygon points="15,10 33,10 42,20 24,40 6,20" />
+                    </clipPath>
+                    <linearGradient id="tf-diamond-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="rgba(129, 216, 208, 0)" />
+                      <stop offset="42%" stopColor="rgba(129, 216, 208, 0)" />
+                      <stop offset="50%" stopColor="rgba(255, 255, 255, 0.92)" />
+                      <stop offset="58%" stopColor="rgba(129, 216, 208, 0.45)" />
+                      <stop offset="100%" stopColor="rgba(129, 216, 208, 0)" />
+                    </linearGradient>
+                  </defs>
                   <polygon points="15,10 33,10 42,20 24,40 6,20" />
                   <line x1="6" y1="20" x2="42" y2="20" />
                   <polyline points="15,10 17,20 24,40" />
                   <polyline points="33,10 31,20 24,40" />
                   <polyline points="15,10 24,20 33,10" />
+                  <g clipPath="url(#tf-diamond-clip)" stroke="none">
+                    <rect
+                      className="tf-diamond-sweep"
+                      x="-26"
+                      y="2"
+                      width="36"
+                      height="46"
+                      fill="url(#tf-diamond-sheen)"
+                    />
+                  </g>
+                  <path
+                    className="tf-diamond-spark is-a"
+                    d="M39 7 L39.8 10.2 L43 11 L39.8 11.8 L39 15 L38.2 11.8 L35 11 L38.2 10.2 Z"
+                    fill="#81d8d0"
+                    stroke="none"
+                  />
+                  <path
+                    className="tf-diamond-spark is-b"
+                    d="M9 6 L9.5 8 L11.5 8.5 L9.5 9 L9 11 L8.5 9 L6.5 8.5 L8.5 8 Z"
+                    fill="#1d6b66"
+                    stroke="none"
+                  />
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Uji Kemurnian XRF" : "Verified 925 & 18k Assay"}
@@ -1230,7 +1264,7 @@ export function ArtfuliLanding() {
 
               <div className="tf-exp-item">
                 <svg
-                  className="tf-exp-icon"
+                  className="tf-exp-icon is-envelope"
                   viewBox="0 0 48 48"
                   fill="none"
                   stroke="currentColor"
@@ -1239,11 +1273,21 @@ export function ArtfuliLanding() {
                   strokeLinejoin="miter"
                   aria-hidden="true"
                 >
-                  <rect x="6" y="13" width="36" height="24" />
-                  <polyline points="6,13 24,27 42,13" />
-                  <line x1="6" y1="37" x2="18.5" y2="23" />
-                  <line x1="42" y1="37" x2="29.5" y2="23" />
-                  <circle cx="24" cy="27" r="3.6" fill="var(--maison-surface)" />
+                  {/* Open flap */}
+                  <polygon
+                    className="tf-exp-flap-open"
+                    points="6,13 24,2 42,13"
+                    fill="var(--maison-surface)"
+                  />
+                  {/* Envelope body */}
+                  <rect x="6" y="13" width="36" height="24" fill="var(--maison-surface)" />
+                  <polyline points="6,37 21,25 27,25 42,37" fill="none" />
+                  {/* Closed top flap */}
+                  <polygon
+                    className="tf-exp-flap-closed"
+                    points="6,13 24,26 42,13"
+                    fill="var(--maison-surface)"
+                  />
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Konsultasi Pribadi" : "Dedicated Concierge"}
@@ -1257,7 +1301,7 @@ export function ArtfuliLanding() {
 
               <div className="tf-exp-item">
                 <svg
-                  className="tf-exp-icon"
+                  className="tf-exp-icon is-gift"
                   viewBox="0 0 48 48"
                   fill="none"
                   stroke="currentColor"
@@ -1267,11 +1311,15 @@ export function ArtfuliLanding() {
                   aria-hidden="true"
                 >
                   <rect x="9" y="21" width="30" height="20" />
-                  <rect x="6.5" y="15.5" width="35" height="5.5" />
-                  <line x1="21.5" y1="15.5" x2="21.5" y2="41" />
-                  <line x1="26.5" y1="15.5" x2="26.5" y2="41" />
-                  <path d="M24 15.5 C20 8, 12 9.5, 14 14 C15.2 16.5, 20.5 15.5, 24 15.5 Z" />
-                  <path d="M24 15.5 C28 8, 36 9.5, 34 14 C32.8 16.5, 27.5 15.5, 24 15.5 Z" />
+                  <line x1="21.5" y1="21" x2="21.5" y2="41" />
+                  <line x1="26.5" y1="21" x2="26.5" y2="41" />
+                  <g className="tf-exp-lid">
+                    <rect x="6.5" y="15.5" width="35" height="5.5" fill="var(--maison-surface)" />
+                    <line x1="21.5" y1="15.5" x2="21.5" y2="21" />
+                    <line x1="26.5" y1="15.5" x2="26.5" y2="21" />
+                    <path d="M24 15.5 C20 8, 12 9.5, 14 14 C15.2 16.5, 20.5 15.5, 24 15.5 Z" />
+                    <path d="M24 15.5 C28 8, 36 9.5, 34 14 C32.8 16.5, 27.5 15.5, 24 15.5 Z" />
+                  </g>
                 </svg>
                 <h3 className="tf-exp-title">
                   {isId ? "Kirim ke Seluruh Dunia" : "Worldwide Insured Shipping"}

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Shipping, worldwide via DHL & EMS",
   description:
     "We ship wholesale orders worldwide via DHL and EMS, with free shipping on orders over $2,000 to major regions.",
+  alternates: { canonical: "/shipping" },
 };
 
 const FREE_REGIONS = [

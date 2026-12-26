@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Metal assay certificates, gold, silver, platinum & palladium",
   description:
     "Independent XRF scan certificates verifying the precious-metal purity of your gold, silver, platinum and palladium pieces. Part of our one-stop service.",
+  alternates: { canonical: "/certificate" },
 };
 
 const STEPS = [
