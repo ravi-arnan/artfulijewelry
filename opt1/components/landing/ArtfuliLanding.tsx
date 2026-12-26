@@ -1460,7 +1460,7 @@ export function ArtfuliLanding() {
             <div className="tf-footer-col">
               <h4>{isId ? "DUKUNGAN" : "SUPPORT"}</h4>
               <ul>
-                <li><Link href="/shipping">{isId ? "Lacak Pesanan" : "Track Your Order"}</Link></li>
+                <li><Link href="/track">{isId ? "Lacak Pesanan" : "Track Your Order"}</Link></li>
                 <li><Link href="/contact">{isId ? "Hubungi Kami" : "Contact Us"}</Link></li>
                 <li><a href="#bespoke">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</a></li>
                 <li><Link href="/help">{isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}</Link></li>

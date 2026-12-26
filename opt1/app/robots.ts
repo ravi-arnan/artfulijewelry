@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/auth",
         "/api/cart",
         "/api/checkout",
+        "/api/orders",
         "/api/webhooks",
       ],
     },

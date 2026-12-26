@@ -26,6 +26,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const isDashboard = pathname === "/admin";
+  const isOrders = pathname?.startsWith("/admin/orders") ?? false;
   const isProducts = pathname?.startsWith("/admin/products") ?? false;
 
   return (
@@ -63,6 +64,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 }`}
               >
                 Dashboard
+              </Link>
+              <Link
+                href="/admin/orders"
+                className={`flex h-16 items-center border-b-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                  isOrders
+                    ? "border-ink text-ink"
+                    : "border-transparent text-ink-soft hover:text-ink"
+                }`}
+              >
+                Orders
               </Link>
               <Link
                 href="/admin/products"

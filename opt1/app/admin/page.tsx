@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { db, products, inquiries as inquiriesTable, inquiryItems, desc, inArray } from "@/lib/db";
+import { db, products, inquiries as inquiriesTable, inquiryItems, orders as ordersTable, desc, inArray } from "@/lib/db";
 import { count } from "drizzle-orm";
 import { getAllProducts } from "@/lib/products";
 import { InquiryBoard, type AdminInquiry } from "@/components/admin/InquiryBoard";
@@ -42,16 +42,50 @@ function AlertGlyph() {
   );
 }
 
+function OrdersGlyph() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.15" aria-hidden="true">
+      <rect x="4" y="7" width="16" height="13" />
+      <path d="M8 7V5.5a4 4 0 0 1 8 0V7" />
+      <line x1="8" y1="12" x2="16" y2="12" />
+    </svg>
+  );
+}
+
 export default async function AdminPage() {
   const authed = await isAdminAuthenticated();
   if (!authed) redirect("/admin/login");
 
   let productCount = 0;
+  let orderCount = 0;
+  let paidOrdersCount = 0;
+  const convertedByInquiry = new Map<string, string>();
   try {
     const res = await db.select({ val: count() }).from(products);
     productCount = res[0]?.val ?? 0;
   } catch {
     productCount = 0;
+  }
+
+  try {
+    const allOrderRows = await db
+      .select({
+        orderNumber: ordersTable.orderNumber,
+        status: ordersTable.status,
+        notes: ordersTable.notes,
+      })
+      .from(ordersTable);
+    orderCount = allOrderRows.length;
+    paidOrdersCount = allOrderRows.filter(
+      (r) => r.status === "paid" || r.status === "processing",
+    ).length;
+    for (const row of allOrderRows) {
+      const m = row.notes?.match(/Converted from inquiry\s+([^\s·]+)/);
+      if (m?.[1]) convertedByInquiry.set(m[1], row.orderNumber);
+    }
+  } catch {
+    orderCount = 0;
+    paidOrdersCount = 0;
   }
 
   if (productCount === 0) {
@@ -91,6 +125,7 @@ export default async function AdminPage() {
         company: inq.company,
         message: inq.message,
         status: inq.status as AdminInquiry["status"],
+        converted_order_number: convertedByInquiry.get(inq.id) ?? null,
         inquiry_items: items.map((it) => ({
           name: it.name,
           material: it.material,
@@ -123,7 +158,19 @@ export default async function AdminPage() {
       </div>
 
       {/* Hairline KPI Strip */}
-      <div className="mt-10 grid border-l border-t border-line sm:grid-cols-3">
+      <div className="mt-10 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          icon={<OrdersGlyph />}
+          label="Orders"
+          value={orderCount}
+          href="/admin/orders"
+          accent={paidOrdersCount > 0}
+          hint={
+            paidOrdersCount > 0
+              ? `${paidOrdersCount} paid / awaiting fulfillment`
+              : "Manage Midtrans & quotes"
+          }
+        />
         <StatCard
           icon={<CatalogGlyph />}
           label="Products"

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { updateInquiryStatus, type InquiryStatus } from "@/app/actions/admin";
+import { convertInquiryToOrder } from "@/app/actions/orders";
 import {
   StatusBadge,
   STATUS_DOT,
@@ -24,6 +26,7 @@ export interface AdminInquiry {
   company: string | null;
   message: string | null;
   status: InquiryStatus;
+  converted_order_number?: string | null;
   inquiry_items: AdminInquiryItem[];
 }
 
@@ -60,6 +63,14 @@ export function InquiryBoard({ initial }: { initial: AdminInquiry[] }) {
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorId, setErrorId] = useState<string | null>(null);
+  const [convertedMap, setConvertedMap] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      initial
+        .filter((i) => i.converted_order_number)
+        .map((i) => [i.id, i.converted_order_number as string]),
+    ),
+  );
+  const [convertErrors, setConvertErrors] = useState<Record<string, string>>({});
   const [, startTransition] = useTransition();
 
   const counts = useMemo(() => {
@@ -103,6 +114,28 @@ export function InquiryBoard({ initial }: { initial: AdminInquiry[] }) {
           cur.map((i) => (i.id === id ? { ...i, status: previous } : i)),
         );
         setErrorId(id);
+      }
+      setBusyId(null);
+    });
+  }
+
+  function handleConvert(inquiry: AdminInquiry) {
+    setConvertErrors((cur) => {
+      const next = { ...cur };
+      delete next[inquiry.id];
+      return next;
+    });
+    setBusyId(inquiry.id);
+
+    startTransition(async () => {
+      const result = await convertInquiryToOrder(inquiry.id);
+      if (!result.ok) {
+        setConvertErrors((cur) => ({ ...cur, [inquiry.id]: result.error }));
+      } else {
+        setConvertedMap((cur) => ({ ...cur, [inquiry.id]: result.orderNumber }));
+        setInquiries((cur) =>
+          cur.map((i) => (i.id === inquiry.id ? { ...i, status: "closed" } : i)),
+        );
       }
       setBusyId(null);
     });
@@ -262,9 +295,31 @@ export function InquiryBoard({ initial }: { initial: AdminInquiry[] }) {
                           );
                         })}
                       </div>
+                      {convertedMap[inquiry.id] ? (
+                        <Link
+                          href="/admin/orders"
+                          className="border border-[#1d6b66]/40 bg-[#e6f5f3] px-3.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#144d49] transition-colors hover:border-[#1d6b66]"
+                        >
+                          View Order {convertedMap[inquiry.id]}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleConvert(inquiry)}
+                          disabled={busyId === inquiry.id}
+                          className="border border-line bg-paper px-3.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-50"
+                        >
+                          Convert to Order
+                        </button>
+                      )}
                       {errorId === inquiry.id && (
                         <span className="text-[12px] text-red-700">
                           Update failed. Try again.
+                        </span>
+                      )}
+                      {convertErrors[inquiry.id] && (
+                        <span className="text-[12px] text-[#8f3d36]">
+                          {convertErrors[inquiry.id]}
                         </span>
                       )}
                     </div>
