@@ -38,7 +38,7 @@ const SECTIONS: PolicySection[] = [
     items: [
       "Because handmade silver and custom-plated orders enter production promptly, cancellation or change requests must be sent to info@artfulijewelry.id before production begins.",
       "Approved refunds for online payments are returned to the original payment method through Midtrans. Domestic refunds generally settle faster, while cross-border international card refunds typically take 7 to 45 business days depending on the issuing bank.",
-      "Custom CAD, casting, and bespoke finished pieces are final sale unless they arrive damaged or materially differ from the confirmed specification.",
+      "Custom CAD, casting, and made-to-order finished pieces are final sale unless they arrive damaged or materially differ from the confirmed specification.",
     ],
   },
   {

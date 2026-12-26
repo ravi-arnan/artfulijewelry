@@ -66,7 +66,7 @@ export function MaisonFooter() {
             <ul>
               <li><Link href="/track">{isId ? "Lacak Pesanan" : "Track Your Order"}</Link></li>
               <li><Link href="/contact">{isId ? "Hubungi Kami" : "Contact Us"}</Link></li>
-              <li><Link href="/#bespoke">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</Link></li>
+              <li><Link href="/#consultation">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</Link></li>
               <li><Link href="/help">{isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}</Link></li>
               <li><Link href="/shipping">{isId ? "Pengiriman & Asuransi" : "Shipping & Return Policy"}</Link></li>
               <li><Link href="/sitemap">{isId ? "Indeks Situs" : "Site Index"}</Link></li>

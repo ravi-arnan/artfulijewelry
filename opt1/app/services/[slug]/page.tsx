@@ -19,7 +19,7 @@ const SERVICE_EDITORIAL: Record<string, ServiceEditorial> = {
     image: "/images/service-jewelry-3d-design.webp",
     imageAlt: "3D CAD jewelry prototyping and resin modeling at Artfuli Jewelry",
     placeholderLabel: "Service 01 · Jewelry 3D Design",
-    idealFor: "New collections, bespoke rings, and complex stone settings",
+    idealFor: "New collections, custom rings, and complex stone settings",
     deliverable: "Render previews and casting-ready CAD files",
     metals: "925 Silver, 18k Vermeil, Brass, Bronze",
     steps: [

@@ -135,7 +135,7 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
         titleId: "Konsultasi Ukuran Privat",
         ctaEn: "Book Consultation",
         ctaId: "Jadwalkan Konsultasi",
-        href: "#bespoke",
+        href: "#consultation",
       },
     ],
   },
@@ -284,7 +284,7 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
   },
   {
     key: "custom-orders",
-    href: "#bespoke",
+    href: "#consultation",
     labelEn: "Custom Orders",
     labelId: "Pesanan Kustom",
     columns: [
@@ -292,7 +292,7 @@ export const MEGA_MENU_SECTIONS: MegaMenuSection[] = [
         headingEn: "Start a Project",
         headingId: "Mulai Proyek",
         links: [
-          { labelEn: "Private Consultation", labelId: "Konsultasi Privat", href: "#bespoke" },
+          { labelEn: "Private Consultation", labelId: "Konsultasi Privat", href: "#consultation" },
           { labelEn: "Submit Design Inquiry", labelId: "Kirim Brief Desain", href: "/inquiry" },
           { labelEn: "3D CAD Prototyping", labelId: "Prototipe 3D CAD", href: "/services/jewelry-3d-design" },
           { labelEn: "Master Molds", labelId: "Cetakan Master", href: "/services/molds-for-casting" },

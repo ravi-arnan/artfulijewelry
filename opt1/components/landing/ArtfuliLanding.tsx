@@ -905,7 +905,7 @@ export function ArtfuliLanding() {
               <Link href="/shop" className="tf-btn tf-btn-light">
                 {isId ? "Jelajahi Koleksi" : "Shop the Collection"}
               </Link>
-              <a href="#bespoke" className="tf-btn tf-btn-light-outline">
+              <a href="#consultation" className="tf-btn tf-btn-light-outline">
                 {isId ? "Konsultasi Kustom" : "Private Consultation"}
               </a>
             </div>
@@ -1118,9 +1118,9 @@ export function ArtfuliLanding() {
         </section>
 
         {/* 6. Split Editorial Campaign 2 (Reversed) */}
-        <section className="tf-split is-reverse" aria-labelledby="bespoke-split-heading">
+        <section className="tf-split is-reverse" aria-labelledby="custom-orders-split-heading">
           <div className="tf-split-body">
-            <h2 className="tf-serif-title" id="bespoke-split-heading">
+            <h2 className="tf-serif-title" id="custom-orders-split-heading">
               {isId ? "Pesanan Kustom & Desain 3D" : "Custom Orders & 3D Casting"}
             </h2>
             <p className="tf-split-copy">
@@ -1129,7 +1129,7 @@ export function ArtfuliLanding() {
                 : "From initial sketch to 3D CAD modeling, resin prototyping, vacuum casting, and 18k gold vermeil plating. Master molds are archived for repeatable runs."}
             </p>
             <div className="tf-split-actions">
-              <a href="#bespoke" className="tf-btn tf-btn-outline">
+              <a href="#consultation" className="tf-btn tf-btn-outline">
                 {isId ? "Jadwalkan Konsultasi" : "Book a Consultation"}
               </a>
               <Link href="/services" className="tf-link-underline">
@@ -1335,7 +1335,7 @@ export function ArtfuliLanding() {
         </section>
 
         {/* 9. Private Consultation Form */}
-        <section className="tf-section" id="bespoke" aria-labelledby="consult-heading">
+        <section className="tf-section" id="consultation" aria-labelledby="consult-heading">
           <div className="tf-consult">
             <div className="tf-section-head">
               <h2 className="tf-serif-title" id="consult-heading">
@@ -1462,7 +1462,7 @@ export function ArtfuliLanding() {
               <ul>
                 <li><Link href="/track">{isId ? "Lacak Pesanan" : "Track Your Order"}</Link></li>
                 <li><Link href="/contact">{isId ? "Hubungi Kami" : "Contact Us"}</Link></li>
-                <li><a href="#bespoke">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</a></li>
+                <li><a href="#consultation">{isId ? "Jadwalkan Konsultasi" : "Book An Appointment"}</a></li>
                 <li><Link href="/help">{isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}</Link></li>
                 <li><Link href="/shipping">{isId ? "Pengiriman & Asuransi" : "Shipping & Return Policy"}</Link></li>
                 <li><Link href="/sitemap">{isId ? "Indeks Situs" : "Site Index"}</Link></li>

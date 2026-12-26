@@ -211,7 +211,7 @@ export default function AboutPage() {
           <Link href="/shop" className="tf-btn tf-btn-solid">
             Shop the Collection
           </Link>
-          <Link href="/#bespoke" className="tf-link-underline">
+          <Link href="/#consultation" className="tf-link-underline">
             Book a Consultation
           </Link>
         </div>
