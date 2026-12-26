@@ -50,7 +50,11 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 
-# admin console runtime backup and uploads
+# admin console runtime backup, orders, inquiries, and uploads
 preview/data/content.backup.json
+preview/data/orders.json
+preview/data/orders.backup.json
+preview/data/inquiries.json
+preview/data/inquiries.backup.json
 preview/images/uploads/*
 !preview/images/uploads/.gitkeep

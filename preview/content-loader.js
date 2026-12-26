@@ -20,6 +20,10 @@
     if (alt) el.alt = alt;
   };
   const safeUrl = (u) => typeof u === "string" && /^(#[\w-]*|https?:\/\/[^\s]+)$/.test(u.trim());
+  const safeImg = (p) => {
+    const s = String(p || "").trim();
+    return /^(images\/[\w./-]+|https?:\/\/[^\s"'<>]+)$/.test(s) ? s : "";
+  };
 
   /* 1. Announcement */
   const a = c.announcement || {};
@@ -91,6 +95,15 @@
     text($(":scope > p.caption-note", plate), it.description);
   });
 
+  /* 4b. Product Catalog (Synced with Admin Console) */
+  const cat = c.catalog || {};
+  if (cat.heading) text($("#catalog-heading"), cat.heading);
+  if (cat.intro) text($("#catalogIntro"), cat.intro);
+  if (Array.isArray(cat.items) && cat.items.length > 0) {
+    window.storeCatalogData = cat.items;
+    if (typeof window.renderCatalog === "function") window.renderCatalog();
+  }
+
   /* 5. Bench data (catalogData and sizeCalibration are globals from landing.html) */
   const b = c.bench || {};
   if (typeof catalogData !== "undefined" && b.pieces) {
@@ -149,7 +162,32 @@
     text($("p.caption-note", plate), item.caption);
   });
 
-  /* 8. Guarantee & Provenance */
+  /* 8. Bespoke & Services Portfolio */
+  const bespoke = c.bespoke || {};
+  text($("#cad-heading"), bespoke.heading);
+  text($("#bespoke .cad-grid > div:first-child > p.body-copy"), bespoke.intro);
+  const cadPair = $("#bespoke .cad-visual-pair");
+  if (cadPair && Array.isArray(bespoke.examples) && bespoke.examples.length > 0) {
+    cadPair.innerHTML = "";
+    bespoke.examples.forEach((ex) => {
+      const safePath = safeImg(ex.image);
+      if (!safePath) return;
+      const box = document.createElement("div");
+      box.className = "cad-photo-box";
+      const imageEl = document.createElement("img");
+      imageEl.src = safePath;
+      imageEl.alt = String(ex.caption || "Bespoke jewelry design example");
+      imageEl.loading = "lazy";
+      const capEl = document.createElement("span");
+      capEl.className = "caption-note";
+      capEl.textContent = String(ex.caption || "");
+      box.appendChild(imageEl);
+      box.appendChild(capEl);
+      cadPair.appendChild(box);
+    });
+  }
+
+  /* 9. Guarantee & Provenance */
   const guar = c.guarantee || {};
   text($("#warranty h2.section-heading"), guar.headline);
   text($("#warranty .container > .guarantee-layout > div:first-child > p.body-copy"), guar.subtext);
@@ -177,9 +215,14 @@
       window.checkoutViaWhatsApp = function(e) {
         if (e) e.preventDefault();
         if (typeof cartItems === "undefined" || cartItems.length === 0) return;
-        const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const selected = cartItems.filter((it) => it.selected !== false);
+        if (selected.length === 0) {
+          if (typeof showToast === "function") showToast("Select at least one piece to commission.");
+          return;
+        }
+        const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
         let text = "Hello Artfuli Jewelry Atelier, I would like to commission the following pieces from your collection:\n\n";
-        cartItems.forEach((it, idx) => {
+        selected.forEach((it, idx) => {
           text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
         });
         text += `\nEstimated Total: $${subtotal} USD\nInsured Worldwide Shipping included.\nPlease advise on current casting timeline and payment details.`;
@@ -200,9 +243,14 @@
       window.checkoutViaEmail = function(e) {
         if (e) e.preventDefault();
         if (typeof cartItems === "undefined" || cartItems.length === 0) return;
-        const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const selected = cartItems.filter((it) => it.selected !== false);
+        if (selected.length === 0) {
+          if (typeof showToast === "function") showToast("Select at least one piece to commission.");
+          return;
+        }
+        const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
         let text = "Hello Artfuli Jewelry Atelier,\n\nI would like to commission the following pieces:\n\n";
-        cartItems.forEach((it, idx) => {
+        selected.forEach((it, idx) => {
           text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
         });
         text += `\nEstimated Total: $${subtotal} USD\n\nPlease reply with atelier invoice and delivery estimate.`;

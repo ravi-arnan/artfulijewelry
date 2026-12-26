@@ -1,23 +1,90 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const TOKEN_KEY = "artfuli_admin_token";
+  const SEEN_ORDERS_KEY = "artfuli_admin_seen_orders";
+  const SEEN_INQUIRIES_KEY = "artfuli_admin_seen_inquiries";
 
   // =========================================================================
   // FEATURE FLAG: PRODUCT CATALOG ADMIN MODULE
-  // Ubah CATALOG_ENABLED menjadi `true` ketika halaman Catalog Product di
-  // website utama sudah selesai dibuat. Selama bernilai `false`, halaman
-  // admin Product Catalog tetap dapat dilihat strukturnya namun seluruh
-  // input dan tombol aksinya dikunci (dinonaktifkan).
+  // Aktif (`true`) dan terhubung langsung ke catalog.html & preview di landing.html
   // =========================================================================
-  const CATALOG_ENABLED = false;
+  const CATALOG_ENABLED = true;
 
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
   let content = null;
   let savedSnapshot = "";
-  let view = "hero";
+  let view = (window.location.hash === "#orders" || window.location.hash === "#inquiries") ? "orders" : "hero";
   let pendingUploadPath = null;
   let catalogFilterCategory = "all";
+  let catalogFilterAlloy = "all";
   let catalogSearchQuery = "";
+  let orders = [];
+  let ordersFilterStatus = "all";
+  let ordersSearchQuery = "";
+  let seenOrders = loadSeenOrders();
+  let expandedCatalog = new Set();
+  let expandedOrders = new Set();
+  let ordersAutoExpanded = false;
+  let inboxTab = window.location.hash === "#inquiries" ? "inquiries" : "orders";
+  let inquiries = [];
+  let inquiriesFilterStatus = "all";
+  let inquiriesSearchQuery = "";
+  let seenInquiries = loadSeenSet(SEEN_INQUIRIES_KEY);
+  let expandedInquiries = new Set();
+  let inquiriesAutoExpanded = false;
+  const CHEVRON_SVG = `<svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+  function loadSeenSet(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function loadSeenOrders() {
+    return loadSeenSet(SEEN_ORDERS_KEY);
+  }
+
+  function saveSeenOrders(seen) {
+    try { localStorage.setItem(SEEN_ORDERS_KEY, JSON.stringify([...seen])); } catch {}
+  }
+
+  function markOrdersAsSeen() {
+    seenOrders = new Set(orders.map((o) => o.orderNumber).filter(Boolean));
+    saveSeenOrders(seenOrders);
+    syncOrdersBadge();
+  }
+
+  function markInquiriesAsSeen() {
+    seenInquiries = new Set(inquiries.map((i) => i.id).filter(Boolean));
+    try { localStorage.setItem(SEEN_INQUIRIES_KEY, JSON.stringify([...seenInquiries])); } catch {}
+    syncOrdersBadge();
+  }
+
+  const INQUIRY_STATUS_OPTIONS = [
+    { value: "new", label: "New" },
+    { value: "reviewed", label: "Reviewed" },
+    { value: "contacted", label: "Contacted" },
+    { value: "quoted", label: "Quoted" },
+    { value: "completed", label: "Completed" },
+    { value: "archived", label: "Archived" }
+  ];
+
+  const INQUIRY_STATUS_LABEL = Object.fromEntries(INQUIRY_STATUS_OPTIONS.map((o) => [o.value, o.label]));
+
+  const ORDER_STATUS_OPTIONS = [
+    { value: "pending_payment", label: "Pending Payment" },
+    { value: "paid", label: "Paid" },
+    { value: "crafting", label: "In Crafting" },
+    { value: "shipped", label: "Shipped" },
+    { value: "completed", label: "Completed" },
+    { value: "cancelled", label: "Cancelled" }
+  ];
+
+  const ORDER_STATUS_LABEL = Object.fromEntries(ORDER_STATUS_OPTIONS.map((o) => [o.value, o.label]));
 
   const CATALOG_CATEGORIES = [
     { value: "rings", label: "Rings & Bands" },
@@ -106,63 +173,111 @@
       image: "images/bench-cuff.webp",
       hoverImage: "images/edition-cuffs.webp",
       description: "Cold-hammered solid ingot wrist cuff tension-forged for structural permanence."
+    },
+    {
+      sku: "AJ-MEN-019",
+      title: "Batur Hammered Signet Band",
+      category: "mens",
+      status: "made_to_order",
+      alloy: "925 Sterling Silver & 18k Gold Vermeil",
+      baseWeight: 15.2,
+      dimensions: "10 mm face · 2.6 mm heavy shank",
+      silverPrice: 185,
+      vermeilPrice: 245,
+      moq: 1,
+      featured: false,
+      isNew: true,
+      xrfVerified: true,
+      image: "images/edition-rings.webp",
+      hoverImage: "images/bench-signet.webp",
+      description: "Weighted architectural signet crafted from dense sterling bullion with satin-brushed shoulders."
+    },
+    {
+      sku: "AJ-VRM-031",
+      title: "Uluwatu 18k Vermeil Suite",
+      category: "vermeil",
+      status: "archival",
+      alloy: "18k Gold Vermeil (2.5 µm) over 925 Silver",
+      baseWeight: 44.0,
+      dimensions: "Collar, cuff & ring archive set",
+      silverPrice: 420,
+      vermeilPrice: 540,
+      moq: 2,
+      featured: true,
+      isNew: false,
+      xrfVerified: true,
+      image: "images/lookbook-plate-1.webp",
+      hoverImage: "images/lookbook-hero-2.webp",
+      description: "Curated ceremonial vermeil pairing featuring heavy 2.5-micron 18k electro-bonding over a recycled 925 core."
     }
   ];
 
   const VIEWS = {
     hero: {
-      crumb: "Hero & Announcement",
+      crumb: "Website Content / Hero & Banner",
       title: "Hero & Announcement",
-      sub: "First visual impression: top announcement banner, headline typography, metallurgical proof points, and lookbook shutter photos.",
+      sub: "Edit the top banner, main headline, proof badges, and rotating hero photos.",
       render: renderHero
     },
     collections: {
-      crumb: "Signature Collections",
-      title: "Signature Collections Showcase",
-      sub: "Curated archival silhouettes shown in the editorial mosaic. Order here dynamically matches the front-page mosaic.",
+      crumb: "Website Content / Collections",
+      title: "Signature Collections",
+      sub: "Manage the featured editions mosaic shown on the landing page.",
       render: renderCollections
     },
     bench: {
-      crumb: "Assay Bench & Sizing",
-      title: "Interactive Assay Bench & Sizing Simulator",
-      sub: "Live jewelry configurator pieces, grams, 925 silver vs 18k vermeil pricing, and millimeter ring size calibration.",
+      crumb: "Website Content / Assay & Sizing",
+      title: "Assay Bench & Sizing",
+      sub: "Configure interactive piece weights, metal pricing, and US ring size calibration.",
       render: renderBench
     },
     heritage: {
-      crumb: "Heritage & Craft Story",
-      title: "Balinese Heritage Narrative & Figures",
-      sub: "Historical storytelling of Balinese metallurgy, workshop blockquote statement, animated counter figures, and foundry photography.",
+      crumb: "Website Content / Heritage Story",
+      title: "Heritage & Craft Story",
+      sub: "Update the Bali workshop narrative, counter numbers, and foundry photography.",
       render: renderHeritage
     },
     assay: {
-      crumb: "XRF & Material Specs",
-      title: "Laboratory XRF Assay Matrix",
-      sub: "Non-destructive spectrometry specs for 925 Sterling Silver, 18k Vermeil (2.5 µm), Hypoallergenic safety, and Hard Solder.",
+      crumb: "Website Content / Material Specs",
+      title: "XRF & Material Specs",
+      sub: "Edit laboratory purity details for 925 Silver, 18k Vermeil, and solder standards.",
       render: renderAssay
     },
     lookbook: {
-      crumb: "Editorial Lookbook",
-      title: "Editorial Lookbook Gallery",
-      sub: "High-resolution triptych plates photographed in tropical Bali daylight across volcanic stone and natural textiles.",
+      crumb: "Website Content / Lookbook",
+      title: "Editorial Lookbook",
+      sub: "Manage lookbook captions and gallery photography.",
       render: renderLookbook
     },
+    bespoke: {
+      crumb: "Website Content / Services & Bespoke",
+      title: "Services & Bespoke Portfolio",
+      sub: "Upload your company's custom CAD & casting examples displayed in the Services / Bespoke section.",
+      render: renderBespoke
+    },
     guarantee: {
-      crumb: "100-Year Guarantee",
-      title: "Provenance & 100-Year Structural Care",
-      sub: "Lifetime structural forging warranty, certified recycled precious metals sourcing, and atelier re-vermeil maintenance.",
+      crumb: "Website Content / Guarantee & Care",
+      title: "100-Year Guarantee & Care",
+      sub: "Edit warranty promises, ethical sourcing notes, and re-vermeil care info.",
       render: renderGuarantee
     },
     contact: {
-      crumb: "Contact & Concierge",
-      title: "Client Care & Atelier Footer",
-      sub: "Direct WhatsApp concierge number (updates all buttons across the entire site), official inquiry email, and atelier address.",
+      crumb: "Website Content / Contact & Footer",
+      title: "Contact & Footer",
+      sub: "Update WhatsApp concierge number, inquiry email, social links, and footer text.",
       render: renderContact
     },
     catalog: {
-      crumb: "Catalog & Inventory / Product Catalog",
-      title: "Product Catalog Management",
-      sub: "Central SKU registry, category taxonomy, 925 sterling silver & 18k vermeil pricing, gram weights, and product photography.",
+      crumb: "Store & Sales / Product Catalog",
+      title: "Product Catalog",
+      sub: "Click +/- for quick stock updates, or expand any item to edit prices, details, and photos.",
       render: renderCatalog
+    },
+    orders: {
+      crumb: "Store & Sales / Orders & Inquiries",
+      title: "Orders & Inquiries",
+      sub: "Track customer orders, update shipping status & tracking numbers, or export CSV.",
+      render: renderOrders
     }
   };
 
@@ -370,6 +485,65 @@
     return head + plates;
   }
 
+  /* ---------- 6b. Services & Bespoke Portfolio ---------- */
+  const MAX_BESPOKE_EXAMPLES = 6;
+  function ensureBespoke() {
+    if (!content.bespoke || typeof content.bespoke !== "object") {
+      content.bespoke = {
+        heading: "Bespoke 3D CAD and Casting",
+        intro: "Beyond our ready-to-wear archive, Artfuli opens its Bali atelier to private collectors and independent jewelry houses worldwide. Send us a sketch, heirloom reference, or technical specification to initiate a custom commission.",
+        examples: [
+          { image: "images/cad-design.jpg", caption: "Precision 3D CAD geometry with exact stone-seat tolerances." },
+          { image: "images/cad-printing.jpg", caption: "Micro-layer castable resin printing for direct silver or gold investment." }
+        ]
+      };
+    }
+    if (!Array.isArray(content.bespoke.examples)) content.bespoke.examples = [];
+    return content.bespoke;
+  }
+
+  function renderBespoke() {
+    const bespoke = ensureBespoke();
+    const examples = bespoke.examples;
+    const head = card(
+      "Services Section Header",
+      "Heading and description shown on the left side of the Bespoke & Custom Inquiry section on landing.html.",
+      `<div class="grid-2">
+        ${fText("bespoke.heading", "Section Heading", { wide: true, value: bespoke.heading })}
+        ${fText("bespoke.intro", "Introductory Copy", { rows: 3, wide: true, value: bespoke.intro })}
+      </div>`
+    );
+
+    const addBtn = `<div class="card-tools"><button type="button" class="mini-btn mini-btn-accent" data-action="bespoke-add"${examples.length >= MAX_BESPOKE_EXAMPLES ? " disabled" : ""}>+ Add Example (${examples.length}/${MAX_BESPOKE_EXAMPLES})</button></div>`;
+    const itemsHtml = examples.map((ex, i) => {
+      const p = `bespoke.examples.${i}`;
+      const tools = `<div class="card-tools">
+        <button type="button" class="mini-btn" data-action="bespoke-up" data-index="${i}"${i === 0 ? " disabled" : ""}>Move up</button>
+        <button type="button" class="mini-btn" data-action="bespoke-down" data-index="${i}"${i === examples.length - 1 ? " disabled" : ""}>Move down</button>
+        <button type="button" class="mini-btn mini-btn-danger" data-action="bespoke-remove" data-index="${i}"${examples.length <= 1 ? " disabled" : ""}>Remove</button>
+      </div>`;
+      return `<div class="subcard">
+        <div class="subcard-head">
+          <span class="subcard-title">Design Example 0${i + 1}</span>
+          ${tools}
+        </div>
+        <div class="grid-2">
+          ${fImage(`${p}.image`, "Company Design / CAD Photo", { value: ex.image })}
+          ${fText(`${p}.caption`, "Caption", { rows: 2, wide: true, value: ex.caption })}
+        </div>
+      </div>`;
+    }).join("");
+
+    const galleryCard = card(
+      "Design & Casting Examples",
+      `Upload your own jewelry CAD renders, wax prints, or finished bespoke pieces. ${examples.length} of ${MAX_BESPOKE_EXAMPLES} examples active.`,
+      `<div class="subcard-stack">${itemsHtml}</div>`,
+      addBtn
+    );
+
+    return head + galleryCard;
+  }
+
   /* ---------- 7. Guarantee & Care ---------- */
   function renderGuarantee() {
     return [
@@ -446,136 +620,191 @@
       </aside>`;
 
     const inStockCount = items.filter((it) => it.status === "in_stock").length;
-    const featuredCount = items.filter((it) => it.featured).length;
+    const totalStockUnits = items.reduce((sum, it) => sum + Number(it.stock ?? 0), 0);
+    const lowStockCount = items.filter((it) => Number(it.stock ?? 0) <= 3).length;
+    const outOfStockCount = items.filter((it) => Number(it.stock ?? 0) === 0).length;
 
     const statsBar = `
       <div class="grid-4">
         <div class="catalog-stat-card">
-          <span class="catalog-stat-label">Prepared SKUs</span>
+          <span class="catalog-stat-label">Active SKUs</span>
           <span class="catalog-stat-value">${items.length}</span>
-          <span class="catalog-stat-note">Ready in admin schema</span>
+          <span class="catalog-stat-note">${inStockCount} Ready to Ship</span>
         </div>
-        <div class="catalog-stat-card">
-          <span class="catalog-stat-label">Categories</span>
-          <span class="catalog-stat-value">${CATALOG_CATEGORIES.length}</span>
-          <span class="catalog-stat-note">Rings, Pendants, Earrings, Cuffs</span>
+        <div class="catalog-stat-card is-accent">
+          <span class="catalog-stat-label">Vault Stock</span>
+          <span class="catalog-stat-value">${totalStockUnits}</span>
+          <span class="catalog-stat-note">Total pieces in stock</span>
         </div>
-        <div class="catalog-stat-card">
-          <span class="catalog-stat-label">Ready to Ship</span>
-          <span class="catalog-stat-value">${inStockCount} / ${items.length}</span>
-          <span class="catalog-stat-note">${featuredCount} marked as Featured</span>
+        <div class="catalog-stat-card${lowStockCount > 0 ? " is-warn" : ""}">
+          <span class="catalog-stat-label">Low / Out of Stock</span>
+          <span class="catalog-stat-value">${lowStockCount}</span>
+          <span class="catalog-stat-note">${outOfStockCount} out · ${lowStockCount} at ≤3 pcs</span>
         </div>
         <div class="catalog-stat-card">
           <span class="catalog-stat-label">Storefront Sync</span>
-          <span class="catalog-stat-value">${CATALOG_ENABLED ? "Active" : "Staged"}</span>
-          <span class="catalog-stat-note">${CATALOG_ENABLED ? "Connected to /catalog" : "Awaiting catalog page"}</span>
+          <span class="catalog-stat-value">${CATALOG_ENABLED ? "Live" : "Staged"}</span>
+          <span class="catalog-stat-note">${CATALOG_ENABLED ? "Connected to catalog.html" : "Awaiting catalog page"}</span>
         </div>
       </div>`;
 
     const categoryFilterOptions = [
-      { value: "all", label: "All Categories (6)" },
+      { value: "all", label: `All Categories (${CATALOG_CATEGORIES.length})` },
       ...CATALOG_CATEGORIES
     ].map((o) => `<option value="${esc(o.value)}"${o.value === catalogFilterCategory ? " selected" : ""}>${esc(o.label)}</option>`).join("");
 
+    const alloyFilterOptions = [
+      { value: "all", label: "All Alloys" },
+      { value: "silver", label: "925 Sterling Silver" },
+      { value: "vermeil", label: "18k Gold Vermeil" }
+    ].map((o) => `<option value="${esc(o.value)}"${o.value === catalogFilterAlloy ? " selected" : ""}>${esc(o.label)}</option>`).join("");
+
     const toolbarCard = card(
-      "Catalog Header, Filter & Actions",
-      "Configure the main catalog page header or filter SKU cards below by category and keyword.",
-      `<div class="grid-2">
-        ${fText("catalog.heading", "Catalog Page Heading", { wide: true, value: catHeading })}
-        ${fText("catalog.intro", "Catalog Introductory Copy", { rows: 2, wide: true, value: catIntro })}
+      "Search & Filter Products",
+      "Filter items by keyword, category, or metal — or edit the catalog page header below.",
+      `<div class="catalog-toolbar">
+        <label class="field">
+          <span class="field-label">Search Title or SKU</span>
+          <input type="search" id="catalogSearchInput" autocomplete="off" placeholder="e.g. Subak or AJ-RNG-014" value="${esc(catalogSearchQuery)}">
+        </label>
+        <label class="field">
+          <span class="field-label">Category</span>
+          <select id="catalogCategoryFilter">${categoryFilterOptions}</select>
+        </label>
+        <label class="field">
+          <span class="field-label">Alloy</span>
+          <select id="catalogAlloyFilter">${alloyFilterOptions}</select>
+        </label>
+        <button type="button" class="btn btn-primary" data-action="catalog-add">+ Add Product</button>
       </div>
       <div class="card-divider">
-        <div class="card-divider-label">Filter &amp; Manage Catalog Items</div>
-        <div class="catalog-toolbar">
-          <label class="field">
-            <span class="field-label">Search by Title or SKU</span>
-            <input type="search" id="catalogSearchInput" placeholder="E.g. AJ-RNG-014 or Signet..." value="${esc(catalogSearchQuery)}">
-          </label>
-          <label class="field">
-            <span class="field-label">Filter Category</span>
-            <select id="catalogCategoryFilter">${categoryFilterOptions}</select>
-          </label>
-          <label class="field">
-            <span class="field-label">Alloy Standard</span>
-            <select>
-              <option value="all">All Alloys (925 Ag &amp; 18k Au)</option>
-              <option value="silver">925 Sterling Silver</option>
-              <option value="vermeil">18k Gold Vermeil (2.5 µm)</option>
-            </select>
-          </label>
-          <button type="button" class="btn btn-primary" data-action="catalog-add">+ Add New Product</button>
+        <div class="card-divider-label">Catalog Page Header</div>
+        <div class="grid-2">
+          ${fText("catalog.heading", "Page Title", { value: catHeading })}
+          ${fText("catalog.intro", "Short Intro", { value: catIntro })}
         </div>
       </div>`
     );
 
-    const visibleItems = items
+    const normQ = catalogSearchQuery.trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const qTokens = normQ ? normQ.split(/\s+/).filter(Boolean) : [];
+    const matchesAdminSearch = (item) => {
+      if (!qTokens.length) return true;
+      const catLabel = (CATALOG_CATEGORIES.find((c) => c.value === item.category) || {}).label || "";
+      const hay = [item.title, item.sku, item.category, catLabel, item.alloy, item.description]
+        .join(" ")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ");
+      return qTokens.every((t) => hay.includes(t));
+    };
+
+    const queryMatched = items
       .map((item, idx) => ({ item, idx }))
       .filter(({ item }) => {
-        if (catalogFilterCategory !== "all" && item.category !== catalogFilterCategory) return false;
-        if (catalogSearchQuery.trim()) {
-          const q = catalogSearchQuery.trim().toLowerCase();
-          return (
-            String(item.title || "").toLowerCase().includes(q) ||
-            String(item.sku || "").toLowerCase().includes(q)
-          );
-        }
-        return true;
+        if (catalogFilterAlloy === "silver" && !/925|silver/i.test(String(item.alloy || ""))) return false;
+        if (catalogFilterAlloy === "vermeil" && !/vermeil|18k/i.test(String(item.alloy || ""))) return false;
+        return matchesAdminSearch(item);
       });
 
-    const productCards = visibleItems.map(({ item, idx }) => {
+    let visibleItems = queryMatched.filter(
+      ({ item }) => catalogFilterCategory === "all" || item.category === catalogFilterCategory
+    );
+    if (qTokens.length && catalogFilterCategory !== "all" && visibleItems.length === 0 && queryMatched.length > 0) {
+      visibleItems = queryMatched;
+    }
+
+    const productHeader = `<div class="section-header-row">
+      <span class="section-count-label">Showing <strong>${visibleItems.length}</strong> of ${items.length} products</span>
+      ${(catalogSearchQuery || catalogFilterCategory !== "all" || catalogFilterAlloy !== "all") ? `<button type="button" class="mini-btn" data-action="catalog-reset-filters">Clear filters</button>` : ""}
+    </div>`;
+
+    const productCards = visibleItems.length === 0
+      ? `<div class="empty-state">
+          <div class="empty-state-title">No matching products</div>
+          <p class="empty-state-desc">Try another keyword or clear your active category and alloy filters.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="catalog-reset-filters">Clear Filters</button>
+        </div>`
+      : visibleItems.map(({ item, idx }) => {
       const p = `catalog.items.${idx}`;
       const catLabel = (CATALOG_CATEGORIES.find((c) => c.value === item.category) || {}).label || item.category;
-      const tools = `<div class="card-tools">
-        <button type="button" class="mini-btn" data-action="catalog-up" data-index="${idx}"${idx === 0 ? " disabled" : ""}>Move up</button>
-        <button type="button" class="mini-btn" data-action="catalog-down" data-index="${idx}"${idx === items.length - 1 ? " disabled" : ""}>Move down</button>
-        <button type="button" class="mini-btn mini-btn-danger" data-action="catalog-remove" data-index="${idx}"${items.length <= 1 ? " disabled" : ""}>Remove</button>
-      </div>`;
+      const isOpen = expandedCatalog.has(String(idx));
+      const stockQty = Number(item.stock ?? 0);
+      const stockClass = stockQty === 0 ? "is-out" : stockQty <= 3 ? "is-low" : "is-ok";
+      const stockText = stockQty === 0 ? "Out of Stock" : stockQty <= 3 ? `Low · ${stockQty} left` : `${stockQty} in stock`;
 
-      return `<section class="card">
-        <div class="card-head">
-          <div>
-            <h3 class="card-title">${idx + 1}. ${esc(item.title || "Untitled Product")}</h3>
-            <div class="catalog-meta-pills">
-              <span class="sku-pill">SKU: ${esc(item.sku)}</span>
-              <span class="sku-pill">${esc(catLabel)}</span>
-              <span class="status-pill-staged">${CATALOG_ENABLED ? "Ready" : "Staged"}</span>
+      return `<section class="acc-card${isOpen ? " is-open" : ""}" data-catalog-card="${idx}">
+        <div class="acc-summary">
+          <div class="acc-summary-left" role="button" tabindex="0" data-action="catalog-toggle" data-index="${idx}" aria-expanded="${isOpen}">
+            <img class="acc-thumb" src="${esc(item.image ? "/" + item.image : "")}" alt="">
+            <div class="acc-info">
+              <div class="acc-title">${esc(item.title || "Untitled Product")}</div>
+              <div class="acc-meta">
+                <span class="sku-pill">${esc(item.sku)}</span>
+                <span>${esc(catLabel)}</span>
+                <span class="stock-pill ${stockClass}">${stockText}</span>
+              </div>
             </div>
           </div>
-          ${tools}
-        </div>
-
-        <div class="grid-2">
-          ${fText(`${p}.title`, "Product Title", { value: item.title })}
-          ${fText(`${p}.sku`, "Archive SKU Code", { value: item.sku })}
-          ${fSelect(`${p}.category`, "Collection Category", CATALOG_CATEGORIES, { value: item.category })}
-          ${fSelect(`${p}.status`, "Inventory / Casting Availability", CATALOG_STATUSES, { value: item.status })}
-          ${fText(`${p}.alloy`, "Available Metals / Finish", { value: item.alloy, hint: "Displayed on product card & material selector." })}
-          ${fText(`${p}.dimensions`, "Millimeter Dimensions / Profile", { value: item.dimensions, hint: "E.g.: 8.5 mm band width · 2.2 mm wall" })}
-          ${fText(`${p}.description`, "Craft & Metallurgical Description", { rows: 2, wide: true, value: item.description })}
-        </div>
-
-        <div class="card-divider">
-          <div class="card-divider-label">Weight, Pricing &amp; Wholesale MOQ</div>
-          <div class="grid-4">
-            ${fNum(`${p}.baseWeight`, "Base Weight (grams)", { value: item.baseWeight, hint: "Solid metal weight." })}
-            ${fNum(`${p}.silverPrice`, "925 Silver Price (USD)", { value: item.silverPrice, hint: "Retail 925 Ag price." })}
-            ${fNum(`${p}.vermeilPrice`, "18k Vermeil Price (USD)", { value: item.vermeilPrice, hint: "Retail 18k Au price." })}
-            ${fNum(`${p}.moq`, "Min Wholesale Order", { step: "1", value: item.moq, hint: "Minimum pieces per order." })}
+          <div class="acc-summary-right">
+            <div class="quick-stock" aria-label="Quick stock adjuster for ${esc(item.sku)}">
+              <button type="button" class="quick-stock-btn" data-action="catalog-stock-dec" data-index="${idx}" aria-label="Decrease stock"${stockQty <= 0 ? " disabled" : ""}>−</button>
+              <span class="quick-stock-val">${stockQty}</span>
+              <button type="button" class="quick-stock-btn" data-action="catalog-stock-inc" data-index="${idx}" aria-label="Increase stock">+</button>
+            </div>
+            <div class="acc-price-col">
+              <div class="acc-price">$${Number(item.silverPrice || 0)}</div>
+              <div class="acc-subprice">Vermeil $${Number(item.vermeilPrice || 0)}</div>
+            </div>
+            <button type="button" class="acc-toggle-pill" style="border: 0;" data-action="catalog-toggle" data-index="${idx}" aria-expanded="${isOpen}">
+              <span>${isOpen ? "Close" : "Edit"}</span>
+              ${CHEVRON_SVG}
+            </button>
           </div>
         </div>
 
-        <div class="card-divider">
-          <div class="card-divider-label">Storefront Badges &amp; Product Photography</div>
+        ${isOpen ? `<div class="acc-body">
           <div class="grid-2">
-            <div class="check-grid-3">
-              ${fCheck(`${p}.featured`, "Featured in Catalog", { value: item.featured })}
-              ${fCheck(`${p}.isNew`, "New Arrival Badge", { value: item.isNew })}
-              ${fCheck(`${p}.xrfVerified`, "XRF Assay Verified", { value: item.xrfVerified })}
-            </div>
-            ${fImage(`${p}.image`, "Primary Studio Photo (Default Card View)", { value: item.image })}
-            ${fImage(`${p}.hoverImage`, "Secondary Lookbook Photo (Hover / Detail View)", { value: item.hoverImage })}
+            ${fText(`${p}.title`, "Product Title", { value: item.title })}
+            ${fText(`${p}.sku`, "SKU Code", { value: item.sku })}
+            ${fSelect(`${p}.category`, "Category", CATALOG_CATEGORIES, { value: item.category })}
+            ${fSelect(`${p}.status`, "Availability Status", CATALOG_STATUSES, { value: item.status })}
+            ${fText(`${p}.alloy`, "Metals / Finish", { value: item.alloy })}
+            ${fText(`${p}.dimensions`, "Dimensions / Profile", { value: item.dimensions })}
+            ${fText(`${p}.description`, "Product Description", { rows: 2, wide: true, value: item.description })}
           </div>
-        </div>
+
+          <div class="card-divider">
+            <div class="card-divider-label">Weight, Pricing, Stock &amp; MOQ</div>
+            <div class="grid-5">
+              ${fNum(`${p}.baseWeight`, "Base Weight (g)", { value: item.baseWeight })}
+              ${fNum(`${p}.silverPrice`, "925 Silver (USD)", { value: item.silverPrice })}
+              ${fNum(`${p}.vermeilPrice`, "18k Vermeil (USD)", { value: item.vermeilPrice })}
+              ${fNum(`${p}.stock`, "Stock (pcs)", { step: "1", value: stockQty })}
+              ${fNum(`${p}.moq`, "Min Order (MOQ)", { step: "1", value: item.moq })}
+            </div>
+          </div>
+
+          <div class="card-divider">
+            <div class="card-divider-label">Badges &amp; Photography</div>
+            <div class="grid-2">
+              <div class="check-grid-3">
+                ${fCheck(`${p}.featured`, "Featured", { value: item.featured })}
+                ${fCheck(`${p}.isNew`, "New Arrival", { value: item.isNew })}
+                ${fCheck(`${p}.xrfVerified`, "XRF Verified", { value: item.xrfVerified })}
+              </div>
+              ${fImage(`${p}.image`, "Primary Photo", { value: item.image })}
+              ${fImage(`${p}.hoverImage`, "Secondary Photo (Hover)", { value: item.hoverImage })}
+            </div>
+          </div>
+
+          <div class="order-action-footer">
+            <div class="order-action-left">
+              <button type="button" class="mini-btn" data-action="catalog-up" data-index="${idx}"${idx === 0 ? " disabled" : ""}>Move up</button>
+              <button type="button" class="mini-btn" data-action="catalog-down" data-index="${idx}"${idx === items.length - 1 ? " disabled" : ""}>Move down</button>
+            </div>
+            <button type="button" class="btn-danger-ghost" data-action="catalog-remove" data-index="${idx}"${items.length <= 1 ? " disabled" : ""}>Remove Product</button>
+          </div>
+        </div>` : ""}
       </section>`;
     }).join("");
 
@@ -584,9 +813,543 @@
       <fieldset class="catalog-fieldset"${CATALOG_ENABLED ? "" : " disabled"}>
         ${statsBar}
         ${toolbarCard}
+        ${productHeader}
         ${productCards}
       </fieldset>
     `;
+  }
+
+  /* ---------- 10. Orders & Inquiries Management ---------- */
+  function formatOrderDate(iso) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      }).format(new Date(iso));
+    } catch {
+      return String(iso || "—");
+    }
+  }
+
+  function csvSafe(val) {
+    let s = String(val ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  function inferCourierFromMethod(methodName) {
+    const m = String(methodName || "").trim().toLowerCase();
+    if (!m) return "";
+    if (m.includes("dhl")) return "DHL Express";
+    if (m.includes("sicepat")) return "SiCepat Express";
+    if (m.includes("ems")) return "EMS Worldwide";
+    const hasJne = m.includes("jne");
+    const hasJt = m.includes("j&t") || m.includes("jnt");
+    if (hasJne && !hasJt) return "JNE";
+    if (hasJt && !hasJne) return "J&T";
+    return "";
+  }
+
+  function exportOrdersCsv() {
+    if (!orders.length) return toast("No orders available to export.", "error");
+    const headers = [
+      "Order Number", "Invoice Number", "Date", "Status",
+      "Customer Name", "Email", "Phone", "City", "Country",
+      "Shipping Method", "Courier", "Tracking Number", "Payment Method",
+      "Items", "Subtotal USD", "Shipping USD", "Grand Total USD", "Notes"
+    ];
+    const rows = orders.map((o) => [
+      o.orderNumber, o.invoiceNumber, o.createdAt, o.status,
+      o.customer?.name, o.customer?.email, o.customer?.phone,
+      o.shipping?.city, o.shipping?.country, o.shipping?.methodName,
+      o.courier || inferCourierFromMethod(o.shipping?.methodName) || "", o.trackingNumber || "", o.paymentMethod,
+      (o.items || []).map((i) => `${i.name} [${i.id}] (${i.size}) x${i.qty}`).join(" | "),
+      o.subtotal, o.shippingCost, o.grandTotal, o.notes || ""
+    ].map(csvSafe).join(","));
+    const csv = [headers.map(csvSafe).join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `artfuli-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("Orders CSV exported.", "ok");
+  }
+
+  function renderInboxSubtabs() {
+    const unreadOrders = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
+    const unreadInq = inquiries.filter((i) => i.id && !seenInquiries.has(i.id)).length;
+    return `<div class="inbox-subtabs" role="tablist" aria-label="Orders and Inquiries tabs">
+      <button type="button" class="inbox-subtab${inboxTab === "orders" ? " is-active" : ""}" data-action="inbox-tab" data-tab="orders" role="tab" aria-selected="${inboxTab === "orders"}">
+        <span>Checkout Orders</span>
+        <span class="inbox-subtab-count${unreadOrders > 0 && inboxTab !== "orders" ? " is-unread" : ""}">${unreadOrders > 0 && inboxTab !== "orders" ? `${unreadOrders} New` : orders.length}</span>
+      </button>
+      <button type="button" class="inbox-subtab${inboxTab === "inquiries" ? " is-active" : ""}" data-action="inbox-tab" data-tab="inquiries" role="tab" aria-selected="${inboxTab === "inquiries"}">
+        <span>Custom Inquiries</span>
+        <span class="inbox-subtab-count${unreadInq > 0 && inboxTab !== "inquiries" ? " is-unread" : ""}">${unreadInq > 0 && inboxTab !== "inquiries" ? `${unreadInq} New` : inquiries.length}</span>
+      </button>
+    </div>`;
+  }
+
+  function exportInquiriesCsv() {
+    if (!inquiries.length) return toast("No inquiries available to export.", "error");
+    const headers = [
+      "Inquiry ID", "Date", "Status", "Name", "Email", "Phone / WhatsApp",
+      "Commission Category", "Target Metal", "Project Notes", "Reference Image", "Source", "Admin Notes"
+    ];
+    const rows = inquiries.map((i) => [
+      i.id, i.createdAt, i.status, i.name, i.email, i.phone,
+      i.commissionType, i.metal, i.notes, i.referenceImage || "", i.source, i.adminNotes || ""
+    ].map(csvSafe).join(","));
+    const csv = [headers.map(csvSafe).join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `artfuli-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("Inquiries CSV exported.", "ok");
+  }
+
+  const markingInquiries = new Set();
+  async function markInquiryReviewed(inqId) {
+    if (!inqId || !token || markingInquiries.has(inqId)) return;
+    const target = inquiries.find((i) => i.id === inqId);
+    if (!target || target.status !== "new") return;
+    markingInquiries.add(inqId);
+    try {
+      const { res, data } = await api(`/api/inquiries/${encodeURIComponent(inqId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "reviewed" })
+      });
+      if (res.status === 401) return handleExpired();
+      if (res.ok && data.inquiry) {
+        const idx = inquiries.findIndex((i) => i.id === inqId);
+        if (idx >= 0) inquiries[idx] = data.inquiry;
+        seenInquiries.add(inqId);
+        try { localStorage.setItem(SEEN_INQUIRIES_KEY, JSON.stringify([...seenInquiries])); } catch {}
+        syncOrdersBadge();
+        if (view === "orders" && inboxTab === "inquiries") render();
+      }
+    } finally {
+      markingInquiries.delete(inqId);
+    }
+  }
+
+  function renderInquiries() {
+    if (!inquiriesAutoExpanded && inquiries.length > 0) {
+      const firstId = inquiries[0].id;
+      expandedInquiries.add(firstId);
+      inquiriesAutoExpanded = true;
+      if (inquiries[0].status === "new") setTimeout(() => markInquiryReviewed(firstId), 0);
+    }
+
+    const newCount = inquiries.filter((i) => i.status === "new").length;
+    const activeCount = inquiries.filter((i) => i.status === "contacted" || i.status === "quoted").length;
+    const completedCount = inquiries.filter((i) => i.status === "completed").length;
+
+    const statsBar = `
+      <div class="grid-4">
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Total Inquiries</span>
+          <span class="catalog-stat-value">${inquiries.length}</span>
+          <span class="catalog-stat-note">Custom commission requests</span>
+        </div>
+        <div class="catalog-stat-card${newCount > 0 ? " is-warn" : ""}">
+          <span class="catalog-stat-label">New Requests</span>
+          <span class="catalog-stat-value">${newCount}</span>
+          <span class="catalog-stat-note">Awaiting first reply</span>
+        </div>
+        <div class="catalog-stat-card is-accent">
+          <span class="catalog-stat-label">Contacted / Quoted</span>
+          <span class="catalog-stat-value">${activeCount}</span>
+          <span class="catalog-stat-note">Active consultations</span>
+        </div>
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Completed</span>
+          <span class="catalog-stat-value">${completedCount}</span>
+          <span class="catalog-stat-note">Closed commissions</span>
+        </div>
+      </div>`;
+
+    const chipData = [
+      { value: "all", label: "All", count: inquiries.length },
+      ...INQUIRY_STATUS_OPTIONS.map((opt) => ({
+        value: opt.value,
+        label: opt.label,
+        count: inquiries.filter((i) => i.status === opt.value).length
+      }))
+    ];
+    const chipsHtml = chipData
+      .filter((c) => c.value === "all" || c.count > 0 || c.value === inquiriesFilterStatus)
+      .map((c) => `<button type="button" class="status-chip${c.value === inquiriesFilterStatus ? " is-active" : ""}" data-action="inquiry-status-chip" data-status="${esc(c.value)}">
+        <span>${esc(c.label)}</span>
+        <span class="status-chip-count">${c.count}</span>
+      </button>`).join("");
+
+    const filterBar = `
+      <div class="orders-filter-bar">
+        <div class="orders-search-row">
+          <label class="field">
+            <input type="search" id="inquiriesSearchInput" autocomplete="off" placeholder="Search by INQ-#, name, email, metal, or brief..." aria-label="Search inquiries" value="${esc(inquiriesSearchQuery)}">
+          </label>
+        </div>
+        <div class="status-chips" role="tablist" aria-label="Filter inquiries by status">${chipsHtml}</div>
+      </div>`;
+
+    const q = inquiriesSearchQuery.trim().toLowerCase();
+    const visible = inquiries.filter((i) => {
+      if (inquiriesFilterStatus !== "all" && i.status !== inquiriesFilterStatus) return false;
+      if (!q) return true;
+      const hay = [
+        i.id, i.name, i.email, i.phone, i.commissionType, i.metal, i.notes, i.adminNotes
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    const listHtml = visible.length === 0
+      ? `<div class="empty-state">
+           <div class="empty-state-title">${inquiries.length === 0 ? "No Custom Inquiries Yet" : "No Matching Inquiries"}</div>
+           <p class="empty-state-desc">${inquiries.length === 0 ? "Custom commission briefs submitted from the Bespoke section on landing.html will appear here automatically." : "Try clearing your search or selecting another status tab."}</p>
+           ${(inquiriesSearchQuery || inquiriesFilterStatus !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="inquiry-status-chip" data-status="all">Show All Inquiries</button>` : ""}
+         </div>`
+      : visible.map((inq) => {
+          const inqId = esc(inq.id);
+          const isOpen = expandedInquiries.has(inq.id);
+          const statusLabel = INQUIRY_STATUS_LABEL[inq.status] || inq.status;
+          const statusOpts = INQUIRY_STATUS_OPTIONS.map((opt) =>
+            `<option value="${esc(opt.value)}"${opt.value === inq.status ? " selected" : ""}>${esc(opt.label)}</option>`
+          ).join("");
+          const waDigits = String(inq.phone || "").replace(/\D/g, "");
+          const replyText = encodeURIComponent(
+            `Hello ${inq.name || ""}, thank you for your custom commission inquiry (${inq.id}) for "${inq.commissionType}" in ${inq.metal}. Our Bali atelier team would love to discuss your project.`
+          );
+          const mailSubject = encodeURIComponent(`Re: Custom Commission Inquiry ${inq.id} — Artfuli Jewelry`);
+
+          const safeRefImg = /^images\/uploads\/inquiries\/[a-z0-9-]+\.(webp|jpg|jpeg|png)$/.test(String(inq.referenceImage || ""))
+            ? inq.referenceImage
+            : "";
+
+          return `<section class="acc-card${isOpen ? " is-open" : ""}" data-inquiry-card="${inqId}">
+            <button type="button" class="acc-summary" data-action="inquiry-toggle" data-inquiry="${inqId}" aria-expanded="${isOpen}">
+              <div class="acc-summary-left">
+                <div class="acc-info">
+                  <div class="acc-title">${inqId} · ${esc(inq.name || "Client")}</div>
+                  <div class="acc-meta">
+                    <span class="order-status-pill is-${esc(inq.status)}">${esc(statusLabel)}</span>
+                    <span>${esc(formatOrderDate(inq.createdAt))}</span>
+                    <span>${esc(inq.commissionType || "Bespoke")}</span>
+                    ${safeRefImg ? `<span class="sku-pill">Has Photo</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="acc-summary-right">
+                <div class="acc-price-col">
+                  <div class="acc-subprice">${esc(inq.metal || "")}</div>
+                </div>
+                <span class="acc-toggle-pill">
+                  <span>${isOpen ? "Hide" : "Review"}</span>
+                  ${CHEVRON_SVG}
+                </span>
+              </div>
+            </button>
+
+            ${isOpen ? `<div class="acc-body">
+              <div class="order-meta-grid">
+                <div>
+                  <div class="order-meta-label">Client Contact</div>
+                  <div><strong>${esc(inq.name || "—")}</strong></div>
+                  <div>${esc(inq.email || "—")}</div>
+                  <div>${esc(inq.phone || "—")}</div>
+                </div>
+                <div>
+                  <div class="order-meta-label">Commission Specification</div>
+                  <div><strong>${esc(inq.commissionType || "—")}</strong></div>
+                  <div>Target Metal: ${esc(inq.metal || "—")}</div>
+                  <div class="field-hint">Source: ${esc(inq.source || "landing_bespoke")}</div>
+                </div>
+              </div>
+
+              <div class="inquiry-brief-box">
+                <div class="order-meta-label" style="margin-bottom: 6px;">Project Brief &amp; Dimensions</div>
+                ${esc(inq.notes || "—")}
+              </div>
+
+              ${safeRefImg ? `<div class="inquiry-ref-box">
+                <a href="/${esc(safeRefImg)}" target="_blank" rel="noopener noreferrer">
+                  <img src="/${esc(safeRefImg)}" alt="Client reference sketch" class="inquiry-ref-thumb">
+                </a>
+                <div class="inquiry-ref-meta">
+                  <div class="order-meta-label" style="margin-bottom: 0;">Client Reference Sketch / Photo</div>
+                  <span class="field-hint">${esc(safeRefImg.split("/").pop())}</span>
+                  <a href="/${esc(safeRefImg)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Open Full Size ↗</a>
+                </div>
+              </div>` : ""}
+
+              <div class="card-divider">
+                <div class="card-divider-label">Status &amp; Internal Follow-Up Notes</div>
+                <div class="inquiry-form-grid">
+                  <label class="field">
+                    <span class="field-label">Inquiry Status</span>
+                    <select data-inq-field="status">${statusOpts}</select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Internal Notes (Private to Admin)</span>
+                    <textarea data-inq-field="adminNotes" rows="2" placeholder="Quote estimate, CAD progress, or follow-up reminder...">${esc(inq.adminNotes || "")}</textarea>
+                  </label>
+                </div>
+
+                <div class="order-action-footer">
+                  <div class="order-action-left">
+                    ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${replyText}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Reply ↗</a>` : ""}
+                    ${inq.email ? `<a href="mailto:${encodeURIComponent(inq.email)}?subject=${mailSubject}&body=${replyText}" class="mini-btn">Email Reply ↗</a>` : ""}
+                    <button type="button" class="btn-danger-ghost" data-action="inquiry-delete" data-inquiry="${inqId}">Delete Inquiry</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="inquiry-save" data-inquiry="${inqId}">Save Update</button>
+                </div>
+              </div>
+            </div>` : ""}
+          </section>`;
+        }).join("");
+
+    return renderInboxSubtabs() + statsBar + filterBar + listHtml;
+  }
+
+  function renderOrders() {
+    if (inboxTab === "inquiries") return renderInquiries();
+    if (!ordersAutoExpanded && orders.length > 0) {
+      expandedOrders.add(orders[0].orderNumber);
+      ordersAutoExpanded = true;
+    }
+
+    const pendingCount = orders.filter((o) => o.status === "pending_payment").length;
+    const activeCount = orders.filter((o) => o.status === "paid" || o.status === "crafting").length;
+    const revenue = orders
+      .filter((o) => o.status !== "cancelled")
+      .reduce((sum, o) => sum + Number(o.grandTotal || 0), 0);
+
+    const statsBar = `
+      <div class="grid-4">
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Total Orders</span>
+          <span class="catalog-stat-value">${orders.length}</span>
+          <span class="catalog-stat-note">Recorded from checkout</span>
+        </div>
+        <div class="catalog-stat-card${pendingCount > 0 ? " is-warn" : ""}">
+          <span class="catalog-stat-label">Pending Payment</span>
+          <span class="catalog-stat-value">${pendingCount}</span>
+          <span class="catalog-stat-note">Awaiting confirmation</span>
+        </div>
+        <div class="catalog-stat-card is-accent">
+          <span class="catalog-stat-label">Paid / In Crafting</span>
+          <span class="catalog-stat-value">${activeCount}</span>
+          <span class="catalog-stat-note">Ready to fulfill</span>
+        </div>
+        <div class="catalog-stat-card">
+          <span class="catalog-stat-label">Total Revenue</span>
+          <span class="catalog-stat-value">$${revenue.toFixed(0)}</span>
+          <span class="catalog-stat-note">Excludes cancelled (USD)</span>
+        </div>
+      </div>`;
+
+    const chipData = [
+      { value: "all", label: "All", count: orders.length },
+      ...ORDER_STATUS_OPTIONS.map((opt) => ({
+        value: opt.value,
+        label: opt.label,
+        count: orders.filter((o) => o.status === opt.value).length
+      }))
+    ];
+    const chipsHtml = chipData
+      .filter((c) => c.value === "all" || c.count > 0 || c.value === ordersFilterStatus)
+      .map((c) => `<button type="button" class="status-chip${c.value === ordersFilterStatus ? " is-active" : ""}" data-action="order-status-chip" data-status="${esc(c.value)}">
+        <span>${esc(c.label)}</span>
+        <span class="status-chip-count">${c.count}</span>
+      </button>`).join("");
+
+    const filterBar = `
+      <div class="orders-filter-bar">
+        <div class="orders-search-row">
+          <label class="field">
+            <input type="search" id="ordersSearchInput" autocomplete="off" placeholder="Search by order #, customer name, email, or SKU..." aria-label="Search orders" value="${esc(ordersSearchQuery)}">
+          </label>
+        </div>
+        <div class="status-chips" role="tablist" aria-label="Filter orders by status">${chipsHtml}</div>
+      </div>`;
+
+    const q = ordersSearchQuery.trim().toLowerCase();
+    const visibleOrders = orders.filter((o) => {
+      if (ordersFilterStatus !== "all" && o.status !== ordersFilterStatus) return false;
+      if (!q) return true;
+      const hay = [
+        o.orderNumber, o.invoiceNumber, o.customer?.name, o.customer?.email,
+        o.customer?.phone, o.shipping?.city, o.shipping?.country, o.trackingNumber,
+        ...(o.items || []).map((i) => `${i.id} ${i.name}`)
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    const listHtml = visibleOrders.length === 0
+      ? `<div class="empty-state">
+           <div class="empty-state-title">${orders.length === 0 ? "No Orders Yet" : "No Matching Orders"}</div>
+           <p class="empty-state-desc">${orders.length === 0 ? "Orders completed on checkout.html will appear here automatically." : "Try clearing your search or selecting another status tab."}</p>
+           ${(ordersSearchQuery || ordersFilterStatus !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="order-status-chip" data-status="all">Show All Orders</button>` : ""}
+         </div>`
+      : visibleOrders.map((o) => {
+          const ordId = esc(o.orderNumber);
+          const isOpen = expandedOrders.has(o.orderNumber);
+          const statusLabel = ORDER_STATUS_LABEL[o.status] || o.status;
+          const totalItems = (o.items || []).reduce((s, it) => s + Number(it.qty || 1), 0);
+          const statusOpts = ORDER_STATUS_OPTIONS.map((opt) =>
+            `<option value="${esc(opt.value)}"${opt.value === o.status ? " selected" : ""}>${esc(opt.label)}</option>`
+          ).join("");
+          const itemRows = (o.items || []).map((it) => `
+            <tr>
+              <td><strong>${esc(it.name)}</strong><br><span class="field-hint">${esc(it.id)}</span></td>
+              <td>${esc(it.alloy)}<br><span class="field-hint">${esc(it.size)}</span></td>
+              <td class="num">${it.qty}</td>
+              <td class="num">$${Number(it.lineTotal || 0).toFixed(2)}</td>
+            </tr>
+          `).join("");
+          const inferredCourier = inferCourierFromMethod(o.shipping?.methodName);
+          const effectiveCourier = o.courier || inferredCourier;
+          const isGroupedCourier = !o.courier && !inferredCourier && Boolean(o.shipping?.methodName);
+          const courierPlaceholder = isGroupedCourier ? "Enter JNE or J&T" : "e.g. DHL Express / SiCepat";
+          const waDigits = String(o.customer?.phone || "").replace(/\D/g, "");
+          const waMsg = encodeURIComponent(
+            `Hello ${o.customer?.name || ""}, update for your Artfuli Jewelry order ${o.orderNumber}: Status is now "${statusLabel}"${o.trackingNumber ? ` (${effectiveCourier || "Courier"} Tracking: ${o.trackingNumber})` : ""}.`
+          );
+
+          return `<section class="acc-card${isOpen ? " is-open" : ""}" data-order-card="${ordId}">
+            <button type="button" class="acc-summary" data-action="order-toggle" data-order="${ordId}" aria-expanded="${isOpen}">
+              <div class="acc-summary-left">
+                <div class="acc-info">
+                  <div class="acc-title">${ordId} · ${esc(o.customer?.name || "Customer")}</div>
+                  <div class="acc-meta">
+                    <span class="order-status-pill is-${esc(o.status)}">${esc(statusLabel)}</span>
+                    <span>${esc(formatOrderDate(o.createdAt))}</span>
+                    <span>${totalItems} item${totalItems === 1 ? "" : "s"}</span>
+                    ${o.shipping?.city ? `<span>${esc(o.shipping.city)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="acc-summary-right">
+                <div class="acc-price-col">
+                  <div class="acc-price">$${Number(o.grandTotal || 0).toFixed(2)}</div>
+                  <div class="acc-subprice">${esc(o.invoiceNumber || "USD")}</div>
+                </div>
+                <span class="acc-toggle-pill">
+                  <span>${isOpen ? "Hide" : "Manage"}</span>
+                  ${CHEVRON_SVG}
+                </span>
+              </div>
+            </button>
+
+            ${isOpen ? `<div class="acc-body">
+              <div class="order-meta-grid">
+                <div>
+                  <div class="order-meta-label">Customer</div>
+                  <div><strong>${esc(o.customer?.name || "—")}</strong></div>
+                  <div>${esc(o.customer?.email || "—")}</div>
+                  <div>${esc(o.customer?.phone || "—")}</div>
+                </div>
+                <div>
+                  <div class="order-meta-label">Shipping Address</div>
+                  <div>${esc(o.shipping?.address || "—")}</div>
+                  <div>${esc(o.shipping?.city || "")}, ${esc(o.shipping?.province || "")} ${esc(o.shipping?.postal || "")}, ${esc(o.shipping?.country || "")}</div>
+                  <div class="field-hint">${esc(o.shipping?.methodName || "")} (${o.shippingCost ? `$${Number(o.shippingCost).toFixed(2)} USD` : "Complimentary"})</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="order-items-table">
+                  <thead>
+                    <tr><th>Piece &amp; SKU</th><th>Finish &amp; Size</th><th class="num">Qty</th><th class="num">Total</th></tr>
+                  </thead>
+                  <tbody>${itemRows}</tbody>
+                </table>
+              </div>
+
+              ${o.notes ? `<div class="order-note-box"><strong>Customer Note:</strong> ${esc(o.notes)}</div>` : ""}
+
+              <div class="card-divider">
+                <div class="card-divider-label">Fulfillment &amp; Tracking</div>
+                <div class="order-fulfillment-grid">
+                  <label class="field">
+                    <span class="field-label">Order Status</span>
+                    <select data-ord-field="status">${statusOpts}</select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Actual Courier Used</span>
+                    <input type="text" data-ord-field="courier" placeholder="${esc(courierPlaceholder)}" value="${esc(effectiveCourier)}">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Tracking Number / Resi</span>
+                    <input type="text" data-ord-field="trackingNumber" placeholder="Enter tracking number" value="${esc(o.trackingNumber || "")}">
+                  </label>
+                </div>
+                ${o.shipping?.methodName ? `<p class="field-hint" style="margin-top: 8px;">Customer checkout selection: <strong>${esc(o.shipping.methodName)}</strong>${isGroupedCourier ? " — choose the actual courier (e.g. JNE or J&T) when entering tracking." : (!o.courier && inferredCourier ? " (auto-filled; edit only if changed)." : ".")}</p>` : ""}
+
+                <div class="order-action-footer">
+                  <div class="order-action-left">
+                    <a href="invoice.html?order=${encodeURIComponent(o.orderNumber)}&amp;source=admin" class="mini-btn" data-action="order-invoice" data-order="${ordId}">View Invoice</a>
+                    ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Customer ↗</a>` : ""}
+                    <button type="button" class="btn-danger-ghost" data-action="order-delete" data-order="${ordId}">Delete Order</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="order-save" data-order="${ordId}">Save Update</button>
+                </div>
+              </div>
+            </div>` : ""}
+          </section>`;
+        }).join("");
+
+    return renderInboxSubtabs() + statsBar + filterBar + listHtml;
+  }
+
+  async function loadOrders({ silent = false } = {}) {
+    if (!token) return;
+    const { res, data } = await api("/api/orders");
+    if (res.status === 401) return handleExpired();
+    if (res.ok && Array.isArray(data.orders)) {
+      orders = data.orders;
+      syncOrdersBadge();
+      return true;
+    }
+    if (!silent) toast(data.error || "Could not load orders from server.", "error");
+    return false;
+  }
+
+  async function loadInquiries({ silent = false } = {}) {
+    if (!token) return;
+    const { res, data } = await api("/api/inquiries");
+    if (res.status === 401) return handleExpired();
+    if (res.ok && Array.isArray(data.inquiries)) {
+      inquiries = data.inquiries;
+      syncOrdersBadge();
+      return true;
+    }
+    if (!silent) toast(data.error || "Could not load inquiries from server.", "error");
+    return false;
+  }
+
+  function syncOrdersBadge() {
+    const badge = $("#ordersNavBadge");
+    if (!badge) return;
+    const unreadOrders = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
+    const unreadInq = inquiries.filter((i) => i.id && !seenInquiries.has(i.id)).length;
+    const totalUnread = unreadOrders + unreadInq;
+    if (totalUnread > 0) {
+      badge.hidden = false;
+      badge.textContent = `${totalUnread} New`;
+      badge.classList.remove("is-live");
+    } else {
+      badge.hidden = true;
+      badge.textContent = "";
+      badge.classList.remove("is-live");
+    }
   }
 
   /* ---------- Rendering & State ---------- */
@@ -598,11 +1361,17 @@
     $("#viewBody").innerHTML = v.render();
     document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
 
+    const contentActions = $("#contentActions");
+    const ordersActions = $("#ordersActions");
+    if (contentActions) contentActions.hidden = view === "orders";
+    if (ordersActions) ordersActions.hidden = view !== "orders";
+
     const badge = $("#catalogNavBadge");
     if (badge) {
-      badge.textContent = CATALOG_ENABLED ? "Live" : "Nonaktif";
+      badge.textContent = CATALOG_ENABLED ? "Live" : "Off";
       badge.classList.toggle("is-live", CATALOG_ENABLED);
     }
+    syncOrdersBadge();
 
     syncDirty();
   }
@@ -612,6 +1381,8 @@
     $("#dirtyNote").hidden = !d;
     $("#saveBtn").disabled = !d;
     $("#discardBtn").disabled = !d;
+    const bar = $("#floatingSaveBar");
+    if (bar) bar.hidden = !d || view === "orders";
   }
 
   let toastTimer;
@@ -685,6 +1456,37 @@
       render();
       return;
     }
+    if (el.id === "catalogAlloyFilter") {
+      if (!CATALOG_ENABLED) return;
+      catalogFilterAlloy = el.value;
+      render();
+      return;
+    }
+    if (el.id === "ordersSearchInput") {
+      ordersSearchQuery = el.value;
+      render();
+      const input = $("#ordersSearchInput");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+      return;
+    }
+    if (el.id === "ordersStatusFilter") {
+      ordersFilterStatus = el.value;
+      render();
+      return;
+    }
+    if (el.id === "inquiriesSearchInput") {
+      inquiriesSearchQuery = el.value;
+      render();
+      const input = $("#inquiriesSearchInput");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+      return;
+    }
 
     const path = el.dataset.path;
     if (!path) return;
@@ -727,6 +1529,19 @@
         [slides[i], slides[j]] = [slides[j], slides[i]];
       }
       render();
+    } else if (action.startsWith("bespoke-")) {
+      const examples = ensureBespoke().examples;
+      const i = Number(btn.dataset.index);
+      if (action === "bespoke-add" && examples.length < MAX_BESPOKE_EXAMPLES) {
+        examples.push({ image: "images/cad-design.jpg", caption: "New custom design example." });
+      } else if (action === "bespoke-remove" && examples.length > 1) {
+        examples.splice(i, 1);
+      } else if (action === "bespoke-up" || action === "bespoke-down") {
+        const j = action === "bespoke-up" ? i - 1 : i + 1;
+        if (j < 0 || j >= examples.length) return;
+        [examples[i], examples[j]] = [examples[j], examples[i]];
+      }
+      render();
     } else if (action === "move-up" || action === "move-down") {
       const i = Number(btn.dataset.index);
       const j = action === "move-up" ? i - 1 : i + 1;
@@ -737,7 +1552,19 @@
     } else if (action.startsWith("catalog-")) {
       const items = getCatalogItems();
       const i = Number(btn.dataset.index);
-      if (action === "catalog-add") {
+      if (action === "catalog-toggle") {
+        const key = String(i);
+        if (expandedCatalog.has(key)) expandedCatalog.delete(key);
+        else expandedCatalog.add(key);
+      } else if (action === "catalog-stock-dec" || action === "catalog-stock-inc") {
+        if (!items[i]) return;
+        const curr = Number(items[i].stock ?? 0);
+        items[i].stock = action === "catalog-stock-inc" ? curr + 1 : Math.max(0, curr - 1);
+      } else if (action === "catalog-reset-filters") {
+        catalogSearchQuery = "";
+        catalogFilterCategory = "all";
+        catalogFilterAlloy = "all";
+      } else if (action === "catalog-add") {
         items.push({
           sku: `AJ-NEW-00${items.length + 1}`,
           title: "New Atelier Piece",
@@ -748,6 +1575,7 @@
           dimensions: "6.0 mm profile",
           silverPrice: 150,
           vermeilPrice: 195,
+          stock: 10,
           moq: 1,
           featured: false,
           isNew: true,
@@ -756,15 +1584,171 @@
           hoverImage: "images/edition-rings.webp",
           description: "Handcrafted in our Bali silversmithing workshop."
         });
+        expandedCatalog.add(String(items.length - 1));
       } else if (action === "catalog-remove" && items.length > 1) {
+        if (!confirm(`Remove "${items[i]?.title || "this product"}" from catalog?`)) return;
         items.splice(i, 1);
+        expandedCatalog.clear();
       } else if (action === "catalog-up" || action === "catalog-down") {
         const j = action === "catalog-up" ? i - 1 : i + 1;
         if (j < 0 || j >= items.length) return;
         [items[i], items[j]] = [items[j], items[i]];
+        expandedCatalog.clear();
       }
       render();
+    } else if (action === "inbox-tab") {
+      const next = btn.dataset.tab === "inquiries" ? "inquiries" : "orders";
+      inboxTab = next;
+      if (next === "orders") {
+        loadOrders().then((ok) => {
+          if (ok) markOrdersAsSeen();
+          render();
+        });
+      } else {
+        loadInquiries().then((ok) => {
+          if (ok) markInquiriesAsSeen();
+          render();
+        });
+      }
+    } else if (action === "inquiry-toggle") {
+      const inqId = btn.dataset.inquiry;
+      if (!inqId) return;
+      if (expandedInquiries.has(inqId)) {
+        expandedInquiries.delete(inqId);
+        render();
+      } else {
+        expandedInquiries.add(inqId);
+        render();
+        markInquiryReviewed(inqId);
+      }
+    } else if (action === "inquiry-status-chip") {
+      inquiriesFilterStatus = btn.dataset.status || "all";
+      if (inquiriesFilterStatus === "all" && btn.classList.contains("btn")) inquiriesSearchQuery = "";
+      render();
+    } else if (action === "inquiry-save") {
+      const inqId = btn.dataset.inquiry;
+      const cardEl = btn.closest("[data-inquiry-card]");
+      if (!inqId || !cardEl) return;
+      const status = cardEl.querySelector('[data-inq-field="status"]').value;
+      const adminNotes = cardEl.querySelector('[data-inq-field="adminNotes"]').value;
+      btn.disabled = true;
+      api(`/api/inquiries/${encodeURIComponent(inqId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, adminNotes })
+      }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          btn.disabled = false;
+          return toast(data.error || "Failed to update inquiry", "error");
+        }
+        const idx = inquiries.findIndex((i) => i.id === inqId);
+        if (idx >= 0) inquiries[idx] = data.inquiry;
+        render();
+        toast(`Inquiry ${inqId} updated.`, "ok");
+      });
+    } else if (action === "inquiry-delete") {
+      const inqId = btn.dataset.inquiry;
+      if (!inqId || !confirm(`Delete inquiry ${inqId}?`)) return;
+      api(`/api/inquiries/${encodeURIComponent(inqId)}`, { method: "DELETE" }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) return toast(data.error || "Failed to delete inquiry", "error");
+        inquiries = inquiries.filter((i) => i.id !== inqId);
+        render();
+        toast(`Inquiry ${inqId} deleted.`, "ok");
+      });
+    } else if (action === "order-invoice") {
+      const ordId = btn.dataset.order;
+      const ord = orders.find((o) => o.orderNumber === ordId);
+      if (ord) {
+        try { localStorage.setItem("artfuli_preview_admin_invoice", JSON.stringify(ord)); } catch {}
+      }
+      // allow default link navigation to open invoice.html in a new tab
+    } else if (action === "order-toggle") {
+      const ordId = btn.dataset.order;
+      if (!ordId) return;
+      if (expandedOrders.has(ordId)) expandedOrders.delete(ordId);
+      else expandedOrders.add(ordId);
+      render();
+    } else if (action === "order-status-chip") {
+      ordersFilterStatus = btn.dataset.status || "all";
+      if (ordersFilterStatus === "all" && btn.classList.contains("btn")) ordersSearchQuery = "";
+      render();
+    } else if (action === "orders-refresh") {
+      loadOrders().then((ok) => {
+        if (ok && view === "orders") markOrdersAsSeen();
+        render();
+        if (ok) toast("Orders refreshed.", "ok");
+      });
+    } else if (action === "orders-export") {
+      exportOrdersCsv();
+    } else if (action === "order-save") {
+      const ordId = btn.dataset.order;
+      const cardEl = btn.closest("[data-order-card]");
+      if (!ordId || !cardEl) return;
+      const status = cardEl.querySelector('[data-ord-field="status"]').value;
+      const courier = cardEl.querySelector('[data-ord-field="courier"]').value;
+      const trackingNumber = cardEl.querySelector('[data-ord-field="trackingNumber"]').value;
+      btn.disabled = true;
+      api(`/api/orders/${encodeURIComponent(ordId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, courier, trackingNumber })
+      }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          btn.disabled = false;
+          return toast(data.error || "Failed to update order", "error");
+        }
+        const idx = orders.findIndex((o) => o.orderNumber === ordId);
+        if (idx >= 0) orders[idx] = data.order;
+        const adj = data.stockAdjusted;
+        const after = adj && !isDirty() ? loadContent().catch(() => {}) : Promise.resolve();
+        after.then(() => {
+          render();
+          if (adj && adj.action === "restored") {
+            toast(`Order ${ordId} cancelled — ${adj.units} pcs restored to stock.`, "ok");
+          } else if (adj && adj.action === "deducted") {
+            toast(`Order ${ordId} reopened — ${adj.units} pcs deducted from stock.`, "ok");
+          } else {
+            toast(`Order ${ordId} updated.`, "ok");
+          }
+        });
+      });
+    } else if (action === "order-delete") {
+      const ordId = btn.dataset.order;
+      const ord = orders.find((o) => o.orderNumber === ordId);
+      if (!ordId || !ord) return;
+      const willRestore = !ord.stockRestored && ord.stockDeducted !== false &&
+        ord.status !== "cancelled" && ord.status !== "shipped" && ord.status !== "completed";
+      const confirmMsg = willRestore
+        ? `Delete order ${ordId}? Because it has not been shipped, its item stock will be restored automatically.`
+        : `Delete order ${ordId} from preview records? Stock will not be changed.`;
+      if (!confirm(confirmMsg)) return;
+      api(`/api/orders/${encodeURIComponent(ordId)}`, { method: "DELETE" }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) return toast(data.error || "Failed to delete order", "error");
+        orders = orders.filter((o) => o.orderNumber !== ordId);
+        const after = data.stockRestored && !isDirty() ? loadContent().catch(() => {}) : Promise.resolve();
+        after.then(() => {
+          render();
+          toast(
+            data.stockRestored
+              ? `Order ${ordId} deleted — ${data.restoredUnits} pcs restored to stock.`
+              : `Order ${ordId} deleted.`,
+            "ok"
+          );
+        });
+      });
     }
+  });
+
+  $("#viewBody").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const target = e.target.closest('[role="button"][data-action="catalog-toggle"]');
+    if (!target) return;
+    e.preventDefault();
+    target.click();
   });
 
   $("#fileInput").addEventListener("change", async (e) => {
@@ -784,40 +1768,104 @@
   });
 
   document.querySelectorAll(".nav-item").forEach((b) =>
-    b.addEventListener("click", () => {
+    b.addEventListener("click", async () => {
       view = b.dataset.view;
+      if (view === "orders") {
+        const [okOrd, okInq] = await Promise.all([loadOrders(), loadInquiries()]);
+        if (inboxTab === "orders" && okOrd) markOrdersAsSeen();
+        if (inboxTab === "inquiries" && okInq) markInquiriesAsSeen();
+      }
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     })
   );
 
-  $("#saveBtn").addEventListener("click", async () => {
+  async function saveChanges() {
     if (!/^\d{8,15}$/.test(String(content.contact.whatsapp || ""))) {
       view = "contact";
       render();
       return toast("WhatsApp number must be digits only with country code (e.g. 6281234567890).", "error");
     }
+    const prevCatalog = (() => {
+      try {
+        const parsed = JSON.parse(savedSnapshot);
+        return new Map((parsed.catalog?.items || []).map((it) => [it.sku, it.stock]));
+      } catch {
+        return new Map();
+      }
+    })();
+    const stockEdits = (content.catalog?.items || [])
+      .filter((it) => it && typeof it.sku === "string" && prevCatalog.get(it.sku) !== it.stock)
+      .map((it) => it.sku);
     $("#saveBtn").disabled = true;
+    const floatingSave = $("#floatingSaveBtn");
+    if (floatingSave) floatingSave.disabled = true;
     const { res, data } = await api("/api/content", {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Preserve-Stock": "1",
+        "X-Stock-Edits": stockEdits.join(",")
+      },
       body: JSON.stringify(content)
     });
+    if (floatingSave) floatingSave.disabled = false;
     if (res.status === 401) return handleExpired();
     if (!res.ok) {
       syncDirty();
       return toast(data.error || "Could not save content", "error");
     }
+    if (data && data.stocks && Array.isArray(content.catalog?.items)) {
+      for (const it of content.catalog.items) {
+        if (it && typeof data.stocks[it.sku] === "number") {
+          it.stock = data.stocks[it.sku];
+        }
+      }
+    }
     savedSnapshot = JSON.stringify(content);
     syncDirty();
-    toast("Saved. Live landing page updated.", "ok");
-  });
+    if (view === "catalog") render();
+    toast("Changes saved and live.", "ok");
+  }
 
-  $("#discardBtn").addEventListener("click", () => {
-    if (!confirm("Discard all unsaved edits on this view?")) return;
+  function discardChanges() {
+    if (!confirm("Discard all unsaved edits?")) return;
     content = JSON.parse(savedSnapshot);
     render();
-  });
+  }
+
+  $("#saveBtn").addEventListener("click", saveChanges);
+  $("#discardBtn").addEventListener("click", discardChanges);
+  const floatingSaveBtn = $("#floatingSaveBtn");
+  const floatingDiscardBtn = $("#floatingDiscardBtn");
+  if (floatingSaveBtn) floatingSaveBtn.addEventListener("click", saveChanges);
+  if (floatingDiscardBtn) floatingDiscardBtn.addEventListener("click", discardChanges);
+
+  const topbarRefreshOrders = $("#topbarRefreshOrders");
+  const topbarExportOrders = $("#topbarExportOrders");
+  if (topbarRefreshOrders) {
+    topbarRefreshOrders.addEventListener("click", () => {
+      if (inboxTab === "inquiries") {
+        loadInquiries().then((ok) => {
+          if (ok && view === "orders") markInquiriesAsSeen();
+          render();
+          if (ok) toast("Inquiries refreshed.", "ok");
+        });
+      } else {
+        loadOrders().then((ok) => {
+          if (ok && view === "orders") markOrdersAsSeen();
+          render();
+          if (ok) toast("Orders refreshed.", "ok");
+        });
+      }
+    });
+  }
+  if (topbarExportOrders) {
+    topbarExportOrders.addEventListener("click", () => {
+      if (inboxTab === "inquiries") exportInquiriesCsv();
+      else exportOrdersCsv();
+    });
+  }
 
   $("#logoutBtn").addEventListener("click", async () => {
     if (isDirty() && !confirm("You have unsaved changes. Sign out anyway?")) return;
@@ -848,6 +1896,11 @@
         token = data.token;
         sessionStorage.setItem(TOKEN_KEY, token);
         await loadContent();
+        await Promise.all([loadOrders(), loadInquiries()]);
+        if (view === "orders") {
+          if (inboxTab === "inquiries") markInquiriesAsSeen();
+          else markOrdersAsSeen();
+        }
         showConsole();
       }
     } catch {
@@ -884,6 +1937,21 @@
     showLogin("Your atelier session expired. Please sign in again.");
   }
 
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !token || $("#console").hidden) return;
+    const prevOrdSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
+    const prevInqSig = inquiries.map((i) => `${i.id}:${i.status}:${i.updatedAt || ""}`).join("|");
+    const [okOrd, okInq] = await Promise.all([loadOrders({ silent: true }), loadInquiries({ silent: true })]);
+    const nextOrdSig = orders.map((o) => `${o.orderNumber}:${o.status}:${o.updatedAt || ""}`).join("|");
+    const nextInqSig = inquiries.map((i) => `${i.id}:${i.status}:${i.updatedAt || ""}`).join("|");
+    const changed = (okOrd && nextOrdSig !== prevOrdSig) || (okInq && nextInqSig !== prevInqSig);
+    if (view === "orders" && changed) {
+      if (inboxTab === "inquiries" && okInq) markInquiriesAsSeen();
+      else if (inboxTab === "orders" && okOrd) markOrdersAsSeen();
+      render();
+    }
+  });
+
   window.addEventListener("beforeunload", (e) => {
     if (isDirty()) { e.preventDefault(); e.returnValue = ""; }
   });
@@ -895,6 +1963,11 @@
       if (res.ok) {
         try {
           await loadContent();
+          await Promise.all([loadOrders(), loadInquiries()]);
+          if (view === "orders") {
+            if (inboxTab === "inquiries") markInquiriesAsSeen();
+            else markOrdersAsSeen();
+          }
           return showConsole();
         } catch {
           showLogin("Could not load content. Sign in again to retry.");

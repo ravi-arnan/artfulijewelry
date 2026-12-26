@@ -87,6 +87,126 @@
       }
     ]
   },
+  "catalog": {
+    "heading": "Atelier Archival Catalog",
+    "intro": "Every piece is forged in our Bali workshop in solid 925 sterling silver and heavy 2.5-micron 18k gold vermeil, verified via XRF spectrometry.",
+    "items": [
+      {
+        "sku": "AJ-RNG-014",
+        "title": "Subak Architectural Signet",
+        "category": "rings",
+        "status": "in_stock",
+        "alloy": "925 Sterling Silver & 18k Gold Vermeil",
+        "baseWeight": 11.4,
+        "dimensions": "8.5 mm band width · 2.2 mm wall",
+        "silverPrice": 165,
+        "vermeilPrice": 215,
+        "moq": 1,
+        "featured": true,
+        "isNew": false,
+        "xrfVerified": true,
+        "image": "images/bench-signet.webp",
+        "hoverImage": "images/edition-rings.webp",
+        "description": "Hand-forged in Bali with a solid inner gallery and river-agate burnished bevels.",
+        "stock": 12
+      },
+      {
+        "sku": "AJ-PND-009",
+        "title": "Amethyst Druzy & Botanical Collar",
+        "category": "necklaces",
+        "status": "in_stock",
+        "alloy": "925 Sterling Silver & 18k Gold Vermeil",
+        "baseWeight": 22.8,
+        "dimensions": "42 cm collar · 28 mm bezel drop",
+        "silverPrice": 240,
+        "vermeilPrice": 310,
+        "moq": 1,
+        "featured": true,
+        "isNew": true,
+        "xrfVerified": true,
+        "image": "images/bench-pendant.webp",
+        "hoverImage": "images/edition-pendants.webp",
+        "description": "Lost-wax botanical collar set with raw crystalline amethyst druzy and solid sterling clasp.",
+        "stock": 6
+      },
+      {
+        "sku": "AJ-EAR-028",
+        "title": "Jawan Botanical Drop Earrings",
+        "category": "earrings",
+        "status": "in_stock",
+        "alloy": "925 Sterling Silver & 18k Gold Vermeil",
+        "baseWeight": 8.6,
+        "dimensions": "34 mm drop length · 0.9 mm post",
+        "silverPrice": 145,
+        "vermeilPrice": 190,
+        "moq": 1,
+        "featured": true,
+        "isNew": false,
+        "xrfVerified": true,
+        "image": "images/bench-earrings.webp",
+        "hoverImage": "images/edition-earrings.webp",
+        "description": "Sculptural openwork drops with traditional Balinese jawan micro-granulation and hypoallergenic posts.",
+        "stock": 7
+      },
+      {
+        "sku": "AJ-CUF-004",
+        "title": "Klotok Heavy Wrist Cuff",
+        "category": "bracelets",
+        "status": "made_to_order",
+        "alloy": "925 Sterling Silver & 18k Gold Vermeil",
+        "baseWeight": 38.5,
+        "dimensions": "64 mm inner span · 12 mm profile",
+        "silverPrice": 320,
+        "vermeilPrice": 410,
+        "moq": 1,
+        "featured": false,
+        "isNew": false,
+        "xrfVerified": true,
+        "image": "images/bench-cuff.webp",
+        "hoverImage": "images/edition-cuffs.webp",
+        "description": "Cold-hammered solid ingot wrist cuff tension-forged for structural permanence.",
+        "stock": 2
+      },
+      {
+        "sku": "AJ-MEN-019",
+        "title": "Batur Hammered Signet Band",
+        "category": "mens",
+        "status": "made_to_order",
+        "alloy": "925 Sterling Silver & 18k Gold Vermeil",
+        "baseWeight": 15.2,
+        "dimensions": "10 mm face · 2.6 mm heavy shank",
+        "silverPrice": 185,
+        "vermeilPrice": 245,
+        "moq": 1,
+        "featured": false,
+        "isNew": true,
+        "xrfVerified": true,
+        "image": "images/edition-rings.webp",
+        "hoverImage": "images/bench-signet.webp",
+        "description": "Weighted architectural signet crafted from dense sterling bullion with satin-brushed shoulders.",
+        "stock": 5
+      },
+      {
+        "sku": "AJ-VRM-031",
+        "title": "Uluwatu 18k Vermeil Suite",
+        "category": "vermeil",
+        "status": "archival",
+        "alloy": "18k Gold Vermeil (2.5 µm) over 925 Silver",
+        "baseWeight": 44,
+        "dimensions": "Collar, cuff & ring archive set",
+        "silverPrice": 420,
+        "vermeilPrice": 540,
+        "moq": 1,
+        "featured": true,
+        "isNew": false,
+        "xrfVerified": true,
+        "image": "images/lookbook-plate-1.webp",
+        "hoverImage": "images/lookbook-hero-2.webp",
+        "description": "Curated ceremonial vermeil pairing featuring heavy 2.5-micron 18k electro-bonding over a recycled 925 core.",
+        "stock": 2
+      }
+    ]
+  },
   "bench": {
     "pieces": {
       "signet": {
@@ -223,6 +343,20 @@
     "recycledDesc": "We refine and alloy certified recycled Indonesian silver and gold granules in-house, reducing primary mining impact while maintaining 99.9% base bullion purity prior to alloying.",
     "renewalTitle": "Vermeil Renewal Service",
     "renewalDesc": "Every collector receives lifetime access to ultrasonic cleaning, river-agate repolishing, and at-cost 2.5-micron 18k gold re-vermeil servicing at our Bali atelier."
+  },
+  "bespoke": {
+    "heading": "Bespoke 3D CAD and Casting",
+    "intro": "Beyond our ready-to-wear archive, Artfuli opens its Bali atelier to private collectors and independent jewelry houses worldwide. Send us a sketch, heirloom reference, or technical specification to initiate a custom commission.",
+    "examples": [
+      {
+        "image": "images/cad-design.jpg",
+        "caption": "Precision 3D CAD geometry with exact stone-seat tolerances."
+      },
+      {
+        "image": "images/cad-printing.jpg",
+        "caption": "Micro-layer castable resin printing for direct silver or gold investment."
+      }
+    ]
   },
   "contact": {
     "whatsapp": "6281234567890",

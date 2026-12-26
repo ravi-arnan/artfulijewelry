@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order | Artfuli Jewelry Atelier, Bali</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --ground-outer: #ECE8E1;
+      --border-frame: #D8D2C5;
+      --ground-primary: #F4F2EE;
+      --ground-secondary: #EAE6DF;
+      --ground-tertiary: #E1DCD3;
+      --surface: #FFFFFF;
+      --ink-primary: #141116;
+      --ink-secondary: #4E4656;
+      --brand-accent: #551F51;
+      --brand-accent-hover: #3F153C;
+      --brand-accent-text: #FAF8F5;
+      --ok: #1E6B52;
+      --pending: #8A6928;
+      --danger: #9B2C2C;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --container-max: 1240px;
+    }
+
+    [data-theme="dark"] {
+      --ground-outer: #07050A;
+      --border-frame: #2A2331;
+      --ground-primary: #0D0B0F;
+      --ground-secondary: #15121A;
+      --ground-tertiary: #1F1B26;
+      --surface: #1A1620;
+      --ink-primary: #FAF8F5;
+      --ink-secondary: #C6BECB;
+      --brand-accent: #C5A059;
+      --brand-accent-hover: #D4B26F;
+      --brand-accent-text: #141116;
+      --ok: #4FC8A0;
+      --pending: #E3BC6C;
+      --danger: #F08A8A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: var(--ground-outer);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-canvas {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      background-color: var(--ground-primary);
+      border-left: 1px solid var(--border-frame);
+      border-right: 1px solid var(--border-frame);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 76px;
+      background-color: var(--ground-primary);
+      border-bottom: 1px solid var(--border-frame);
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-emblem { width: 38px; height: 38px; object-fit: contain; }
+    .brand-wordmark { height: 36px; width: auto; object-fit: contain; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 1px solid var(--border-frame);
+      background-color: var(--surface);
+    }
+
+    .nav-back:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+    }
+
+    .theme-btn {
+      width: 38px;
+      height: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border-frame);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+
+    .track-hero {
+      padding: 44px 0 32px;
+      border-bottom: 1px solid var(--border-frame);
+      background-color: var(--ground-secondary);
+    }
+
+    .breadcrumb {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brand-accent);
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 500;
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+
+    .page-sub {
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    .track-main {
+      flex: 1;
+      padding: 36px 0 72px;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border-frame);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .lookup-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .field input {
+      width: 100%;
+      height: 44px;
+      padding: 10px 14px;
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame);
+      border-bottom: 2px solid var(--brand-accent);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      background-color: var(--surface);
+      border-color: var(--brand-accent);
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 22px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) { background-color: var(--brand-accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+      border-color: var(--border-frame);
+    }
+
+    .btn-secondary:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+
+    .form-error {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--danger);
+      background-color: rgba(155, 44, 44, 0.08);
+      color: var(--danger);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .lookup-hint {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Order result */
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-frame);
+      flex-wrap: wrap;
+    }
+
+    .ord-code {
+      font-family: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--brand-accent);
+      letter-spacing: 0.06em;
+    }
+
+    .result-title {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .meta-sub {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--ok);
+      color: var(--ok);
+      margin-bottom: 8px;
+    }
+
+    .status-pill.is-pending { border-color: var(--pending); color: var(--pending); }
+    .status-pill.is-active { border-color: var(--brand-accent); color: var(--brand-accent); }
+    .status-pill.is-cancelled { border-color: var(--danger); color: var(--danger); }
+
+    .grand-total {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Progress timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 16px;
+      border-top: 3px solid var(--border-frame);
+    }
+
+    .step.is-done {
+      border-top-color: var(--ok);
+    }
+
+    .step.is-current {
+      border-top-color: var(--brand-accent);
+    }
+
+    .step-num {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .step.is-done .step-num { color: var(--ok); }
+    .step.is-current .step-num { color: var(--brand-accent); }
+
+    .step-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .cancelled-banner {
+      margin: 22px 0;
+      padding: 16px 20px;
+      border-left: 4px solid var(--danger);
+      background-color: rgba(155, 44, 44, 0.08);
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+    }
+
+    /* Tracking & destination grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .info-box {
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame);
+      padding: 18px 20px;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .info-main {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    .info-sub {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .resi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-frame);
+    }
+
+    .resi-code {
+      font-family: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border-frame);
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+
+    /* Items table */
+    .table-wrap { overflow-x: auto; margin-top: 22px; }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .items-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding: 8px 10px 10px 0;
+      border-bottom: 1.5px solid var(--border-frame);
+    }
+
+    .items-table td {
+      padding: 12px 10px 12px 0;
+      border-bottom: 1px solid var(--border-frame);
+      font-size: 0.86rem;
+    }
+
+    .items-table th.num,
+    .items-table td.num {
+      text-align: right;
+      padding-right: 0;
+      white-space: nowrap;
+    }
+
+    .result-actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .atelier-footer {
+      border-top: 1px solid var(--border-frame);
+      padding: 24px 0;
+      background-color: var(--ground-secondary);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 820px) {
+      .lookup-form { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr; gap: 8px; }
+      .step { padding-top: 8px; padding-left: 12px; border-top: 0; border-left: 3px solid var(--border-frame); }
+      .step.is-done { border-left-color: var(--ok); }
+      .step.is-current { border-left-color: var(--brand-accent); }
+      .info-grid { grid-template-columns: 1fr; }
+      .grand-total { text-align: left; }
+      .container, .header-inner { padding: 0 18px; }
+      .panel { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-canvas">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="landing.html" class="brand-link" aria-label="Artfuli Jewelry Home">
+          <img src="images/artfuli-emblem.png" alt="Artfuli Emblem" class="brand-emblem">
+          <img src="images/artfuli-wordmark.png" alt="Artfuli Jewelry" class="brand-wordmark" id="headerWordmark">
+        </a>
+        <div class="header-actions">
+          <button type="button" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+            <i data-lucide="moon" id="themeIcon" style="width: 17px; height: 17px;"></i>
+          </button>
+          <a href="catalog.html" class="nav-back">
+            <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+            <span>Back to Catalog</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section class="track-hero">
+      <div class="container">
+        <div class="breadcrumb">Client Care / Order Tracking</div>
+        <h1 class="page-title">Track Your Atelier Order</h1>
+        <p class="page-sub">Enter your order number and the email address used during checkout to view live crafting progress, courier tracking, and your digital invoice.</p>
+      </div>
+    </section>
+
+    <main class="track-main">
+      <div class="container">
+        <section class="panel">
+          <form class="lookup-form" id="trackForm" autocomplete="off">
+            <label class="field">
+              <span class="field-label">Order Number *</span>
+              <input type="text" id="trackOrderNumber" placeholder="e.g. ORD-20261223-2560" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Checkout Email *</span>
+              <input type="email" id="trackEmail" placeholder="e.g. name@example.com" required>
+            </label>
+            <button type="submit" class="btn-primary" id="trackSubmitBtn">
+              <i data-lucide="search" style="width: 15px; height: 15px;"></i>
+              <span>Track Order</span>
+            </button>
+          </form>
+          <div class="form-error" id="trackError" role="alert" hidden></div>
+          <p class="lookup-hint">You can find your order number on your digital invoice (format: <strong>ORD-YYYYMMDD-XXXX</strong>).</p>
+        </section>
+
+        <section class="panel" id="trackResult" hidden>
+          <div class="result-head">
+            <div>
+              <div class="ord-code" id="resOrderNumber">—</div>
+              <h2 class="result-title" id="resCustomerName">—</h2>
+              <div class="meta-sub">Invoice: <span id="resInvoiceNumber">—</span> · Placed: <span id="resDate">—</span></div>
+            </div>
+            <div>
+              <div class="status-pill" id="resStatusPill">—</div>
+              <div class="grand-total" id="resTotal">$0 USD</div>
+            </div>
+          </div>
+
+          <div class="timeline" id="resTimeline"></div>
+          <div class="cancelled-banner" id="resCancelledBanner" hidden>
+            <strong>This order has been cancelled.</strong> Any reserved stock has been released. If you believe this is a mistake, please reach out to our atelier concierge via WhatsApp.
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="info-label">Shipping &amp; Courier Tracking</div>
+              <div class="info-main" id="resShippingMethod">—</div>
+              <div class="info-sub" id="resShippingEta">—</div>
+              <div class="resi-row" id="resTrackingBox" hidden>
+                <div>
+                  <div style="font-size: 0.7rem; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.06em;" id="resCourierLabel">Tracking Number</div>
+                  <div class="resi-code" id="resTrackingNumber">—</div>
+                </div>
+                <button type="button" class="copy-btn" id="copyTrackingBtn" onclick="copyTrackingNumber()">Copy</button>
+              </div>
+              <div class="info-sub" id="resTrackingPending" style="margin-top: 10px;">Tracking number will appear here once your piece is dispatched.</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Destination &amp; Payment</div>
+              <div class="info-main" id="resDestination">—</div>
+              <div class="info-sub" id="resAddress">—</div>
+              <div class="info-sub" style="margin-top: 10px;">Payment: <strong id="resPayment">—</strong></div>
+              <div class="info-sub">Est. Weight: <strong id="resWeight">0.0 g</strong></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Piece &amp; SKU</th>
+                  <th>Metal Finish &amp; Size</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="resItemsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="result-actions">
+            <div class="action-group">
+              <a href="#" class="btn-primary" id="resInvoiceBtn" onclick="openTrackedInvoice(event)">
+                <i data-lucide="file-text" style="width: 15px; height: 15px;"></i>
+                <span>View / Print Invoice</span>
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="resWaBtn">
+                <i data-lucide="message-circle" style="width: 15px; height: 15px;"></i>
+                <span>WhatsApp Concierge</span>
+              </a>
+            </div>
+            <button type="button" class="btn-secondary" onclick="resetTrackForm()">Track Another Order</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="atelier-footer">
+      <div class="container footer-inner">
+        <span id="footerAddress">© 2026 Artfuli Jewelry Atelier. Bali, Indonesia.</span>
+        <span>Certified Assay: 92.5% Ag · 18k Au Vermeil (2.5 µm)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const THEME_STORAGE_KEY = "artfuli_preview_theme";
+    const STATUS_LABELS = {
+      pending_payment: "Pending Payment",
+      paid: "Paid",
+      crafting: "In Crafting",
+      shipped: "Shipped",
+      completed: "Completed",
+      cancelled: "Cancelled"
+    };
+    const TIMELINE_STEPS = [
+      { key: "pending_payment", label: "Order Placed" },
+      { key: "paid", label: "Payment Confirmed" },
+      { key: "crafting", label: "Crafting & Assay" },
+      { key: "shipped", label: "Shipped" },
+      { key: "completed", label: "Completed" }
+    ];
+
+    let siteWa = "6281234567890";
+    let trackedOrder = null;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const wm = document.getElementById("headerWordmark");
+      if (wm) wm.src = theme === "dark" ? "images/artfuli-wordmark-white.png" : "images/artfuli-wordmark.png";
+      const icon = document.getElementById("themeIcon");
+      if (icon) icon.setAttribute("data-lucide", theme === "dark" ? "sun" : "moon");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.toggleTheme = function() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+      applyTheme(next);
+    };
+
+    function formatDate(iso) {
+      try {
+        return new Intl.DateTimeFormat("en-GB", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        }).format(new Date(iso));
+      } catch {
+        return String(iso || "—");
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("trackError");
+      box.textContent = msg;
+      box.hidden = false;
+    }
+
+    function renderOrder(order) {
+      trackedOrder = order;
+      document.getElementById("trackError").hidden = true;
+      document.getElementById("trackResult").hidden = false;
+
+      document.getElementById("resOrderNumber").textContent = order.orderNumber;
+      document.getElementById("resCustomerName").textContent = order.customer?.name || "Valued Client";
+      document.getElementById("resInvoiceNumber").textContent = order.invoiceNumber || "—";
+      document.getElementById("resDate").textContent = formatDate(order.createdAt);
+      document.getElementById("resTotal").textContent = `$${Number(order.grandTotal || 0).toFixed(2)} USD`;
+
+      const pill = document.getElementById("resStatusPill");
+      pill.textContent = STATUS_LABELS[order.status] || order.status;
+      pill.className = "status-pill";
+      if (order.status === "pending_payment") pill.classList.add("is-pending");
+      else if (order.status === "crafting" || order.status === "shipped") pill.classList.add("is-active");
+      else if (order.status === "cancelled") pill.classList.add("is-cancelled");
+
+      const timeline = document.getElementById("resTimeline");
+      const cancelledBanner = document.getElementById("resCancelledBanner");
+      if (order.status === "cancelled") {
+        timeline.hidden = true;
+        cancelledBanner.hidden = false;
+      } else {
+        cancelledBanner.hidden = true;
+        timeline.hidden = false;
+        const activeIdx = Math.max(0, TIMELINE_STEPS.findIndex((s) => s.key === order.status));
+        timeline.innerHTML = TIMELINE_STEPS.map((step, i) => {
+          const cls = i < activeIdx ? "is-done" : i === activeIdx ? "is-current" : "";
+          return `<div class="step ${cls}">
+            <span class="step-num">Step 0${i + 1}</span>
+            <span class="step-label">${esc(step.label)}</span>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("resShippingMethod").textContent = order.shipping?.methodName || "Atelier Insured Delivery";
+      document.getElementById("resShippingEta").textContent = order.shipping?.eta || "";
+
+      const trackingBox = document.getElementById("resTrackingBox");
+      const trackingPending = document.getElementById("resTrackingPending");
+      if (order.trackingNumber) {
+        trackingBox.hidden = false;
+        trackingPending.hidden = true;
+        document.getElementById("resCourierLabel").textContent = order.courier ? `${order.courier} Tracking Number` : "Tracking Number";
+        document.getElementById("resTrackingNumber").textContent = order.trackingNumber;
+      } else {
+        trackingBox.hidden = true;
+        trackingPending.hidden = false;
+      }
+
+      document.getElementById("resDestination").textContent = `${order.shipping?.city || ""}${order.shipping?.country ? `, ${order.shipping.country}` : ""}` || "—";
+      document.getElementById("resAddress").textContent = [order.shipping?.address, order.shipping?.province, order.shipping?.postal].filter(Boolean).join(", ");
+      document.getElementById("resPayment").textContent = order.paymentMethod || "—";
+      document.getElementById("resWeight").textContent = `${Number(order.totalWeightGrams || 0).toFixed(1)} g`;
+
+      document.getElementById("resItemsBody").innerHTML = (order.items || []).map((it) => `
+        <tr>
+          <td><strong>${esc(it.name)}</strong><br><span style="font-size:0.75rem;color:var(--brand-accent);font-family:ui-monospace,monospace;">${esc(it.id)}</span></td>
+          <td style="color:var(--ink-secondary);">${esc(it.alloy)}<br>${esc(it.size)}</td>
+          <td class="num">${it.qty}</td>
+          <td class="num"><strong>$${Number(it.lineTotal || 0).toFixed(2)}</strong></td>
+        </tr>
+      `).join("");
+
+      const waMsg = encodeURIComponent(
+        `Hello Artfuli Jewelry Atelier, I would like to inquire about my order ${order.orderNumber} (${STATUS_LABELS[order.status] || order.status}).`
+      );
+      document.getElementById("resWaBtn").href = `https://wa.me/${siteWa}?text=${waMsg}`;
+      document.getElementById("resInvoiceBtn").href = `invoice.html?order=${encodeURIComponent(order.orderNumber)}&source=track`;
+
+      document.getElementById("trackResult").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.copyTrackingNumber = function() {
+      if (!trackedOrder || !trackedOrder.trackingNumber) return;
+      const btn = document.getElementById("copyTrackingBtn");
+      navigator.clipboard?.writeText(trackedOrder.trackingNumber).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+      }).catch(() => {});
+    };
+
+    window.openTrackedInvoice = function() {
+      if (!trackedOrder) return;
+      try {
+        sessionStorage.setItem(`artfuli_track_invoice_${trackedOrder.orderNumber}`, JSON.stringify(trackedOrder));
+      } catch {}
+    };
+
+    window.resetTrackForm = function() {
+      trackedOrder = null;
+      document.getElementById("trackResult").hidden = true;
+      document.getElementById("trackError").hidden = true;
+      document.getElementById("trackOrderNumber").value = "";
+      document.getElementById("trackEmail").value = "";
+      document.getElementById("trackOrderNumber").focus();
+    };
+
+    document.getElementById("trackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const orderNumber = document.getElementById("trackOrderNumber").value.trim().toUpperCase();
+      const email = document.getElementById("trackEmail").value.trim();
+      const btn = document.getElementById("trackSubmitBtn");
+
+      document.getElementById("trackError").hidden = true;
+      document.getElementById("trackResult").hidden = true;
+      if (!orderNumber || !email) {
+        return showError("Please enter both your Order Number and checkout email address.");
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/orders/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber, email })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          return showError(data.error || "Could not find an order matching those details.");
+        }
+        if (data && data.order) renderOrder(data.order);
+      } catch {
+        showError("Cannot reach the atelier server right now. Please try again in a moment.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function syncContact() {
+      try {
+        const res = await fetch("/api/content", { cache: "no-store" });
+        if (!res.ok) return;
+        const c = await res.json();
+        const k = c.contact || {};
+        if (/^\d{8,15}$/.test(String(k.whatsapp || ""))) siteWa = String(k.whatsapp);
+        if (k.address) document.getElementById("footerAddress").textContent = k.address;
+      } catch {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme);
+    } catch {}
+
+    const urlOrder = new URLSearchParams(window.location.search).get("order");
+    if (urlOrder) document.getElementById("trackOrderNumber").value = urlOrder.toUpperCase();
+
+    syncContact();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

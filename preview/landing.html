@@ -1612,6 +1612,89 @@
       border: none;
     }
 
+    .brief-contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .brief-feedback {
+      padding: 14px 16px;
+      font-size: var(--step-small);
+      line-height: 1.5;
+      border-left: 3px solid var(--brand-accent);
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+    }
+
+    .brief-feedback.is-error {
+      border-left-color: #9B2C2C;
+      color: #9B2C2C;
+      background-color: rgba(155, 44, 44, 0.08);
+    }
+
+    .brief-feedback.is-ok {
+      border-left-color: #1E6B52;
+      background-color: rgba(30, 107, 82, 0.08);
+    }
+
+    .brief-alt-divider {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding-top: 8px;
+      border-top: 1px solid var(--ground-tertiary);
+    }
+
+    .brief-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background-color: var(--ground-primary);
+      border: 1px dashed var(--border-frame);
+      flex-wrap: wrap;
+    }
+
+    .brief-upload-preview {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border: 1px solid var(--border-frame);
+      flex-shrink: 0;
+    }
+
+    .brief-upload-info {
+      flex: 1;
+      min-width: 160px;
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .brief-upload-btn {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .brief-upload-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+    }
+
+    @media (max-width: 640px) {
+      .brief-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* ==========================================================================
        SECTION 9: ETHICAL SOURCING & 100-YEAR GUARANTEE
        Layout Family 8: Architectural Banner + 2-Column Provenance Prose
@@ -2050,6 +2133,41 @@
       border-bottom: 1px solid var(--ground-secondary); /* taste-skill-ignore */
       align-items: center;
     }
+    .drawer-item.has-check {
+      grid-template-columns: 20px 76px 1fr auto;
+      gap: 12px;
+    }
+    .drawer-item.is-unselected {
+      opacity: 0.58;
+    }
+    .drawer-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand-accent);
+      cursor: pointer;
+    }
+    .drawer-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 0 14px;
+      border-bottom: 1px solid var(--ground-tertiary);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+    .drawer-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .btn-primary.is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .drawer-item-img {
       width: 84px;
       height: 84px;
@@ -2150,7 +2268,7 @@
       inset: 0;
       background: rgba(20, 16, 23, 0.72);
       backdrop-filter: blur(6px); /* taste-skill-ignore */
-      z-index: 1010;
+      z-index: 1020;
       opacity: 0;
       visibility: hidden;
       display: flex;
@@ -2280,6 +2398,579 @@
       text-decoration: underline;
       font-weight: 500;
     }
+
+    /* ==========================================================================
+       SECTION 4B: ATELIER PRODUCT CATALOG (Synced with Admin Console)
+       Strictly aligned with Landing Page Tokens: 0px sharp corners, single accent,
+       dual-mode light/dark parity, Newsreader + Plus Jakarta Sans hierarchy
+       ========================================================================== */
+    .catalog-section {
+      padding: 140px 0;
+      background-color: var(--ground-primary);
+      border-bottom: 1px solid var(--border-frame); /* taste-skill-ignore */
+    }
+
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-header-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 52ch;
+    }
+
+    .catalog-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 28px 32px;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+      margin-bottom: 48px;
+    }
+
+    .catalog-toolbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .catalog-toolbar-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .catalog-search-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 360px;
+    }
+
+    .catalog-search-field {
+      position: relative;
+      width: 100%;
+    }
+
+    .catalog-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-secondary);
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+    }
+
+    .catalog-search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 42px;
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+      border-bottom: 2px solid var(--brand-accent);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--step-small);
+      border-radius: 0px;
+      transition: background-color var(--t-hover) ease, border-color var(--t-hover) ease;
+    }
+
+    .catalog-search-input::placeholder {
+      color: var(--ink-secondary);
+      opacity: 0.72;
+    }
+
+    .catalog-search-input:focus {
+      outline: none;
+      background-color: var(--ground-studio);
+    }
+
+    .catalog-toolbar-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-frame); /* taste-skill-ignore */
+      flex-wrap: wrap;
+    }
+
+    .catalog-alloy-switch {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-count-note {
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .catalog-card {
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+      display: flex;
+      flex-direction: column;
+      transition: border-color var(--t-hover) ease, transform var(--t-hover) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .catalog-card:hover {
+        border-color: var(--brand-accent);
+        transform: translateY(-2px);
+      }
+    }
+
+    .catalog-card-media {
+      position: relative;
+      aspect-ratio: 4 / 4.2;
+      overflow: hidden;
+      background-color: var(--ground-tertiary);
+      cursor: pointer;
+    }
+
+    .catalog-card-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: opacity 420ms var(--ease-soft), transform var(--t-reveal) var(--ease-soft);
+    }
+
+    .catalog-card-media .img-hover {
+      opacity: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .catalog-card:hover .catalog-card-media .img-primary {
+        transform: scale(1.04);
+      }
+      .catalog-card:hover .catalog-card-media.has-hover .img-hover {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+    }
+
+    .catalog-media-badges {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .catalog-badge-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .catalog-tag {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      line-height: 1;
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+    }
+
+    .catalog-tag.is-accent {
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+      border-color: var(--brand-accent);
+    }
+
+    .catalog-tag.is-muted {
+      background-color: rgba(20, 17, 22, 0.84);
+      color: #FAF8F5;
+      border-color: rgba(250, 248, 245, 0.2);
+    }
+
+    .catalog-wish-btn {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+      cursor: pointer;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, border-color var(--t-hover) ease;
+    }
+
+    .catalog-wish-btn:hover,
+    .catalog-wish-btn.is-saved {
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+      border-color: var(--brand-accent);
+    }
+
+    .catalog-card-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .catalog-card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-sku-code {
+      font-family: ui-monospace, "SF Mono", Monaco, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--brand-accent);
+      background: rgba(85, 31, 81, 0.06);
+      border: 1px solid rgba(85, 31, 81, 0.2);
+      padding: 3px 8px;
+      text-transform: uppercase;
+    }
+
+    html[data-theme="dark"] .catalog-sku-code {
+      color: #E2A8DD;
+      background: rgba(226, 168, 221, 0.1);
+      border-color: rgba(226, 168, 221, 0.3);
+    }
+
+    .catalog-status-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .catalog-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.2;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .catalog-card-title:hover {
+      color: var(--brand-accent);
+    }
+
+    .catalog-card-desc {
+      font-size: var(--step-small);
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .catalog-spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-frame); /* taste-skill-ignore */
+      border-bottom: 1px solid var(--border-frame); /* taste-skill-ignore */
+      margin-top: auto;
+    }
+
+    .catalog-spec-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .catalog-spec-val {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .catalog-card-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .catalog-price-main {
+      font-family: var(--font-sans);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .catalog-price-alt {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .catalog-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .catalog-card-actions .btn-primary,
+    .catalog-card-actions .btn-secondary {
+      padding: 11px 14px;
+      font-size: var(--step-small);
+      width: 100%;
+    }
+
+    .catalog-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 24px;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+    }
+
+    .catalog-xrf-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--brand-accent);
+    }
+
+    .modal-size-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .modal-size-grid .choice-btn {
+      padding: 10px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .custom-size-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .modal-size-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Product Quick-View Modal */
+    .catalog-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 17, 22, 0.72);
+      z-index: 1010;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .catalog-modal-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .catalog-modal {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      position: relative;
+    }
+
+    .catalog-modal-media {
+      background-color: var(--ground-secondary);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-right: 1px solid var(--border-frame); /* taste-skill-ignore */
+    }
+
+    .catalog-modal-stage {
+      aspect-ratio: 4 / 4.2;
+      overflow: hidden;
+      background-color: var(--ground-tertiary);
+    }
+
+    .catalog-modal-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .catalog-modal-thumbs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .catalog-modal-thumb {
+      background: var(--ground-tertiary);
+      border: 2px solid transparent;
+      padding: 0;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      cursor: pointer;
+    }
+
+    .catalog-modal-thumb.active {
+      border-color: var(--brand-accent);
+    }
+
+    .catalog-modal-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .catalog-modal-info {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .catalog-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+    }
+
+    .catalog-modal-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      background-color: var(--ground-secondary);
+      padding: 16px 18px;
+      border: 1px solid var(--border-frame); /* taste-skill-ignore */
+    }
+
+    .catalog-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .catalog-modal-action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .catalog-modal {
+        grid-template-columns: 1fr;
+      }
+      .catalog-modal-media {
+        border-right: none;
+        border-bottom: 1px solid var(--border-frame); /* taste-skill-ignore */
+      }
+    }
+
+    @media (max-width: 768px) {
+      .catalog-section {
+        padding: 88px 0;
+      }
+      .catalog-toolbar {
+        padding: 20px;
+      }
+      .catalog-search-row {
+        max-width: none;
+      }
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+      .catalog-card-actions {
+        grid-template-columns: 1fr;
+      }
+      .catalog-modal-info,
+      .catalog-modal-media {
+        padding: 20px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2316,6 +3007,7 @@
                 <i data-lucide="chevron-down" class="nav-chevron" id="megaMenuChevron" style="width: 14px; height: 14px;"></i>
               </button>
             </li>
+            <li><a href="catalog.html" onclick="closeAllNav()">Catalog</a></li>
             <li><a href="#heritage" onclick="closeAllNav()">Atelier &amp; Craft</a></li>
             <li><a href="#bespoke" onclick="closeAllNav()">Services</a></li>
             <li><a href="#lookbook" onclick="closeAllNav()">Lookbook</a></li>
@@ -2342,7 +3034,7 @@
             <span class="mega-col-heading">By Category</span>
             <ul class="mega-links">
               <li>
-                <a href="#collections" class="mega-link-item" onclick="closeAllNav()">
+                <a href="catalog.html?category=rings" class="mega-link-item" onclick="closeAllNav()">
                   <div class="mega-link-row">
                     <span class="mega-link-title">Rings &amp; Signets</span>
                   </div>
@@ -2350,7 +3042,7 @@
                 </a>
               </li>
               <li>
-                <a href="#collections" class="mega-link-item" onclick="closeAllNav()">
+                <a href="catalog.html?category=earrings" class="mega-link-item" onclick="closeAllNav()">
                   <div class="mega-link-row">
                     <span class="mega-link-title">Earrings &amp; Hoops</span>
                   </div>
@@ -2358,7 +3050,7 @@
                 </a>
               </li>
               <li>
-                <a href="#collections" class="mega-link-item" onclick="closeAllNav()">
+                <a href="catalog.html?category=necklaces" class="mega-link-item" onclick="closeAllNav()">
                   <div class="mega-link-row">
                     <span class="mega-link-title">Pendants &amp; Necklaces</span>
                   </div>
@@ -2366,7 +3058,7 @@
                 </a>
               </li>
               <li>
-                <a href="#collections" class="mega-link-item" onclick="closeAllNav()">
+                <a href="catalog.html?category=bracelets" class="mega-link-item" onclick="closeAllNav()">
                   <div class="mega-link-row">
                     <span class="mega-link-title">Cuffs &amp; Bangles</span>
                   </div>
@@ -2383,8 +3075,8 @@
                 </a>
               </li>
             </ul>
-            <a href="#collections" class="mega-view-all" onclick="closeAllNav()">
-              <span>Explore Full Archive</span>
+            <a href="catalog.html" class="mega-view-all" onclick="closeAllNav()">
+              <span>Explore Full Catalog</span>
               <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
             </a>
           </div>
@@ -2523,6 +3215,7 @@
         <div class="mobile-nav-group">
           <span class="mobile-nav-heading">Atelier Navigation</span>
           <ul class="mobile-nav-links">
+            <li><a href="catalog.html" class="mobile-nav-link" onclick="closeAllNav()"><span>Product Catalog</span> <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i></a></li>
             <li><a href="#heritage" class="mobile-nav-link" onclick="closeAllNav()"><span>Bali Atelier &amp; Craft</span> <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i></a></li>
             <li><a href="#bespoke" class="mobile-nav-link" onclick="closeAllNav()"><span>One-Stop Services (Bespoke &amp; 3D CAD)</span> <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i></a></li>
             <li><a href="#lookbook" class="mobile-nav-link" onclick="closeAllNav()"><span>High Jewelry Lookbook</span> <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i></a></li>
@@ -2860,7 +3553,10 @@
 
             <div class="control-group">
               <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
-                <span class="control-label">Select Size Calibration (US / Inner Diameter)</span>
+                <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span class="control-label">Select Size Calibration (US / Inner Diameter)</span>
+                  <span class="custom-size-badge" id="benchCustomSizeBadge" hidden></span>
+                </div>
                 <button type="button" class="ring-sizer-trigger-link" onclick="openRingSizerModal()">Ring Sizing &amp; Diameter Guide &rarr;</button>
               </div>
               <div class="button-group-row" id="sizeButtons">
@@ -2913,6 +3609,32 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4B: FEATURED CATALOG PREVIEW (Full catalog lives at catalog.html)
+         Shows up to 3 featured pieces synced from Admin Console
+         ======================================================================= -->
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="catalog-header">
+          <div>
+            <h2 class="section-heading" id="catalog-heading">Atelier Archival Catalog</h2>
+            <p class="body-copy" id="catalogIntro" style="margin-top: 12px;">
+              Every piece is forged in our Bali workshop in solid 925 sterling silver and heavy 2.5-micron 18k gold vermeil, verified via XRF spectrometry.
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <span class="catalog-count-note" id="catalogCountNote" aria-live="polite">Featured preview</span>
+            <a href="catalog.html" class="btn-primary">
+              <span>View Full Catalog</span>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
       </div>
     </section>
 
@@ -3092,12 +3814,28 @@
             </div>
           </div>
 
-          <!-- Interactive Bespoke Brief Dispatcher (Zero en-dashes/em-dashes) -->
-          <div class="cad-inquiry-panel" data-reveal>
+          <!-- Interactive Bespoke Brief Dispatcher -->
+          <form class="cad-inquiry-panel" id="bespokeInquiryForm" data-reveal onsubmit="submitBespokeInquiry(event)">
             <h3 class="subhead">Configure an Atelier Brief</h3>
             <p class="caption-note">
-              Generate a structured consultation brief for our master CAD engineers and foundry director in Bali.
+              Send your custom commission directly to our Bali atelier inbox, or dispatch via WhatsApp or email.
             </p>
+
+            <div class="brief-contact-grid">
+              <div class="form-row">
+                <label for="briefName">Your Name *</label>
+                <input type="text" id="briefName" class="form-input" placeholder="e.g. Nadia Kusuma" required oninput="updateBespokeBrief()">
+              </div>
+              <div class="form-row">
+                <label for="briefPhone">WhatsApp / Phone</label>
+                <input type="tel" id="briefPhone" class="form-input" placeholder="e.g. +62 812 3456 7890" oninput="updateBespokeBrief()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="briefEmail">Email Address</label>
+              <input type="email" id="briefEmail" class="form-input" placeholder="e.g. name@example.com (email or WhatsApp required)" oninput="updateBespokeBrief()">
+            </div>
 
             <div class="form-row">
               <label for="briefType">Commission Category</label>
@@ -3120,20 +3858,41 @@
             </div>
 
             <div class="form-row">
-              <label for="briefNotes">Project Dimensions or Reference Notes</label>
-              <input type="text" id="briefNotes" class="form-input" value="Custom signet with 10x8mm bezel and inner engraving" oninput="updateBespokeBrief()">
+              <label for="briefNotes">Project Dimensions or Reference Notes *</label>
+              <input type="text" id="briefNotes" class="form-input" value="Custom signet with 10x8mm bezel and inner engraving" required oninput="updateBespokeBrief()">
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px;">
-              <a href="https://wa.me/6281234567890" target="_blank" class="btn-primary" id="briefWhatsappBtn">
-                <span>Send Brief via WhatsApp</span>
-                <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
+            <div class="form-row">
+              <label for="briefRefFile">Reference Sketch or Photo (Optional)</label>
+              <div class="brief-upload-box">
+                <img id="briefRefPreview" class="brief-upload-preview" alt="Reference preview" hidden>
+                <div class="brief-upload-info" id="briefRefInfo">Upload JPG, PNG, or WebP (max 5 MB) to share a sketch or inspiration photo.</div>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="brief-upload-btn" onclick="document.getElementById('briefRefFile').click()">Choose Image</button>
+                  <button type="button" class="brief-upload-btn" id="briefRefRemoveBtn" onclick="clearBriefRefFile()" hidden>Remove</button>
+                </div>
+                <input type="file" id="briefRefFile" accept=".webp,.jpg,.jpeg,.png" hidden onchange="handleBriefRefChange(this)">
+              </div>
+            </div>
+
+            <div class="brief-feedback" id="briefFeedback" role="status" aria-live="polite" hidden></div>
+
+            <button type="submit" class="btn-primary" id="briefSubmitBtn" style="width: 100%; justify-content: center;">
+              <span>Submit Inquiry to Atelier</span>
+              <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+            </button>
+
+            <div class="brief-alt-divider">Or reach our concierge directly</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="briefWhatsappBtn">
+                <span>Send via WhatsApp</span>
+                <i data-lucide="arrow-up-right" style="width: 15px; height: 15px;"></i>
               </a>
               <a href="mailto:sales@bali-handmade.com" class="btn-secondary" id="briefEmailBtn">
                 <span>Dispatch to sales@bali-handmade.com</span>
               </a>
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -3325,11 +4084,15 @@
         <span>Estimated Total</span>
         <span id="drawerTotalPrice">$375 USD</span>
       </div>
-      <a href="#" target="_blank" class="btn-primary" id="drawerCheckoutWa" onclick="checkoutViaWhatsApp(event)" style="justify-content: center;">
-        <span>Commission via WhatsApp Concierge</span>
-        <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
+      <a href="checkout.html" class="btn-primary" id="drawerCheckoutPage" onclick="goToCheckout(event)" style="justify-content: center;">
+        <span id="drawerCheckoutPageLabel">Proceed to Checkout</span>
+        <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
       </a>
-      <a href="#" class="btn-secondary" id="drawerCheckoutEmail" onclick="checkoutViaEmail(event)" style="justify-content: center; font-size: 0.85rem;">
+      <a href="#" target="_blank" class="btn-secondary" id="drawerCheckoutWa" onclick="checkoutViaWhatsApp(event)" style="justify-content: center; font-size: 0.88rem;">
+        <span>Commission via WhatsApp Concierge</span>
+        <i data-lucide="arrow-up-right" style="width: 15px; height: 15px;"></i>
+      </a>
+      <a href="#" class="btn-secondary" id="drawerCheckoutEmail" onclick="checkoutViaEmail(event)" style="justify-content: center; font-size: 0.82rem;">
         <span>Email Order to sales@bali-handmade.com</span>
       </a>
     </div>
@@ -3358,7 +4121,7 @@
           <span style="font-size: 0.9rem; font-weight: 600; color: var(--ink-primary);">Select US Ring Size:</span>
           <span style="font-size: 1.25rem; font-family: var(--font-sans); font-weight: 600; color: var(--brand-accent);" id="sizerActiveSizeLabel">US 7.0</span>
         </div>
-        <input type="range" min="5" max="11" step="0.5" value="7" class="sizer-slider" id="sizerRangeInput" oninput="updateRingSizer(this.value)">
+        <input type="range" min="5" max="10" step="0.5" value="7" class="sizer-slider" id="sizerRangeInput" oninput="updateRingSizer(this.value)">
       </div>
 
       <!-- Live Metric Grid -->
@@ -3400,9 +4163,107 @@
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 16px;">
         <span class="caption-note">Tip: If between two sizes, we advise selecting the larger size.</span>
         <button type="button" class="btn-primary" onclick="applyRingSizerToBench()">
-          <span>Apply Size to Assay Bench</span>
+          <span id="sizerApplyLabel">Apply Size to Assay Bench</span>
           <i data-lucide="check" style="width: 15px; height: 15px;"></i>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Catalog Quick-View Modal -->
+  <div id="catalogModalOverlay" class="catalog-modal-overlay" onclick="if (event.target === this) closeCatalogModal()" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle">
+    <div class="catalog-modal">
+      <button type="button" class="drawer-close-btn catalog-modal-close" onclick="closeCatalogModal()" aria-label="Close product preview">
+        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+      </button>
+
+      <div class="catalog-modal-media">
+        <div class="catalog-modal-stage">
+          <img src="images/bench-signet.webp" alt="Product detail" id="catalogModalMainImg">
+        </div>
+        <div class="catalog-modal-thumbs" id="catalogModalThumbs"></div>
+      </div>
+
+      <div class="catalog-modal-info">
+        <div>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <span class="catalog-sku-code" id="catalogModalSku">AJ-RNG-014</span>
+            <span class="catalog-status-text" id="catalogModalStatus">In Stock · Ready to Ship</span>
+            <span class="catalog-xrf-note" id="catalogModalXrf">
+              <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+              <span>XRF Verified</span>
+            </span>
+          </div>
+          <h3 class="section-heading" id="catalogModalTitle" style="font-size: 1.9rem;">Subak Architectural Signet</h3>
+          <p class="caption-note" id="catalogModalAlloyLabel" style="margin-top: 6px;">925 Sterling Silver &amp; 18k Gold Vermeil</p>
+        </div>
+
+        <p class="body-copy" id="catalogModalDesc" style="font-size: 0.95rem;"></p>
+
+        <div class="catalog-modal-specs">
+          <div>
+            <div class="catalog-spec-label">Base Weight</div>
+            <div class="catalog-spec-val" id="catalogModalWeight">11.4 g</div>
+          </div>
+          <div>
+            <div class="catalog-spec-label">Dimensions</div>
+            <div class="catalog-spec-val" id="catalogModalDims">8.5 mm band width</div>
+          </div>
+          <div>
+            <div class="catalog-spec-label">Category</div>
+            <div class="catalog-spec-val" id="catalogModalCategory">Rings &amp; Bands</div>
+          </div>
+          <div>
+            <div class="catalog-spec-label">Wholesale MOQ</div>
+            <div class="catalog-spec-val" id="catalogModalMoq">1 pc min</div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" style="font-size: 0.85rem;">Select Metal Finish</span>
+          <div class="button-group-row" id="catalogModalAlloyBtns">
+            <button type="button" class="choice-btn active" data-modal-alloy="silver" onclick="setCatalogModalAlloy('silver')">925 Sterling Silver</button>
+            <button type="button" class="choice-btn" data-modal-alloy="vermeil" onclick="setCatalogModalAlloy('vermeil')">18k Gold Vermeil (2.5 µm)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
+            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="control-label" style="font-size: 0.85rem;">Size Calibration</span>
+              <span class="custom-size-badge" id="catalogModalCustomSizeBadge" hidden></span>
+            </div>
+            <button type="button" class="ring-sizer-trigger-link" onclick="openRingSizerFromCatalog()">Open Sizing Guide &rarr;</button>
+          </div>
+          <div class="modal-size-grid" id="catalogModalSizeBtns">
+            <button type="button" class="choice-btn" data-modal-size="5" onclick="setCatalogModalSize('5')">US 5</button>
+            <button type="button" class="choice-btn" data-modal-size="6" onclick="setCatalogModalSize('6')">US 6</button>
+            <button type="button" class="choice-btn active" data-modal-size="7" onclick="setCatalogModalSize('7')">US 7</button>
+            <button type="button" class="choice-btn" data-modal-size="8" onclick="setCatalogModalSize('8')">US 8</button>
+            <button type="button" class="choice-btn" data-modal-size="9" onclick="setCatalogModalSize('9')">US 9</button>
+            <button type="button" class="choice-btn" data-modal-size="10" onclick="setCatalogModalSize('10')">US 10</button>
+          </div>
+        </div>
+
+        <div class="catalog-modal-actions">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="caption-note">Direct Atelier Price</span>
+            <span style="font-size: 1.45rem; font-weight: 600; color: var(--ink-primary);" id="catalogModalPrice">$165 USD</span>
+          </div>
+          <div class="catalog-modal-action-row">
+            <button type="button" class="btn-primary" id="catalogModalAddBtn" onclick="addCatalogModalToBag()">
+              <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
+              <span id="catalogModalAddLabel">Add to Bag</span>
+            </button>
+            <button type="button" class="btn-secondary" id="catalogModalWishBtn" onclick="toggleCatalogModalWishlist()" aria-label="Save to Wishlist">
+              <i data-lucide="heart" style="width: 16px; height: 16px;"></i>
+            </button>
+          </div>
+          <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="catalogModalWaLink" style="width: 100%; justify-content: center;">
+            <span>Inquire via WhatsApp Concierge</span>
+            <i data-lucide="arrow-up-right" style="width: 15px; height: 15px;"></i>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -3479,9 +4340,32 @@
       size: "7"
     };
 
+    function normalizeSizeKey(val) {
+      const num = parseFloat(val);
+      if (!Number.isFinite(num)) return "7";
+      const clamped = Math.min(Math.max(Math.round(num * 2) / 2, 5), 10);
+      return clamped % 1 === 0 ? String(Math.round(clamped)) : clamped.toFixed(1);
+    }
+
+    function getSizeCalibration(sizeKey) {
+      const key = normalizeSizeKey(sizeKey);
+      if (sizeCalibration[key]) return sizeCalibration[key];
+      const metric = typeof ringSizeMetrics !== "undefined" ? ringSizeMetrics[key] : null;
+      const num = parseFloat(key);
+      const low = sizeCalibration[String(Math.floor(num))] || sizeCalibration["7"];
+      const high = sizeCalibration[String(Math.ceil(num))] || low;
+      const frac = num - Math.floor(num);
+      const weightFactor = Number((low.weightFactor + (high.weightFactor - low.weightFactor) * frac).toFixed(3));
+      return {
+        diameter: metric?.dia || low.diameter,
+        circumference: metric?.circ || low.circumference,
+        weightFactor
+      };
+    }
+
     function renderBench() {
       const item = catalogData[benchState.piece];
-      const cal = sizeCalibration[benchState.size];
+      const cal = getSizeCalibration(benchState.size);
       const isVermeil = benchState.alloy === "vermeil";
 
       const computedWeight = (item.baseWeight * cal.weightFactor + (isVermeil ? 0.3 : 0)).toFixed(1);
@@ -3526,10 +4410,22 @@
     };
 
     window.selectBenchSize = function(sizeKey) {
-      benchState.size = sizeKey;
+      const key = normalizeSizeKey(sizeKey);
+      benchState.size = key;
+      const isCustomDecimal = key.includes(".");
       document.querySelectorAll("#sizeButtons .choice-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-size") === sizeKey);
+        btn.classList.toggle("active", !isCustomDecimal && btn.getAttribute("data-size") === key);
       });
+      const badge = document.getElementById("benchCustomSizeBadge");
+      if (badge) {
+        if (isCustomDecimal) {
+          const cal = getSizeCalibration(key);
+          badge.textContent = `Custom: US ${key} · ${cal.diameter}`;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
       renderBench();
     };
 
@@ -3587,11 +4483,15 @@
     // 3. BESPOKE 3D CAD BRIEF GENERATOR (Section 8)
     // =========================================================================
     window.updateBespokeBrief = function() {
+      const name = (document.getElementById("briefName")?.value || "").trim();
+      const email = (document.getElementById("briefEmail")?.value || "").trim();
+      const phone = (document.getElementById("briefPhone")?.value || "").trim();
       const type = document.getElementById("briefType").value;
       const metal = document.getElementById("briefMetal").value;
       const notes = document.getElementById("briefNotes").value;
 
-      const text = `Hello Artfuli Atelier, I am inquiring about a ${type} in ${metal}. Specifications: ${notes}`;
+      const contactLine = [name, email, phone].filter(Boolean).join(" · ");
+      const text = `Hello Artfuli Atelier, I am inquiring about a ${type} in ${metal}.${contactLine ? ` From: ${contactLine}.` : ""} Specifications: ${notes}`;
       const encoded = encodeURIComponent(text);
       const subject = encodeURIComponent(`Atelier CAD Inquiry: ${type}`);
       const targetEmail = window.SITE_EMAIL || "sales@bali-handmade.com";
@@ -3608,6 +4508,125 @@
         if (emailSpan) {
           emailSpan.textContent = `Dispatch to ${targetEmail}`;
         }
+      }
+    };
+
+    let briefRefSelectedFile = null;
+    let briefRefPreviewUrl = "";
+
+    window.handleBriefRefChange = function(input) {
+      const file = input && input.files ? input.files[0] : null;
+      const preview = document.getElementById("briefRefPreview");
+      const info = document.getElementById("briefRefInfo");
+      const removeBtn = document.getElementById("briefRefRemoveBtn");
+      const fb = document.getElementById("briefFeedback");
+
+      if (!file) return clearBriefRefFile();
+      if (!/\.(webp|jpe?g|png)$/i.test(file.name)) {
+        if (fb) {
+          fb.textContent = "Only JPG, PNG, or WebP images are supported.";
+          fb.className = "brief-feedback is-error";
+          fb.hidden = false;
+        }
+        return clearBriefRefFile();
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (fb) {
+          fb.textContent = "Reference image must be 5 MB or smaller.";
+          fb.className = "brief-feedback is-error";
+          fb.hidden = false;
+        }
+        return clearBriefRefFile();
+      }
+
+      if (briefRefPreviewUrl) URL.revokeObjectURL(briefRefPreviewUrl);
+      briefRefSelectedFile = file;
+      briefRefPreviewUrl = URL.createObjectURL(file);
+      if (preview) { preview.src = briefRefPreviewUrl; preview.hidden = false; }
+      if (info) info.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      if (removeBtn) removeBtn.hidden = false;
+      if (fb) fb.hidden = true;
+    };
+
+    window.clearBriefRefFile = function() {
+      if (briefRefPreviewUrl) URL.revokeObjectURL(briefRefPreviewUrl);
+      briefRefPreviewUrl = "";
+      briefRefSelectedFile = null;
+      const input = document.getElementById("briefRefFile");
+      const preview = document.getElementById("briefRefPreview");
+      const info = document.getElementById("briefRefInfo");
+      const removeBtn = document.getElementById("briefRefRemoveBtn");
+      if (input) input.value = "";
+      if (preview) { preview.removeAttribute("src"); preview.hidden = true; }
+      if (info) info.textContent = "Upload JPG, PNG, or WebP (max 5 MB) to share a sketch or inspiration photo.";
+      if (removeBtn) removeBtn.hidden = true;
+    };
+
+    window.submitBespokeInquiry = async function(e) {
+      e.preventDefault();
+      const fb = document.getElementById("briefFeedback");
+      const btn = document.getElementById("briefSubmitBtn");
+      const name = (document.getElementById("briefName")?.value || "").trim();
+      const email = (document.getElementById("briefEmail")?.value || "").trim();
+      const phone = (document.getElementById("briefPhone")?.value || "").trim();
+      const commissionType = document.getElementById("briefType").value;
+      const metal = document.getElementById("briefMetal").value;
+      const notes = (document.getElementById("briefNotes")?.value || "").trim();
+
+      const showFb = (msg, kind) => {
+        if (!fb) return;
+        fb.textContent = msg;
+        fb.className = `brief-feedback is-${kind}`;
+        fb.hidden = false;
+      };
+
+      if (!name) return showFb("Please enter your name.", "error");
+      if (!email && !phone) return showFb("Please enter an email address or WhatsApp number so our atelier can reply.", "error");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showFb("Please enter a valid email address.", "error");
+      if (!notes) return showFb("Please include brief project details or dimensions.", "error");
+
+      if (btn) btn.disabled = true;
+      try {
+        let referenceImage = "";
+        if (briefRefSelectedFile) {
+          const upRes = await fetch("/api/inquiries/upload", {
+            method: "POST",
+            headers: {
+              "x-filename": encodeURIComponent(briefRefSelectedFile.name),
+              "Content-Type": "application/octet-stream"
+            },
+            body: briefRefSelectedFile
+          });
+          let upData = {};
+          try { upData = await upRes.json(); } catch {}
+          if (!upRes.ok) {
+            return showFb(upData.error || "Could not upload reference image. Please try another JPG/PNG/WebP file.", "error");
+          }
+          referenceImage = upData.path || "";
+        }
+
+        const res = await fetch("/api/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, commissionType, metal, notes, referenceImage, source: "landing_bespoke" })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          return showFb(data.error || "Could not submit inquiry right now. Please try WhatsApp or email below.", "error");
+        }
+        const refId = data.inquiry?.id || "received";
+        showFb(`Thank you, ${name}! Your custom commission brief (${refId}) has been saved to our atelier inbox${referenceImage ? " with your reference image" : ""}. Our team will respond shortly.`, "ok");
+        document.getElementById("briefName").value = "";
+        document.getElementById("briefEmail").value = "";
+        document.getElementById("briefPhone").value = "";
+        document.getElementById("briefNotes").value = "";
+        clearBriefRefFile();
+        updateBespokeBrief();
+      } catch {
+        showFb("Cannot reach the atelier server right now. You can still send your brief via WhatsApp or email below.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
     updateBespokeBrief();
@@ -3771,10 +4790,26 @@
     });
 
     // =========================================================================
-    // 5. CART & WISHLIST DRAWER STATE & CONTROLLER
+    // 5. CART & WISHLIST DRAWER STATE & CONTROLLER (Synced via localStorage)
     // =========================================================================
+    const CART_STORAGE_KEY = "artfuli_preview_cart";
+    const WISH_STORAGE_KEY = "artfuli_preview_wishlist";
+    function loadStoredList(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveStoredList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+    }
+
     let currentDrawerTab = "bag";
-    let cartItems = [
+    let cartItems = loadStoredList(CART_STORAGE_KEY, [
       {
         id: "AJ-RNG-014",
         name: "Subak Architectural Signet",
@@ -3793,9 +4828,9 @@
         qty: 1,
         img: "images/bench-earrings.webp"
       }
-    ];
+    ]);
 
-    let wishlistItems = [
+    let wishlistItems = loadStoredList(WISH_STORAGE_KEY, [
       {
         id: "AJ-CUF-004",
         name: "Klotok Heavy Wrist Cuff",
@@ -3804,7 +4839,7 @@
         price: 340,
         img: "images/bench-cuff.webp"
       }
-    ];
+    ]);
 
     window.openCartDrawer = function() {
       document.getElementById("cartDrawerOverlay").classList.add("is-open");
@@ -3835,6 +4870,7 @@
       if (cartItems[index].qty <= 0) {
         cartItems.splice(index, 1);
       }
+      saveStoredList(CART_STORAGE_KEY, cartItems);
       renderCartDrawer();
       updateHeaderBagCount();
       if (window.lucide) lucide.createIcons();
@@ -3842,6 +4878,7 @@
 
     window.removeCartItem = function(index) {
       cartItems.splice(index, 1);
+      saveStoredList(CART_STORAGE_KEY, cartItems);
       renderCartDrawer();
       updateHeaderBagCount();
       showToast("Piece removed from Collection Bag");
@@ -3856,14 +4893,19 @@
           qty: 1
         });
       }
+      saveStoredList(CART_STORAGE_KEY, cartItems);
+      saveStoredList(WISH_STORAGE_KEY, wishlistItems);
       switchDrawerTab("bag");
       updateHeaderBagCount();
+      if (typeof window.renderCatalog === "function") window.renderCatalog();
       showToast("Moved piece from Wishlist to Bag");
     };
 
     window.removeWishlistItem = function(index) {
       wishlistItems.splice(index, 1);
+      saveStoredList(WISH_STORAGE_KEY, wishlistItems);
       renderCartDrawer();
+      if (typeof window.renderCatalog === "function") window.renderCatalog();
       showToast("Piece removed from Wishlist");
       if (window.lucide) lucide.createIcons();
     };
@@ -3874,6 +4916,36 @@
       document.getElementById("drawerBagTabCount").textContent = totalCount;
       document.getElementById("drawerWishTabCount").textContent = wishlistItems.length;
     }
+
+    function isCartItemSelected(it) {
+      return it.selected !== false;
+    }
+
+    function getSelectedCartItems() {
+      return cartItems.filter(isCartItemSelected);
+    }
+
+    window.toggleCartItemSelected = function(index) {
+      if (!cartItems[index]) return;
+      cartItems[index].selected = !isCartItemSelected(cartItems[index]);
+      saveStoredList(CART_STORAGE_KEY, cartItems);
+      renderCartDrawer();
+    };
+
+    window.toggleSelectAllCart = function(checked) {
+      cartItems.forEach((it) => { it.selected = Boolean(checked); });
+      saveStoredList(CART_STORAGE_KEY, cartItems);
+      renderCartDrawer();
+    };
+
+    window.goToCheckout = function(e) {
+      if (getSelectedCartItems().length === 0) {
+        if (e) e.preventDefault();
+        showToast("Select at least one piece to checkout.");
+        return;
+      }
+      saveStoredList(CART_STORAGE_KEY, cartItems);
+    };
 
     window.renderCartDrawer = function() {
       updateHeaderBagCount();
@@ -3895,13 +4967,26 @@
         }
 
         document.getElementById("drawerFoot").style.display = "flex";
-        let subtotal = 0;
-        let html = "";
+        const selectedItems = getSelectedCartItems();
+        const allSelected = selectedItems.length === cartItems.length;
+        const selectedQty = selectedItems.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+        const subtotal = selectedItems.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
+
+        let html = `
+          <div class="drawer-select-bar">
+            <label class="drawer-select-label">
+              <input type="checkbox" class="drawer-check"${allSelected ? " checked" : ""} onchange="toggleSelectAllCart(this.checked)" aria-label="Select all items for checkout">
+              <span>Select all for checkout</span>
+            </label>
+            <span>${selectedItems.length} of ${cartItems.length} selected</span>
+          </div>
+        `;
         cartItems.forEach((it, idx) => {
           const itemTotal = it.price * it.qty;
-          subtotal += itemTotal;
+          const checked = isCartItemSelected(it);
           html += `
-            <div class="drawer-item">
+            <div class="drawer-item has-check${checked ? "" : " is-unselected"}">
+              <input type="checkbox" class="drawer-check"${checked ? " checked" : ""} onchange="toggleCartItemSelected(${idx})" aria-label="Select ${it.name} for checkout">
               <img src="${it.img}" alt="${it.name}" class="drawer-item-img">
               <div>
                 <p class="drawer-item-name">${it.name}</p>
@@ -3921,6 +5006,17 @@
         });
         body.innerHTML = html;
         document.getElementById("drawerTotalPrice").textContent = `$${subtotal} USD`;
+        const checkoutBtn = document.getElementById("drawerCheckoutPage");
+        const checkoutLabel = document.getElementById("drawerCheckoutPageLabel");
+        if (checkoutBtn) {
+          checkoutBtn.classList.toggle("is-disabled", selectedItems.length === 0);
+          checkoutBtn.setAttribute("aria-disabled", selectedItems.length === 0 ? "true" : "false");
+        }
+        if (checkoutLabel) {
+          checkoutLabel.textContent = selectedItems.length === 0
+            ? "Select Items to Checkout"
+            : `Proceed to Checkout (${selectedQty})`;
+        }
       } else {
         // Wishlist Tab
         if (wishlistItems.length === 0) {
@@ -3960,7 +5056,7 @@
       const pieceData = catalogData[benchState.piece];
       const alloyName = benchState.alloy === "silver" ? "Solid 925 Sterling Silver" : "18k Gold Vermeil (2.5 µm)";
       const price = benchState.alloy === "silver" ? pieceData.silverPrice : pieceData.vermeilPrice;
-      const sizeStr = `US ${benchState.size} (${sizeCalibration[benchState.size]?.diameter || "Standard"})`;
+      const sizeStr = `US ${benchState.size} (${getSizeCalibration(benchState.size).diameter})`;
 
       // Check if already in cart
       const existing = cartItems.find(it => it.id === pieceData.code && it.alloy === alloyName && it.size === sizeStr);
@@ -3978,17 +5074,19 @@
         });
       }
 
+      saveStoredList(CART_STORAGE_KEY, cartItems);
       openCartDrawer();
       showToast(`${pieceData.title} added to Collection Bag`);
     };
 
     window.checkoutViaWhatsApp = function(e) {
       if (e) e.preventDefault();
-      if (cartItems.length === 0) return;
+      const selected = getSelectedCartItems();
+      if (selected.length === 0) return showToast("Select at least one piece to commission.");
 
-      const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+      const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
       let text = "Hello Artfuli Jewelry Atelier, I would like to commission the following pieces from your collection:\n\n";
-      cartItems.forEach((it, idx) => {
+      selected.forEach((it, idx) => {
         text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
       });
       text += `\nEstimated Total: $${subtotal} USD\nInsured Worldwide Shipping included.\nPlease advise on current casting timeline and payment details.`;
@@ -3999,11 +5097,12 @@
 
     window.checkoutViaEmail = function(e) {
       if (e) e.preventDefault();
-      if (cartItems.length === 0) return;
+      const selected = getSelectedCartItems();
+      if (selected.length === 0) return showToast("Select at least one piece to commission.");
 
-      const subtotal = cartItems.reduce((acc, it) => acc + (it.price * it.qty), 0);
+      const subtotal = selected.reduce((acc, it) => acc + (it.price * it.qty), 0);
       let text = "Hello Artfuli Jewelry Atelier,\n\nI would like to commission the following pieces:\n\n";
-      cartItems.forEach((it, idx) => {
+      selected.forEach((it, idx) => {
         text += `${idx + 1}. ${it.name} (${it.alloy}, ${it.size}) x${it.qty} = $${it.price * it.qty} USD\n`;
       });
       text += `\nEstimated Total: $${subtotal} USD\n\nPlease reply with atelier invoice and delivery estimate.`;
@@ -4028,14 +5127,22 @@
       "8.5": { dia: "18.5 mm", circ: "58.3 mm", uk: "UK R", eu: "EU 58" },
       "9": { dia: "18.9 mm", circ: "59.5 mm", uk: "UK S", eu: "EU 60" },
       "9.5": { dia: "19.4 mm", circ: "60.8 mm", uk: "UK T", eu: "EU 61" },
-      "10": { dia: "19.8 mm", circ: "62.1 mm", uk: "UK T 1/2", eu: "EU 62" },
-      "10.5": { dia: "20.2 mm", circ: "63.4 mm", uk: "UK U 1/2", eu: "EU 63" },
-      "11": { dia: "20.6 mm", circ: "64.6 mm", uk: "UK V 1/2", eu: "EU 65" }
+      "10": { dia: "19.8 mm", circ: "62.1 mm", uk: "UK T 1/2", eu: "EU 62" }
     };
 
     let selectedSizerValue = "7";
+    let sizerReturnToCatalog = false;
+
+    window.openRingSizerFromCatalog = function() {
+      sizerReturnToCatalog = true;
+      document.getElementById("ringSizerModal").classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      updateRingSizer(catalogState.modalSize || "7");
+      if (window.lucide) lucide.createIcons();
+    };
 
     window.openRingSizerModal = function() {
+      sizerReturnToCatalog = false;
       document.getElementById("ringSizerModal").classList.add("is-open");
       document.body.style.overflow = "hidden";
       updateRingSizer(benchState.size || "7");
@@ -4044,37 +5151,73 @@
 
     window.closeRingSizerModal = function() {
       document.getElementById("ringSizerModal").classList.remove("is-open");
-      document.body.style.overflow = "";
+      const catalogModalOpen = document.getElementById("catalogModalOverlay").classList.contains("is-open");
+      const drawerOpen = document.getElementById("cartDrawer").classList.contains("is-open");
+      if (!catalogModalOpen && !drawerOpen) {
+        document.body.style.overflow = "";
+      }
+      sizerReturnToCatalog = false;
     };
 
     window.updateRingSizer = function(val) {
-      selectedSizerValue = String(val);
-      const strVal = String(parseFloat(val).toFixed(1));
-      document.getElementById("sizerRangeInput").value = val;
-      document.getElementById("sizerActiveSizeLabel").textContent = `US ${strVal}`;
-
-      const key = String(val);
-      const m = ringSizeMetrics[key] || { dia: "17.3 mm", circ: "54.4 mm", uk: "UK O", eu: "EU 54" };
+      const exactKey = normalizeSizeKey(val);
+      selectedSizerValue = exactKey;
+      const parsed = parseFloat(exactKey);
+      const m = ringSizeMetrics[exactKey] || ringSizeMetrics[parsed.toFixed(1)] || { dia: "17.3 mm", circ: "54.4 mm", uk: "UK O", eu: "EU 54" };
+      document.getElementById("sizerRangeInput").value = exactKey;
+      document.getElementById("sizerActiveSizeLabel").textContent = `US ${parsed.toFixed(1)}`;
       document.getElementById("sizerInnerDia").textContent = m.dia;
       document.getElementById("sizerInnerCirc").textContent = m.circ;
       document.getElementById("sizerUkSize").textContent = m.uk;
       document.getElementById("sizerEuSize").textContent = m.eu;
+
+      const applyLabel = document.getElementById("sizerApplyLabel");
+      if (applyLabel) {
+        applyLabel.textContent = sizerReturnToCatalog
+          ? `Apply US ${exactKey} to Piece`
+          : `Apply US ${exactKey} to Assay Bench`;
+      }
     };
 
     window.applyRingSizerToBench = function() {
-      const rounded = Math.round(parseFloat(selectedSizerValue));
-      const clamped = Math.min(Math.max(rounded, 5), 10);
-      selectBenchSize(String(clamped));
+      const exactKey = normalizeSizeKey(selectedSizerValue);
+      const isCustom = exactKey.includes(".");
+      const catalogModalOpen = document.getElementById("catalogModalOverlay").classList.contains("is-open");
+
+      if (sizerReturnToCatalog && catalogModalOpen) {
+        setCatalogModalSize(exactKey);
+        document.getElementById("ringSizerModal").classList.remove("is-open");
+        document.body.style.overflow = "hidden";
+        sizerReturnToCatalog = false;
+        const item = findCatalogItem(catalogState.modalSku);
+        showToast(
+          isCustom
+            ? `Applied custom size US ${exactKey} (${getSizeCalibration(exactKey).diameter}) to ${item ? item.title : "piece"}`
+            : `Applied calibrated size US ${exactKey} to ${item ? item.title : "piece"}`
+        );
+        return;
+      }
+
+      selectBenchSize(exactKey);
       closeRingSizerModal();
-      showToast(`Applied calibrated size US ${clamped} to Assay Bench`);
+      showToast(
+        isCustom
+          ? `Applied custom size US ${exactKey} (${getSizeCalibration(exactKey).diameter}) to Assay Bench`
+          : `Applied calibrated size US ${exactKey} to Assay Bench`
+      );
       document.getElementById("assay-bench").scrollIntoView({ behavior: "smooth" });
     };
 
-    // Global Key Listener for Modal & Drawer
+    // Global Key Listener for Modal & Drawer (closes topmost overlay first)
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeCartDrawer();
-        closeRingSizerModal();
+        if (document.getElementById("ringSizerModal").classList.contains("is-open")) {
+          closeRingSizerModal();
+        } else if (document.getElementById("catalogModalOverlay").classList.contains("is-open")) {
+          closeCatalogModal();
+        } else if (document.getElementById("cartDrawer").classList.contains("is-open")) {
+          closeCartDrawer();
+        }
       }
     });
 
@@ -4143,8 +5286,513 @@
       }
     });
 
+    // =========================================================================
+    // 7. PRODUCT CATALOG CONTROLLER (Synced 1:1 with Admin Console)
+    // =========================================================================
+    const CATALOG_CATEGORY_LABELS = {
+      rings: "Rings & Bands",
+      necklaces: "Chains & Pendants",
+      earrings: "Sculptural Earrings",
+      bracelets: "Cuffs & Bangles",
+      mens: "Men's Signets",
+      vermeil: "Fine Gold Vermeil"
+    };
+
+    const CATALOG_STATUS_LABELS = {
+      in_stock: "In Stock · Ready to Ship",
+      made_to_order: "Made to Order (5–7 Days)",
+      archival: "Archival · Custom Inquiry"
+    };
+
+    window.storeCatalogData = [
+      {
+        sku: "AJ-RNG-014",
+        title: "Subak Architectural Signet",
+        category: "rings",
+        status: "in_stock",
+        alloy: "925 Sterling Silver & 18k Gold Vermeil",
+        baseWeight: 11.4,
+        dimensions: "8.5 mm band width · 2.2 mm wall",
+        silverPrice: 165,
+        vermeilPrice: 215,
+        moq: 1,
+        featured: true,
+        isNew: false,
+        xrfVerified: true,
+        image: "images/bench-signet.webp",
+        hoverImage: "images/edition-rings.webp",
+        description: "Hand-forged in Bali with a solid inner gallery and river-agate burnished bevels."
+      },
+      {
+        sku: "AJ-PND-009",
+        title: "Amethyst Druzy & Botanical Collar",
+        category: "necklaces",
+        status: "in_stock",
+        alloy: "925 Sterling Silver & 18k Gold Vermeil",
+        baseWeight: 22.8,
+        dimensions: "42 cm collar · 28 mm bezel drop",
+        silverPrice: 240,
+        vermeilPrice: 310,
+        moq: 1,
+        featured: true,
+        isNew: true,
+        xrfVerified: true,
+        image: "images/bench-pendant.webp",
+        hoverImage: "images/edition-pendants.webp",
+        description: "Lost-wax botanical collar set with raw crystalline amethyst druzy and solid sterling clasp."
+      },
+      {
+        sku: "AJ-EAR-028",
+        title: "Jawan Botanical Drop Earrings",
+        category: "earrings",
+        status: "in_stock",
+        alloy: "925 Sterling Silver & 18k Gold Vermeil",
+        baseWeight: 8.6,
+        dimensions: "34 mm drop length · 0.9 mm post",
+        silverPrice: 145,
+        vermeilPrice: 190,
+        moq: 1,
+        featured: true,
+        isNew: false,
+        xrfVerified: true,
+        image: "images/bench-earrings.webp",
+        hoverImage: "images/edition-earrings.webp",
+        description: "Sculptural openwork drops with traditional Balinese jawan micro-granulation and hypoallergenic posts."
+      },
+      {
+        sku: "AJ-CUF-004",
+        title: "Klotok Heavy Wrist Cuff",
+        category: "bracelets",
+        status: "made_to_order",
+        alloy: "925 Sterling Silver & 18k Gold Vermeil",
+        baseWeight: 38.5,
+        dimensions: "64 mm inner span · 12 mm profile",
+        silverPrice: 320,
+        vermeilPrice: 410,
+        moq: 1,
+        featured: false,
+        isNew: false,
+        xrfVerified: true,
+        image: "images/bench-cuff.webp",
+        hoverImage: "images/edition-cuffs.webp",
+        description: "Cold-hammered solid ingot wrist cuff tension-forged for structural permanence."
+      },
+      {
+        sku: "AJ-MEN-019",
+        title: "Batur Hammered Signet Band",
+        category: "mens",
+        status: "made_to_order",
+        alloy: "925 Sterling Silver & 18k Gold Vermeil",
+        baseWeight: 15.2,
+        dimensions: "10 mm face · 2.6 mm heavy shank",
+        silverPrice: 185,
+        vermeilPrice: 245,
+        moq: 1,
+        featured: false,
+        isNew: true,
+        xrfVerified: true,
+        image: "images/edition-rings.webp",
+        hoverImage: "images/bench-signet.webp",
+        description: "Weighted architectural signet crafted from dense sterling bullion with satin-brushed shoulders."
+      },
+      {
+        sku: "AJ-VRM-031",
+        title: "Uluwatu 18k Vermeil Suite",
+        category: "vermeil",
+        status: "archival",
+        alloy: "18k Gold Vermeil (2.5 µm) over 925 Silver",
+        baseWeight: 44.0,
+        dimensions: "Collar, cuff & ring archive set",
+        silverPrice: 420,
+        vermeilPrice: 540,
+        moq: 2,
+        featured: true,
+        isNew: false,
+        xrfVerified: true,
+        image: "images/lookbook-plate-1.webp",
+        hoverImage: "images/lookbook-hero-2.webp",
+        description: "Curated ceremonial vermeil pairing featuring heavy 2.5-micron 18k electro-bonding over a recycled 925 core."
+      }
+    ];
+
+    const catalogState = {
+      category: "all",
+      alloy: "silver",
+      query: "",
+      modalSku: null,
+      modalAlloy: "silver",
+      modalSize: "7"
+    };
+
+    function escCatalog(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    function safeAssetPath(p) {
+      const s = String(p || "").trim();
+      if (!s) return "";
+      if (/^(images\/[\w./-]+|https?:\/\/[^\s"'<>]+)$/.test(s)) return s;
+      return "";
+    }
+
+    function isWishlisted(sku) {
+      return wishlistItems.some((it) => it.id === sku);
+    }
+
+    window.setCatalogCategory = function(cat) {
+      catalogState.category = cat;
+      document.querySelectorAll("#catalogCategoryTabs .choice-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-category") === cat);
+      });
+      window.renderCatalog();
+    };
+
+    window.setCatalogAlloy = function(alloy) {
+      catalogState.alloy = alloy;
+      document.querySelectorAll("#catalogAlloyToggle .choice-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-catalog-alloy") === alloy);
+      });
+      window.renderCatalog();
+    };
+
+    window.setCatalogSearch = function(val) {
+      catalogState.query = String(val || "");
+      window.renderCatalog();
+    };
+
+    window.resetCatalogFilters = function() {
+      catalogState.category = "all";
+      catalogState.query = "";
+      const input = document.getElementById("storeCatalogSearch");
+      if (input) input.value = "";
+      window.setCatalogCategory("all");
+    };
+
+    window.renderCatalog = function() {
+      const grid = document.getElementById("catalogGrid");
+      const countNote = document.getElementById("catalogCountNote");
+      if (!grid) return;
+
+      const items = Array.isArray(window.storeCatalogData) ? window.storeCatalogData : [];
+      const featuredItems = items.filter((item) => item.featured);
+      const filtered = (featuredItems.length > 0 ? featuredItems : items).slice(0, 3);
+
+      if (countNote) {
+        countNote.textContent = `${filtered.length} featured · ${items.length} total in catalog`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="catalog-empty">
+            <p class="subhead" style="margin-bottom: 8px;">No Matching Pieces Found</p>
+            <p class="caption-note" style="margin-bottom: 20px;">Try clearing your search or selecting a different category above.</p>
+            <button type="button" class="btn-secondary" onclick="resetCatalogFilters()">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const isVermeil = catalogState.alloy === "vermeil";
+
+      grid.innerHTML = filtered.map((item) => {
+        const sku = escCatalog(item.sku);
+        const title = escCatalog(item.title);
+        const desc = escCatalog(item.description);
+        const primaryImg = escCatalog(safeAssetPath(item.image));
+        const hoverImg = escCatalog(safeAssetPath(item.hoverImage));
+        const hasHover = Boolean(hoverImg && hoverImg !== primaryImg);
+        const catLabel = escCatalog(CATALOG_CATEGORY_LABELS[item.category] || item.category);
+        const hasStock = typeof item.stock === "number";
+        const stockQty = hasStock ? item.stock : null;
+        const isOutOfStock = hasStock && stockQty <= 0;
+        const shortStatus = isOutOfStock ? "Out of Stock" :
+                            item.status === "in_stock" ? (hasStock && stockQty <= 3 ? `Only ${stockQty} left` : "In Stock") :
+                            item.status === "made_to_order" ? "Made to Order" : "Archival";
+        const weight = Number(item.baseWeight || 0).toFixed(1);
+        const activePrice = isVermeil ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
+        const altPrice = isVermeil ? Number(item.silverPrice || 0) : Number(item.vermeilPrice || 0);
+        const altLabel = isVermeil ? `925 Silver $${altPrice}` : `18k Vermeil $${altPrice}`;
+        const saved = isWishlisted(item.sku);
+
+        const tags = [];
+        if (item.isNew) tags.push(`<span class="catalog-tag is-accent">New</span>`);
+        if (item.featured) tags.push(`<span class="catalog-tag">Featured</span>`);
+        if (item.status === "archival") tags.push(`<span class="catalog-tag is-muted">Archival</span>`);
+
+        return `
+          <article class="catalog-card">
+            <div class="catalog-card-media${hasHover ? " has-hover" : ""}" onclick="openCatalogModal('${sku}')">
+              <div class="catalog-media-badges">
+                <div class="catalog-badge-stack">${tags.join("")}</div>
+                <button type="button" class="catalog-wish-btn${saved ? " is-saved" : ""}" onclick="event.stopPropagation(); toggleCatalogWishlist('${sku}')" aria-label="${saved ? "Remove from Wishlist" : "Save to Wishlist"}">
+                  <i data-lucide="heart" style="width: 15px; height: 15px;"></i>
+                </button>
+              </div>
+              <img src="${primaryImg}" alt="${title}" class="img-primary" loading="lazy">
+              ${hasHover ? `<img src="${hoverImg}" alt="${title} alternate view" class="img-hover" loading="lazy">` : ""}
+            </div>
+
+            <div class="catalog-card-body">
+              <div class="catalog-card-meta-row">
+                <span class="catalog-sku-code">${sku}</span>
+                <span class="catalog-status-text">${escCatalog(shortStatus)}</span>
+              </div>
+
+              <h3 class="catalog-card-title" onclick="openCatalogModal('${sku}')">${title}</h3>
+              <p class="catalog-card-desc">${desc}</p>
+
+              <div class="catalog-spec-grid">
+                <div>
+                  <div class="catalog-spec-label">Category</div>
+                  <div class="catalog-spec-val">${catLabel}</div>
+                </div>
+                <div>
+                  <div class="catalog-spec-label">Weight &amp; Assay</div>
+                  <div class="catalog-spec-val">${weight} g${item.xrfVerified ? " · XRF" : ""}</div>
+                </div>
+              </div>
+
+              <div class="catalog-card-price-row">
+                <span class="catalog-price-main">$${activePrice} USD</span>
+                <span class="catalog-price-alt">${escCatalog(altLabel)}</span>
+              </div>
+
+              <div class="catalog-card-actions">
+                <button type="button" class="btn-secondary" onclick="openCatalogModal('${sku}')">Inspect Piece</button>
+                <button type="button" class="btn-primary" onclick="addCatalogItemToBag('${sku}')"${isOutOfStock ? ' disabled aria-disabled="true" style="opacity:0.45;cursor:not-allowed;"' : ""}>${isOutOfStock ? "Out of Stock" : "Add to Bag"}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function findCatalogItem(sku) {
+      return (window.storeCatalogData || []).find((it) => it.sku === sku) || null;
+    }
+
+    function getBagQtyForSku(sku) {
+      return cartItems.reduce((sum, it) => (it.id === sku ? sum + Number(it.qty || 1) : sum), 0);
+    }
+
+    window.addCatalogItemToBag = function(sku, overrideAlloy, overrideSize) {
+      const item = findCatalogItem(sku);
+      if (!item) return;
+      if (typeof item.stock === "number") {
+        if (item.stock <= 0) {
+          showToast(`${item.title} is currently out of stock.`);
+          return;
+        }
+        if (getBagQtyForSku(item.sku) >= item.stock) {
+          showToast(`Only ${item.stock} pcs of ${item.title} available in stock.`);
+          openCartDrawer();
+          return;
+        }
+      }
+      const alloyKey = overrideAlloy || catalogState.alloy;
+      const alloyLabel = alloyKey === "vermeil" ? "18k Gold Vermeil (2.5 µm)" : "Solid 925 Sterling Silver";
+      const price = alloyKey === "vermeil" ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
+      const sizeKey = normalizeSizeKey(overrideSize || "7");
+      const sizeStr = `US ${sizeKey} (${getSizeCalibration(sizeKey).diameter})`;
+
+      const existing = cartItems.find((it) => it.id === item.sku && it.alloy === alloyLabel && it.size === sizeStr);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cartItems.push({
+          id: item.sku,
+          name: item.title,
+          alloy: alloyLabel,
+          size: sizeStr,
+          price: price,
+          qty: 1,
+          img: safeAssetPath(item.image) || "images/bench-signet.webp"
+        });
+      }
+
+      saveStoredList(CART_STORAGE_KEY, cartItems);
+      openCartDrawer();
+      showToast(`${item.title} added to Collection Bag`);
+    };
+
+    window.toggleCatalogWishlist = function(sku) {
+      const item = findCatalogItem(sku);
+      if (!item) return;
+      const idx = wishlistItems.findIndex((it) => it.id === item.sku);
+      if (idx >= 0) {
+        wishlistItems.splice(idx, 1);
+        showToast(`${item.title} removed from Wishlist`);
+      } else {
+        const alloyKey = catalogState.alloy;
+        wishlistItems.push({
+          id: item.sku,
+          name: item.title,
+          alloy: alloyKey === "vermeil" ? "18k Gold Vermeil (2.5 µm)" : "Solid 925 Sterling Silver",
+          size: `Standard (${item.dimensions || "Atelier Fit"})`,
+          price: alloyKey === "vermeil" ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0),
+          img: safeAssetPath(item.image) || "images/bench-signet.webp"
+        });
+        showToast(`${item.title} saved to Wishlist`);
+      }
+      saveStoredList(WISH_STORAGE_KEY, wishlistItems);
+      updateHeaderBagCount();
+      window.renderCatalog();
+      syncCatalogModalWishBtn();
+    };
+
+    function syncCatalogModalWishBtn() {
+      const btn = document.getElementById("catalogModalWishBtn");
+      if (!btn || !catalogState.modalSku) return;
+      const saved = isWishlisted(catalogState.modalSku);
+      btn.style.backgroundColor = saved ? "var(--brand-accent)" : "";
+      btn.style.color = saved ? "var(--brand-accent-text)" : "";
+      btn.setAttribute("aria-label", saved ? "Remove from Wishlist" : "Save to Wishlist");
+    }
+
+    function syncCatalogModalSizeUI() {
+      const key = normalizeSizeKey(catalogState.modalSize);
+      catalogState.modalSize = key;
+      const isCustomDecimal = key.includes(".");
+      document.querySelectorAll("#catalogModalSizeBtns .choice-btn").forEach((b) => {
+        b.classList.toggle("active", !isCustomDecimal && b.getAttribute("data-modal-size") === key);
+      });
+      const badge = document.getElementById("catalogModalCustomSizeBadge");
+      if (badge) {
+        if (isCustomDecimal) {
+          const cal = getSizeCalibration(key);
+          badge.textContent = `Custom: US ${key} · ${cal.diameter}`;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
+    }
+
+    function updateCatalogModalComputed() {
+      const item = findCatalogItem(catalogState.modalSku);
+      if (!item) return;
+      const cal = getSizeCalibration(catalogState.modalSize);
+      const isVermeil = catalogState.modalAlloy === "vermeil";
+      const weight = (Number(item.baseWeight || 0) * cal.weightFactor + (isVermeil ? 0.3 : 0)).toFixed(1);
+      const price = isVermeil ? Number(item.vermeilPrice || 0) : Number(item.silverPrice || 0);
+      const alloyLabel = isVermeil ? "18k Gold Vermeil (2.5 µm)" : "925 Sterling Silver";
+
+      document.getElementById("catalogModalWeight").textContent = `${weight} g`;
+      document.getElementById("catalogModalPrice").textContent = `$${price} USD`;
+
+      const waNum = window.SITE_WA || "6281234567890";
+      const waText = encodeURIComponent(
+        `Hello Artfuli Atelier, I would like to inquire about ${item.title} (${item.sku}) in ${alloyLabel}, Size US ${catalogState.modalSize} (${cal.diameter}), est. ${weight}g — $${price} USD.`
+      );
+      document.getElementById("catalogModalWaLink").href = `https://wa.me/${waNum}?text=${waText}`;
+    }
+
+    window.openCatalogModal = function(sku) {
+      const item = findCatalogItem(sku);
+      if (!item) return;
+      catalogState.modalSku = item.sku;
+      catalogState.modalAlloy = catalogState.alloy;
+      catalogState.modalSize = "7";
+
+      const primaryImg = safeAssetPath(item.image) || "images/bench-signet.webp";
+      const hoverImg = safeAssetPath(item.hoverImage);
+      document.getElementById("catalogModalMainImg").src = primaryImg;
+      document.getElementById("catalogModalMainImg").alt = item.title;
+
+      const thumbs = document.getElementById("catalogModalThumbs");
+      const thumbList = hoverImg && hoverImg !== primaryImg ? [primaryImg, hoverImg] : [primaryImg];
+      thumbs.innerHTML = thumbList.map((src, i) => `
+        <button type="button" class="catalog-modal-thumb${i === 0 ? " active" : ""}" onclick="selectCatalogModalImg(this, '${escCatalog(src)}')" aria-label="View angle ${i + 1}">
+          <img src="${escCatalog(src)}" alt="${escCatalog(item.title)} angle ${i + 1}">
+        </button>
+      `).join("");
+
+      const hasStock = typeof item.stock === "number";
+      const stockQty = hasStock ? item.stock : null;
+      const isOutOfStock = hasStock && stockQty <= 0;
+      document.getElementById("catalogModalSku").textContent = item.sku;
+      document.getElementById("catalogModalStatus").textContent = isOutOfStock
+        ? "Out of Stock"
+        : (item.status === "in_stock" && hasStock && stockQty <= 3
+          ? `Only ${stockQty} left · Ready to Ship`
+          : (CATALOG_STATUS_LABELS[item.status] || item.status));
+      const modalAddBtn = document.getElementById("catalogModalAddBtn");
+      const modalAddLabel = document.getElementById("catalogModalAddLabel");
+      if (modalAddBtn) {
+        modalAddBtn.disabled = isOutOfStock;
+        modalAddBtn.style.opacity = isOutOfStock ? "0.45" : "";
+        modalAddBtn.style.cursor = isOutOfStock ? "not-allowed" : "";
+      }
+      if (modalAddLabel) modalAddLabel.textContent = isOutOfStock ? "Out of Stock" : "Add to Bag";
+      document.getElementById("catalogModalXrf").style.display = item.xrfVerified ? "inline-flex" : "none";
+      document.getElementById("catalogModalTitle").textContent = item.title;
+      document.getElementById("catalogModalAlloyLabel").textContent = item.alloy || "925 Sterling Silver & 18k Gold Vermeil";
+      document.getElementById("catalogModalDesc").textContent = item.description || "";
+      document.getElementById("catalogModalDims").textContent = item.dimensions || "Atelier Standard";
+      document.getElementById("catalogModalCategory").textContent = CATALOG_CATEGORY_LABELS[item.category] || item.category;
+      document.getElementById("catalogModalMoq").textContent = `${Number(item.moq || 1)} pc${Number(item.moq || 1) === 1 ? "" : "s"} min`;
+
+      document.querySelectorAll("#catalogModalAlloyBtns .choice-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-modal-alloy") === catalogState.modalAlloy);
+      });
+      syncCatalogModalSizeUI();
+
+      updateCatalogModalComputed();
+      syncCatalogModalWishBtn();
+
+      document.getElementById("catalogModalOverlay").classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeCatalogModal = function() {
+      const el = document.getElementById("catalogModalOverlay");
+      if (el) el.classList.remove("is-open");
+      document.body.style.overflow = "";
+    };
+
+    window.selectCatalogModalImg = function(btn, src) {
+      document.getElementById("catalogModalMainImg").src = src;
+      document.querySelectorAll("#catalogModalThumbs .catalog-modal-thumb").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+
+    window.setCatalogModalAlloy = function(alloy) {
+      catalogState.modalAlloy = alloy;
+      document.querySelectorAll("#catalogModalAlloyBtns .choice-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-modal-alloy") === alloy);
+      });
+      updateCatalogModalComputed();
+    };
+
+    window.setCatalogModalSize = function(size) {
+      catalogState.modalSize = normalizeSizeKey(size);
+      syncCatalogModalSizeUI();
+      updateCatalogModalComputed();
+    };
+
+    window.addCatalogModalToBag = function() {
+      if (!catalogState.modalSku) return;
+      closeCatalogModal();
+      window.addCatalogItemToBag(catalogState.modalSku, catalogState.modalAlloy, catalogState.modalSize);
+    };
+
+    window.toggleCatalogModalWishlist = function() {
+      if (!catalogState.modalSku) return;
+      window.toggleCatalogWishlist(catalogState.modalSku);
+    };
+
     // Initial render
     renderCartDrawer();
+    window.renderCatalog();
   </script>
   <script src="hero-carousel.js"></script>
   <script src="content-loader.js"></script>

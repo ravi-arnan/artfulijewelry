@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Artfuli Jewelry Atelier, Bali</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --ground-outer: #ECE8E1;
+      --border-frame: #D8D2C5;
+      --ground-primary: #F4F2EE;
+      --ground-secondary: #EAE6DF;
+      --ground-tertiary: #DED8CE;
+      --ground-studio: #FFFFFF;
+      --ink-primary: #141116;
+      --ink-secondary: #4E4656;
+      --brand-accent: #551F51;
+      --brand-accent-hover: #3F153C;
+      --brand-accent-text: #FAF8F5;
+      --danger: #9B2C2C;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --t-hover: 180ms;
+      --t-ui: 240ms;
+      --step-display: clamp(1.9rem, 3.2vw, 2.75rem);
+      --step-lead: 1.3rem;
+      --step-body: 0.96rem;
+      --step-small: 0.85rem;
+    }
+
+    html[data-theme="dark"] {
+      --ground-outer: #0A080D;
+      --border-frame: #2A2230;
+      --ground-primary: #141017;
+      --ground-secondary: #1D1721;
+      --ground-tertiary: #28202E;
+      --ground-studio: #1D1721;
+      --ink-primary: #F5F2EB;
+      --ink-secondary: #BEB6C6;
+      --brand-accent: #C5A059;
+      --brand-accent-hover: #D6B46E;
+      --brand-accent-text: #141017;
+      --danger: #F08080;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: var(--ground-outer);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--step-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color var(--t-ui) ease, color var(--t-ui) ease;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+    }
+
+    .page-canvas {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      background-color: var(--ground-primary);
+      border-left: 1px solid var(--border-frame);
+      border-right: 1px solid var(--border-frame);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 1240px) {
+      .page-canvas { border-left: none; border-right: none; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 80px;
+      background-color: var(--ground-primary);
+      border-bottom: 1px solid var(--border-frame);
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .header-inner { padding: 0 20px; }
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .header-emblem { height: 46px; width: 46px; object-fit: contain; }
+    .header-wordmark { height: 42px; width: auto; object-fit: contain; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-back-link {
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color var(--t-hover) ease;
+    }
+
+    .header-back-link:hover { color: var(--brand-accent); }
+
+    .header-theme-btn {
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-frame);
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .header-theme-btn:hover {
+      border-color: var(--brand-accent);
+      color: var(--brand-accent);
+    }
+
+    /* Typography & Buttons */
+    .display-hero {
+      font-family: var(--font-serif);
+      font-size: var(--step-display);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+    }
+
+    .subhead {
+      font-family: var(--font-serif);
+      font-size: var(--step-lead);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .caption-note {
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+      padding: 14px 24px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background-color var(--t-hover) ease;
+    }
+
+    .btn-primary:hover { background-color: var(--brand-accent-hover); }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--ground-tertiary);
+      color: var(--ink-primary);
+      padding: 12px 22px;
+      font-family: var(--font-sans);
+      font-size: var(--step-small);
+      font-weight: 500;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background-color var(--t-hover) ease;
+    }
+
+    .btn-secondary:hover { background-color: var(--ground-secondary); }
+
+    /* Hero Strip */
+    .checkout-hero {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb a { color: var(--brand-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .step-strip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .step-strip .is-current { color: var(--brand-accent); }
+
+    /* Main Grid */
+    .checkout-main {
+      padding: 44px 0 96px;
+      flex: 1;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .form-section {
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame);
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+
+    .form-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .section-num {
+      font-family: ui-monospace, "SF Mono", Monaco, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--brand-accent);
+    }
+
+    .fields-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.wide { grid-column: 1 / -1; }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame);
+      border-bottom: 2px solid var(--brand-accent);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      padding: 10px 14px;
+      border-radius: 0px;
+      transition: background-color var(--t-hover) ease;
+    }
+
+    .field input,
+    .field select { height: 42px; }
+
+    .field textarea { min-height: 82px; resize: vertical; }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      background-color: var(--ground-studio);
+    }
+
+    .dest-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border-frame);
+      background-color: var(--ground-primary);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 20px;
+    }
+
+    .dest-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+
+    .dest-btn.active {
+      background-color: var(--brand-accent);
+      color: var(--brand-accent-text);
+    }
+
+    /* Radio Option Cards */
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      background-color: var(--ground-primary);
+      border: 1px solid var(--border-frame);
+      cursor: pointer;
+      transition: border-color var(--t-hover) ease;
+    }
+
+    .option-card:has(input:checked) {
+      border-color: var(--brand-accent);
+      border-left: 3px solid var(--brand-accent);
+    }
+
+    .option-card input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand-accent);
+      cursor: pointer;
+    }
+
+    .option-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .option-sub {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .option-price {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .form-error {
+      background: rgba(155, 44, 44, 0.1);
+      border-left: 3px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 16px;
+      font-size: var(--step-small);
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      position: sticky;
+      top: 104px;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame);
+      padding: 28px;
+    }
+
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .summary-items {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 20px;
+    }
+
+    .summary-item {
+      display: grid;
+      grid-template-columns: 68px 1fr auto;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-frame);
+      align-items: start;
+    }
+
+    .summary-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .summary-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      background-color: var(--ground-tertiary);
+    }
+
+    .summary-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .summary-spec {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .summary-qty-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border-frame);
+      background-color: var(--ground-primary);
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .summary-remove {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+
+    .summary-remove:hover { color: var(--brand-accent); }
+
+    .summary-price {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .summary-totals {
+      border-top: 1px solid var(--border-frame);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+    }
+
+    .total-row.is-grand {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border-frame);
+    }
+
+    .sim-note {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      background-color: var(--ground-secondary);
+      border: 1px solid var(--border-frame);
+    }
+
+    .atelier-footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--border-frame);
+      background-color: var(--ground-secondary);
+      font-size: var(--step-small);
+      color: var(--ink-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .checkout-grid { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .form-section, .summary-card { padding: 20px; }
+      .fields-2, .dest-toggle { grid-template-columns: 1fr; }
+      .header-back-link span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-canvas">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="landing.html" class="brand-lockup" aria-label="Artfuli Jewelry Home">
+          <img src="images/artfuli-emblem.png" alt="Artfuli Emblem" class="header-emblem">
+          <img src="images/artfuli-wordmark.png" alt="Artfuli Jewelry" class="header-wordmark" id="headerWordmark">
+        </a>
+        <div class="header-right">
+          <a href="catalog.html" class="header-back-link">
+            <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+            <span>Back to Catalog</span>
+          </a>
+          <button type="button" class="header-theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme">
+            <i data-lucide="moon" id="themeIcon" style="width: 15px; height: 15px;"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="checkout-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="landing.html">Home</a>
+          <span>/</span>
+          <a href="catalog.html">Catalog</a>
+          <span>/</span>
+          <span>Checkout</span>
+        </nav>
+        <div class="hero-row">
+          <div>
+            <h1 class="display-hero">Commission Checkout</h1>
+            <p class="caption-note" style="margin-top: 8px;">Complete recipient details, shipping destination, and payment method to generate your digital atelier invoice.</p>
+          </div>
+          <div class="step-strip" aria-label="Checkout progress">
+            <span>01 Bag</span>
+            <span>/</span>
+            <span class="is-current">02 Checkout</span>
+            <span>/</span>
+            <span>03 Invoice</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="checkout-main">
+      <div class="container">
+        <div id="emptyCheckout" class="empty-state" hidden>
+          <h2 class="subhead" id="emptyCheckoutTitle" style="font-size: 1.65rem; margin-bottom: 10px;">Your Collection Bag is Empty</h2>
+          <p class="caption-note" id="emptyCheckoutDesc" style="margin-bottom: 24px;">Add one or more pieces from our archival catalog before proceeding to checkout.</p>
+          <a href="catalog.html" class="btn-secondary">Browse Product Catalog &rarr;</a>
+        </div>
+
+        <form id="checkoutForm" class="checkout-grid" novalidate hidden>
+          <div>
+            <div id="formError" class="form-error" role="alert" hidden></div>
+
+            <!-- 01. Contact Information -->
+            <section class="form-section">
+              <div class="form-section-head">
+                <h2 class="subhead">Contact Information</h2>
+                <span class="section-num">STEP 01</span>
+              </div>
+              <div class="fields-2">
+                <label class="field wide">
+                  <span class="field-label">Full Name *</span>
+                  <input type="text" id="custName" name="name" placeholder="e.g. Made Pratama" required autocomplete="name">
+                </label>
+                <label class="field">
+                  <span class="field-label">Email Address *</span>
+                  <input type="email" id="custEmail" name="email" placeholder="you@example.com" required autocomplete="email">
+                </label>
+                <label class="field">
+                  <span class="field-label">WhatsApp / Phone *</span>
+                  <input type="tel" id="custPhone" name="phone" placeholder="+62 812 3456 7890" required autocomplete="tel">
+                </label>
+              </div>
+            </section>
+
+            <!-- 02. Shipping Address -->
+            <section class="form-section">
+              <div class="form-section-head">
+                <h2 class="subhead">Shipping Destination</h2>
+                <span class="section-num">STEP 02</span>
+              </div>
+              <div class="dest-toggle" role="tablist" aria-label="Destination type">
+                <button type="button" class="dest-btn active" id="destDomesticBtn" onclick="setDestination('domestic')">Domestic — Indonesia</button>
+                <button type="button" class="dest-btn" id="destIntlBtn" onclick="setDestination('international')">International</button>
+              </div>
+              <div class="fields-2">
+                <label class="field wide">
+                  <span class="field-label">Street Address *</span>
+                  <textarea id="shipAddress" name="address" placeholder="Street, building, suite or village details" required></textarea>
+                </label>
+                <label class="field">
+                  <span class="field-label">City / Regency *</span>
+                  <input type="text" id="shipCity" name="city" placeholder="e.g. Gianyar / Denpasar" required>
+                </label>
+                <label class="field">
+                  <span class="field-label">Province / State *</span>
+                  <input type="text" id="shipProvince" name="province" placeholder="e.g. Bali" required>
+                </label>
+                <label class="field">
+                  <span class="field-label">Postal Code *</span>
+                  <input type="text" id="shipPostal" name="postal" placeholder="e.g. 80582" required>
+                </label>
+                <label class="field">
+                  <span class="field-label">Country *</span>
+                  <input type="text" id="shipCountry" name="country" value="Indonesia" required>
+                </label>
+              </div>
+            </section>
+
+            <!-- 03. Shipping Courier -->
+            <section class="form-section">
+              <div class="form-section-head">
+                <h2 class="subhead">Shipping &amp; Transit Insurance</h2>
+                <span class="section-num">STEP 03</span>
+              </div>
+              <div class="option-stack" id="shippingOptions"></div>
+            </section>
+
+            <!-- 04. Payment Method -->
+            <section class="form-section">
+              <div class="form-section-head">
+                <h2 class="subhead">Payment Method (Preview Simulation)</h2>
+                <span class="section-num">STEP 04</span>
+              </div>
+              <div class="option-stack">
+                <label class="option-card">
+                  <input type="radio" name="paymentMethod" value="QRIS (GoPay / ShopeePay / OVO)" checked>
+                  <div>
+                    <div class="option-title">QRIS — Instant Mobile Payment</div>
+                    <div class="option-sub">GoPay, ShopeePay, OVO, DANA, and mobile banking QR</div>
+                  </div>
+                  <span class="option-price">Instant</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="paymentMethod" value="Virtual Account (BCA / Mandiri / BNI / BRI)">
+                  <div>
+                    <div class="option-title">Virtual Account Transfer</div>
+                    <div class="option-sub">Automated verification · BCA, Mandiri, BNI, BRI</div>
+                  </div>
+                  <span class="option-price">24h Hold</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="paymentMethod" value="Credit / Debit Card (Visa / Mastercard)">
+                  <div>
+                    <div class="option-title">Credit / Debit Card</div>
+                    <div class="option-sub">International Visa, Mastercard, JCB via secure gateway</div>
+                  </div>
+                  <span class="option-price">Instant</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="paymentMethod" value="Atelier Concierge Bank Transfer">
+                  <div>
+                    <div class="option-title">Concierge Bank Transfer (Invoice First)</div>
+                    <div class="option-sub">Generates a pending invoice for direct confirmation via WhatsApp</div>
+                  </div>
+                  <span class="option-price">Manual</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- 05. Atelier Notes -->
+            <section class="form-section" style="margin-bottom: 0;">
+              <div class="form-section-head">
+                <h2 class="subhead">Atelier &amp; Engraving Notes</h2>
+                <span class="section-num">OPTIONAL</span>
+              </div>
+              <label class="field">
+                <span class="field-label">Special Request / Gift Message / Ring Sizing Note</span>
+                <textarea id="orderNotes" placeholder="Optional engraving text, presentation gift box note, or custom casting requests..."></textarea>
+              </label>
+            </section>
+          </div>
+
+          <!-- Sticky Summary -->
+          <aside class="summary-card" aria-label="Order summary">
+            <div class="summary-head">
+              <h2 class="subhead">Order Summary</h2>
+              <span class="caption-note" id="summaryCount">0 pieces</span>
+            </div>
+
+            <div class="summary-items" id="summaryItems"></div>
+
+            <div class="summary-totals">
+              <div class="total-row">
+                <span>Est. Net Metal Weight</span>
+                <span id="summaryWeight">0.0 g</span>
+              </div>
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span id="summarySubtotal">$0 USD</span>
+              </div>
+              <div class="total-row">
+                <span id="summaryShipLabel">Shipping &amp; Insurance</span>
+                <span id="summaryShipping">Complimentary</span>
+              </div>
+              <div class="total-row">
+                <span>XRF Assay Certificate</span>
+                <span>Included</span>
+              </div>
+              <div class="total-row is-grand">
+                <span>Grand Total</span>
+                <span id="summaryGrandTotal">$0 USD</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+              <span>Complete Order &amp; Generate Invoice</span>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+            </button>
+            <p class="sim-note">
+              Preview checkout stores your invoice locally in this browser for demo purposes. No real charge is made.
+            </p>
+          </aside>
+        </form>
+      </div>
+    </main>
+
+    <footer class="atelier-footer">
+      <div class="container footer-inner">
+        <span id="footerAddress">© 2026 Artfuli Jewelry Atelier. Bali, Indonesia.</span>
+        <span>Certified Assay: 92.5% Ag · 18k Au Vermeil (2.5 µm)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const CART_STORAGE_KEY = "artfuli_preview_cart";
+    const ORDERS_STORAGE_KEY = "artfuli_preview_orders";
+    const THEME_STORAGE_KEY = "artfuli_preview_theme";
+
+    const SHIPPING_METHODS = {
+      domestic: [
+        { id: "jne_reg", name: "JNE / J&T Insured Regular", eta: "2–4 business days · Indonesia", cost: 0 },
+        { id: "sicepat_exp", name: "SiCepat Express Priority", eta: "1–2 business days · Insured Vault Courier", cost: 8 }
+      ],
+      international: [
+        { id: "ems_std", name: "EMS Worldwide Insured Standard", eta: "7–14 business days · Tracked", cost: 0 },
+        { id: "dhl_exp", name: "DHL Express Priority Air", eta: "3–6 business days · Full Door-to-Door Insurance", cost: 25 }
+      ]
+    };
+
+    let destination = "domestic";
+    let selectedShippingId = "jne_reg";
+    let allCartItems = loadList(CART_STORAGE_KEY);
+    const getSelectedItems = () => allCartItems.filter((it) => it.selected !== false);
+    const getUnselectedItems = () => allCartItems.filter((it) => it.selected === false);
+    let catalogWeights = {
+      "AJ-RNG-014": 11.4,
+      "AJ-PND-009": 22.8,
+      "AJ-EAR-028": 8.6,
+      "AJ-CUF-004": 38.5,
+      "AJ-MEN-019": 15.2,
+      "AJ-VRM-031": 44.0
+    };
+    let catalogStocks = {};
+
+    function getSelectedQtyForSku(sku) {
+      return getSelectedItems().reduce((sum, it) => (it.id === sku ? sum + Number(it.qty || 1) : sum), 0);
+    }
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const safeImg = (p) => (/^(images\/[\w./-]+|https?:\/\/[^\s"'<>]+)$/.test(String(p || "").trim()) ? String(p).trim() : "images/bench-signet.webp");
+
+    function loadList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const wm = document.getElementById("headerWordmark");
+      if (wm) wm.src = theme === "dark" ? "images/artfuli-wordmark-white.png" : "images/artfuli-wordmark.png";
+      const icon = document.getElementById("themeIcon");
+      if (icon) icon.setAttribute("data-lucide", theme === "dark" ? "sun" : "moon");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.toggleTheme = function() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+      applyTheme(next);
+    };
+
+    function getShippingOption() {
+      const list = SHIPPING_METHODS[destination];
+      return list.find((s) => s.id === selectedShippingId) || list[0];
+    }
+
+    function renderShippingOptions() {
+      const box = document.getElementById("shippingOptions");
+      const list = SHIPPING_METHODS[destination];
+      if (!list.some((s) => s.id === selectedShippingId)) selectedShippingId = list[0].id;
+      box.innerHTML = list.map((opt) => `
+        <label class="option-card">
+          <input type="radio" name="shippingMethod" value="${opt.id}"${opt.id === selectedShippingId ? " checked" : ""} onchange="selectShipping('${opt.id}')">
+          <div>
+            <div class="option-title">${esc(opt.name)}</div>
+            <div class="option-sub">${esc(opt.eta)}</div>
+          </div>
+          <span class="option-price">${opt.cost === 0 ? "Complimentary" : `$${opt.cost} USD`}</span>
+        </label>
+      `).join("");
+    }
+
+    window.setDestination = function(dest) {
+      destination = dest === "international" ? "international" : "domestic";
+      document.getElementById("destDomesticBtn").classList.toggle("active", destination === "domestic");
+      document.getElementById("destIntlBtn").classList.toggle("active", destination === "international");
+      const countryEl = document.getElementById("shipCountry");
+      if (destination === "domestic") {
+        countryEl.value = "Indonesia";
+      } else if (countryEl.value.trim().toLowerCase() === "indonesia") {
+        countryEl.value = "";
+        countryEl.placeholder = "e.g. United States, Australia, Singapore";
+      }
+      renderShippingOptions();
+      renderSummary();
+    };
+
+    window.selectShipping = function(id) {
+      selectedShippingId = id;
+      renderSummary();
+    };
+
+    function estimateTotalWeight() {
+      return getSelectedItems().reduce((sum, it) => {
+        const base = Number(catalogWeights[it.id] || 10);
+        return sum + base * Number(it.qty || 1);
+      }, 0);
+    }
+
+    window.updateQty = function(origIdx, delta) {
+      if (!allCartItems[origIdx]) return;
+      if (delta > 0) {
+        const sku = allCartItems[origIdx].id;
+        const maxStock = catalogStocks[sku];
+        if (typeof maxStock === "number" && getSelectedQtyForSku(sku) + delta > maxStock) {
+          return showError(maxStock <= 0
+            ? `${allCartItems[origIdx].name} (${sku}) is currently out of stock.`
+            : `Only ${maxStock} pcs of ${allCartItems[origIdx].name} (${sku}) available in stock.`);
+        }
+      }
+      document.getElementById("formError").hidden = true;
+      allCartItems[origIdx].qty += delta;
+      if (allCartItems[origIdx].qty <= 0) allCartItems.splice(origIdx, 1);
+      saveList(CART_STORAGE_KEY, allCartItems);
+      renderSummary();
+    };
+
+    window.removeItem = function(origIdx) {
+      allCartItems.splice(origIdx, 1);
+      saveList(CART_STORAGE_KEY, allCartItems);
+      renderSummary();
+    };
+
+    function renderSummary() {
+      const form = document.getElementById("checkoutForm");
+      const empty = document.getElementById("emptyCheckout");
+      const emptyTitle = document.getElementById("emptyCheckoutTitle");
+      const emptyDesc = document.getElementById("emptyCheckoutDesc");
+      const selectedEntries = allCartItems
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item }) => item.selected !== false);
+
+      if (selectedEntries.length === 0) {
+        form.hidden = true;
+        empty.hidden = false;
+        if (allCartItems.length > 0) {
+          emptyTitle.textContent = "No Pieces Selected for Checkout";
+          emptyDesc.textContent = `You have ${allCartItems.length} unselected item${allCartItems.length === 1 ? "" : "s"} in your bag. Open your Bag on the catalog page and check the piece(s) you wish to purchase.`;
+        } else {
+          emptyTitle.textContent = "Your Collection Bag is Empty";
+          emptyDesc.textContent = "Add one or more pieces from our archival catalog before proceeding to checkout.";
+        }
+        return;
+      }
+      form.hidden = false;
+      empty.hidden = true;
+
+      const selectedItems = selectedEntries.map(({ item }) => item);
+      const totalQty = selectedItems.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+      const subtotal = selectedItems.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
+      const totalWeight = estimateTotalWeight();
+      const shipOpt = getShippingOption();
+      const grandTotal = subtotal + shipOpt.cost;
+
+      document.getElementById("summaryCount").textContent = `${totalQty} selected piece${totalQty === 1 ? "" : "s"}`;
+      document.getElementById("summaryWeight").textContent = `${totalWeight.toFixed(1)} g`;
+      document.getElementById("summarySubtotal").textContent = `$${subtotal} USD`;
+      document.getElementById("summaryShipLabel").textContent = shipOpt.name;
+      document.getElementById("summaryShipping").textContent = shipOpt.cost === 0 ? "Complimentary" : `$${shipOpt.cost} USD`;
+      document.getElementById("summaryGrandTotal").textContent = `$${grandTotal} USD`;
+
+      const unselectedCount = getUnselectedItems().length;
+      const keptNote = unselectedCount > 0
+        ? `<p class="caption-note" style="margin-bottom: 12px; font-size: 0.78rem;">${unselectedCount} other bag item${unselectedCount === 1 ? "" : "s"} remain saved in your Bag for later.</p>`
+        : "";
+
+      document.getElementById("summaryItems").innerHTML = keptNote + selectedEntries.map(({ item: it, origIdx }) => {
+        const maxStock = catalogStocks[it.id];
+        const qtyForSku = getSelectedQtyForSku(it.id);
+        const hasStockInfo = typeof maxStock === "number";
+        const atStockCap = hasStockInfo && qtyForSku >= maxStock;
+        const overStock = hasStockInfo && qtyForSku > maxStock;
+        const stockHint = overStock
+          ? `<div style="font-size: 0.72rem; color: #9B2C2C; margin-top: 4px; font-weight: 600;">${maxStock <= 0 ? "Out of stock — remove to continue" : `Exceeds stock (${maxStock} left)`}</div>`
+          : (hasStockInfo && maxStock <= 3 ? `<div style="font-size: 0.72rem; color: #8A6928; margin-top: 4px;">Only ${maxStock} left in stock</div>` : "");
+        return `
+        <div class="summary-item">
+          <img src="${esc(safeImg(it.img))}" alt="${esc(it.name)}" class="summary-thumb">
+          <div>
+            <div class="summary-name">${esc(it.name)}</div>
+            <div class="summary-spec">${esc(it.id)}<br>${esc(it.alloy)}<br>${esc(it.size)}</div>
+            ${stockHint}
+            <div class="summary-qty-row">
+              <button type="button" class="qty-btn" onclick="updateQty(${origIdx}, -1)" aria-label="Decrease quantity">&minus;</button>
+              <span style="font-size: 0.84rem; min-width: 16px; text-align: center;">${it.qty}</span>
+              <button type="button" class="qty-btn" onclick="updateQty(${origIdx}, 1)" aria-label="Increase quantity"${atStockCap ? " disabled" : ""}>+</button>
+              <button type="button" class="summary-remove" onclick="removeItem(${origIdx})">Remove</button>
+            </div>
+          </div>
+          <div class="summary-price">$${Number(it.price || 0) * Number(it.qty || 1)} USD</div>
+        </div>
+      `; }).join("");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("formError");
+      box.textContent = msg;
+      box.hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function generateOrderNumber() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `ORD-${y}${m}${d}-${rand}`;
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("formError").hidden = true;
+
+      const selectedItems = getSelectedItems();
+      if (selectedItems.length === 0) return showError("Please select at least one piece in your bag to checkout.");
+
+      const name = document.getElementById("custName").value.trim();
+      const email = document.getElementById("custEmail").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("shipAddress").value.trim();
+      const city = document.getElementById("shipCity").value.trim();
+      const province = document.getElementById("shipProvince").value.trim();
+      const postal = document.getElementById("shipPostal").value.trim();
+      const country = document.getElementById("shipCountry").value.trim();
+      const notes = document.getElementById("orderNotes").value.trim();
+      const paymentEl = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentEl ? paymentEl.value : "QRIS (GoPay / ShopeePay / OVO)";
+
+      if (!name || !email || !phone || !address || !city || !province || !postal || !country) {
+        return showError("Please complete all required contact and shipping fields marked with *.");
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showError("Please enter a valid email address.");
+      }
+      if (phone.replace(/\D/g, "").length < 8) {
+        return showError("Please enter a valid phone or WhatsApp number (at least 8 digits).");
+      }
+
+      const subtotal = selectedItems.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
+      const shipOpt = getShippingOption();
+      const orderNumber = generateOrderNumber();
+
+      const order = {
+        orderNumber,
+        invoiceNumber: orderNumber.replace("ORD-", "INV-"),
+        createdAt: new Date().toISOString(),
+        status: "pending_payment",
+        currency: "USD",
+        customer: { name, email, phone },
+        shipping: {
+          id: shipOpt.id,
+          destination,
+          address,
+          city,
+          province,
+          postal,
+          country,
+          methodName: shipOpt.name,
+          eta: shipOpt.eta,
+          cost: shipOpt.cost
+        },
+        paymentMethod,
+        notes,
+        totalWeightGrams: Number(estimateTotalWeight().toFixed(1)),
+        items: selectedItems.map((it) => ({
+          id: it.id,
+          name: it.name,
+          alloy: it.alloy,
+          size: it.size,
+          qty: Number(it.qty || 1),
+          unitPrice: Number(it.price || 0),
+          lineTotal: Number(it.price || 0) * Number(it.qty || 1)
+        })),
+        subtotal,
+        shippingCost: shipOpt.cost,
+        grandTotal: subtotal + shipOpt.cost
+      };
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(order)
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          if (submitBtn) submitBtn.disabled = false;
+          await syncWeightsFromApi();
+          return showError(data.error || "Could not complete your order. Please review your items and try again.");
+        }
+        if (data && data.order) Object.assign(order, data.order);
+      } catch {
+        if (window.location.protocol !== "file:") {
+          if (submitBtn) submitBtn.disabled = false;
+          return showError("Cannot reach the order server. Your bag has been preserved. Please try again.");
+        }
+      }
+
+      const orders = loadList(ORDERS_STORAGE_KEY);
+      orders.unshift(order);
+      saveList(ORDERS_STORAGE_KEY, orders.slice(0, 20));
+      // Keep unselected items safely in the user's Bag!
+      saveList(CART_STORAGE_KEY, getUnselectedItems());
+
+      window.location.href = `invoice.html?order=${encodeURIComponent(order.orderNumber)}`;
+    });
+
+    async function syncWeightsFromApi() {
+      try {
+        const res = await fetch("/api/content", { cache: "no-store" });
+        if (!res.ok) return;
+        const c = await res.json();
+        if (c.catalog && Array.isArray(c.catalog.items)) {
+          c.catalog.items.forEach((it) => {
+            if (it.sku && typeof it.baseWeight === "number") catalogWeights[it.sku] = it.baseWeight;
+            if (it.sku && typeof it.stock === "number") catalogStocks[it.sku] = it.stock;
+          });
+          renderSummary();
+        }
+        if (c.contact && c.contact.address) {
+          document.getElementById("footerAddress").textContent = c.contact.address;
+        }
+      } catch {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme);
+    } catch {}
+
+    renderShippingOptions();
+    renderSummary();
+    syncWeightsFromApi();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
