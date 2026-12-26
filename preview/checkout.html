@@ -1113,16 +1113,16 @@
       const subtotal = selectedItems.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
       const shipOpt = getShippingOption();
       const orderNumber = generateOrderNumber();
-      const isPendingManual = /Concierge Bank Transfer|Virtual Account/i.test(paymentMethod);
 
       const order = {
         orderNumber,
         invoiceNumber: orderNumber.replace("ORD-", "INV-"),
         createdAt: new Date().toISOString(),
-        status: isPendingManual ? "pending_payment" : "paid",
+        status: "pending_payment",
         currency: "USD",
         customer: { name, email, phone },
         shipping: {
+          id: shipOpt.id,
           destination,
           address,
           city,
@@ -1168,7 +1168,10 @@
         }
         if (data && data.order) Object.assign(order, data.order);
       } catch {
-        // Offline/static fallback: order still persisted in localStorage
+        if (window.location.protocol !== "file:") {
+          if (submitBtn) submitBtn.disabled = false;
+          return showError("Cannot reach the order server. Your bag has been preserved. Please try again.");
+        }
       }
 
       const orders = loadList(ORDERS_STORAGE_KEY);
@@ -1177,7 +1180,7 @@
       // Keep unselected items safely in the user's Bag!
       saveList(CART_STORAGE_KEY, getUnselectedItems());
 
-      window.location.href = `invoice.html?order=${encodeURIComponent(orderNumber)}`;
+      window.location.href = `invoice.html?order=${encodeURIComponent(order.orderNumber)}`;
     });
 
     async function syncWeightsFromApi() {

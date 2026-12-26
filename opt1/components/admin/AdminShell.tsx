@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, LogOut } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { logoutAdminAction } from "@/app/actions/adminAuth";
 
 // Dedicated chrome for the store admin console. Deliberately NOT the public
 // SiteShell: no announcement bar, no shop navigation, no marketing footer. The
@@ -15,17 +16,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   async function handleSignOut() {
-    await signOut();
-    router.push("/");
+    try {
+      await signOut();
+    } catch {
+      // ignore
+    }
+    await logoutAdminAction();
+    router.push("/admin/login");
     router.refresh();
   }
 
   if (pathname === "/admin/login") {
-    return <main className="min-h-screen bg-paper">{children}</main>;
+    return <main className="min-h-screen w-full bg-white">{children}</main>;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
+    <div className="flex min-h-screen w-full flex-col bg-paper">
       <header className="sticky top-0 z-40 border-b border-espresso-deep bg-espresso text-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

@@ -23,6 +23,44 @@ const INQUIRIES_FILE = path.join(__dirname, "data", "inquiries.json");
 const UPLOAD_DIR = path.join(__dirname, "images", "uploads");
 const ORDER_STATUSES = new Set(["pending_payment", "paid", "crafting", "shipped", "completed", "cancelled"]);
 const INQUIRY_STATUSES = new Set(["new", "reviewed", "contacted", "quoted", "completed", "archived"]);
+const SHIPPING_RATES = {
+  domestic: {
+    jne_reg: { name: "JNE / J&T Insured Regular", eta: "2-4 business days · Indonesia", cost: 0 },
+    sicepat_exp: { name: "SiCepat Express Priority", eta: "1-2 business days · Insured Vault Courier", cost: 8 }
+  },
+  international: {
+    ems_std: { name: "EMS Worldwide Insured Standard", eta: "7-14 business days · Tracked", cost: 0 },
+    dhl_exp: { name: "DHL Express Priority Air", eta: "3-6 business days · Full Door-to-Door Insurance", cost: 25 }
+  }
+};
+
+let dataLock = Promise.resolve();
+function withDataLock(fn) {
+  const next = dataLock.then(fn, fn);
+  dataLock = next.catch(() => {});
+  return next;
+}
+
+function generateUniqueId(prefix, existingSet) {
+  const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  for (let i = 0; i < 50; i++) {
+    const candidate = `${prefix}-${day}-${Math.floor(1000 + Math.random() * 9000)}`;
+    if (!existingSet.has(candidate)) return candidate;
+  }
+  return `${prefix}-${day}-${String(Date.now()).slice(-4)}`;
+}
+
+function resolveShippingRate(ship) {
+  const dest = ship?.destination === "international" ? "international" : "domestic";
+  const table = SHIPPING_RATES[dest];
+  const byId = ship?.id && table[String(ship.id)];
+  if (byId) return { destination: dest, ...byId };
+  const name = String(ship?.methodName || "").trim().toLowerCase();
+  if (name.includes("dhl")) return { destination: "international", ...SHIPPING_RATES.international.dhl_exp };
+  if (name.includes("sicepat")) return { destination: "domestic", ...SHIPPING_RATES.domestic.sicepat_exp };
+  if (name.includes("ems")) return { destination: "international", ...SHIPPING_RATES.international.ems_std };
+  return { destination: dest, ...(dest === "international" ? table.ems_std : table.jne_reg) };
+}
 
 function loadInquiries() {
   try {
@@ -314,12 +352,43 @@ async function handleApi(req, res, pathname) {
     catch (e) { return sendJson(res, e.message === "too_large" ? 413 : 400, { error: "Invalid JSON body" }); }
     const problem = validateContent(content);
     if (problem) return sendJson(res, 422, { error: problem });
+    const preserveStock = req.headers["x-preserve-stock"] === "1";
+    const editedSkus = new Set(
+      String(req.headers["x-stock-edits"] || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+    let currentStocks = null;
     try {
-      writeJsonAtomic(CONTENT_FILE, content);
+      await withDataLock(async () => {
+        if (preserveStock && fs.existsSync(CONTENT_FILE) && Array.isArray(content.catalog?.items)) {
+          const existing = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+          const stockMap = new Map();
+          for (const it of existing.catalog?.items || []) {
+            if (it && typeof it.sku === "string" && typeof it.stock === "number") {
+              stockMap.set(it.sku, it.stock);
+            }
+          }
+          for (const it of content.catalog.items) {
+            if (!editedSkus.has(it.sku) && stockMap.has(it.sku)) {
+              it.stock = stockMap.get(it.sku);
+            }
+          }
+        }
+        writeJsonAtomic(CONTENT_FILE, content);
+        if (Array.isArray(content.catalog?.items)) {
+          currentStocks = Object.fromEntries(
+            content.catalog.items
+              .filter((it) => it && typeof it.sku === "string" && typeof it.stock === "number")
+              .map((it) => [it.sku, it.stock])
+          );
+        }
+      });
     } catch {
       return sendJson(res, 500, { error: "Could not write content file" });
     }
-    return sendJson(res, 200, { ok: true });
+    return sendJson(res, 200, { ok: true, stocks: currentStocks });
   }
 
   /* Orders API: POST is public (checkout submission); GET/PATCH/DELETE require admin auth */
@@ -344,82 +413,105 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 422, { error: "Order must include at least one item" });
     }
 
-    const orderNumber = /^ORD-\d{8}-\d{4}$/.test(String(body.orderNumber || ""))
-      ? String(body.orderNumber)
-      : `ORD-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const status = ORDER_STATUSES.has(body.status) && body.status !== "cancelled" ? body.status : "pending_payment";
-    const items = body.items.map((it) => {
-      const qty = Math.max(1, Math.floor(Number(it.qty) || 1));
-      const unitPrice = Math.max(0, Number(it.unitPrice) || 0);
-      return {
-        id: String(it.id || "").trim(),
-        name: String(it.name || "").trim(),
-        alloy: String(it.alloy || "").trim(),
-        size: String(it.size || "").trim(),
-        qty,
-        unitPrice,
-        lineTotal: Number((qty * unitPrice).toFixed(2))
-      };
-    });
-    const subtotal = Number(items.reduce((s, it) => s + it.lineTotal, 0).toFixed(2));
-    const shippingCost = Math.max(0, Number(ship.cost) || 0);
-    const order = {
-      orderNumber,
-      invoiceNumber: orderNumber.replace("ORD-", "INV-"),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      status,
-      currency: "USD",
-      customer: {
-        name: String(cust.name).trim().slice(0, 120),
-        email: String(cust.email).trim().slice(0, 160),
-        phone: String(cust.phone).trim().slice(0, 40)
-      },
-      shipping: {
-        destination: ship.destination === "international" ? "international" : "domestic",
-        address: String(ship.address || "").trim().slice(0, 400),
-        city: String(ship.city || "").trim().slice(0, 100),
-        province: String(ship.province || "").trim().slice(0, 100),
-        postal: String(ship.postal || "").trim().slice(0, 30),
-        country: String(ship.country || "").trim().slice(0, 80),
-        methodName: String(ship.methodName || "").trim().slice(0, 120),
-        eta: String(ship.eta || "").trim().slice(0, 120),
-        cost: shippingCost
-      },
-      paymentMethod: String(body.paymentMethod || "").trim().slice(0, 120),
-      notes: String(body.notes || "").trim().slice(0, 1000),
-      courier: String(body.courier || "").trim().slice(0, 80) || inferCourierFromMethod(ship.methodName),
-      trackingNumber: "",
-      totalWeightGrams: Math.max(0, Number(body.totalWeightGrams) || 0),
-      items,
-      subtotal,
-      shippingCost,
-      grandTotal: Number((subtotal + shippingCost).toFixed(2))
-    };
-
+    const shippingInfo = resolveShippingRate(ship);
+    let result;
     try {
-      const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
-      const shortages = findStockShortages(content, order.items);
-      if (shortages.length > 0) {
-        return sendJson(res, 409, {
-          error: `Insufficient stock: ${formatShortageMessage(shortages)}.`,
-          code: "insufficient_stock",
-          shortages
-        });
-      }
+      result = await withDataLock(async () => {
+        const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+        const catalogItems = Array.isArray(content.catalog?.items) ? content.catalog.items : [];
+        const catalogBySku = new Map(catalogItems.map((p) => [p.sku, p]));
 
-      const { changed } = applyStockDelta(content, order.items, -1);
-      order.stockDeducted = true;
-      order.stockRestored = false;
+        const items = [];
+        let totalWeightGrams = 0;
+        for (const it of body.items) {
+          const sku = String(it?.id || "").trim();
+          const prod = catalogBySku.get(sku);
+          if (!prod) {
+            return { status: 422, body: { error: `Unknown product SKU: ${sku || "(empty)"}` } };
+          }
+          const qty = Math.max(1, Math.floor(Number(it.qty) || 1));
+          const alloy = String(it.alloy || "").trim() || "Solid 925 Sterling Silver";
+          const isVermeil = /vermeil|18k|gold/i.test(alloy);
+          const unitPrice = Number(isVermeil ? prod.vermeilPrice : prod.silverPrice);
+          if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+            return { status: 422, body: { error: `Invalid catalog price for SKU: ${sku}` } };
+          }
+          totalWeightGrams += (Number(prod.baseWeight) || 0) * qty;
+          items.push({
+            id: prod.sku,
+            name: String(prod.title || it.name || prod.sku).trim(),
+            alloy,
+            size: String(it.size || "").trim().slice(0, 60),
+            qty,
+            unitPrice,
+            lineTotal: Number((qty * unitPrice).toFixed(2))
+          });
+        }
 
-      const orders = loadOrders().filter((o) => o.orderNumber !== order.orderNumber);
-      orders.unshift(order);
-      if (changed) writeJsonAtomic(CONTENT_FILE, content);
-      writeJsonAtomic(ORDERS_FILE, orders.slice(0, 200));
+        const shortages = findStockShortages(content, items);
+        if (shortages.length > 0) {
+          return {
+            status: 409,
+            body: {
+              error: `Insufficient stock: ${formatShortageMessage(shortages)}.`,
+              code: "insufficient_stock",
+              shortages
+            }
+          };
+        }
+
+        const orders = loadOrders();
+        const existingNumbers = new Set(orders.map((o) => o.orderNumber));
+        const orderNumber = generateUniqueId("ORD", existingNumbers);
+        const subtotal = Number(items.reduce((s, it) => s + it.lineTotal, 0).toFixed(2));
+        const shippingCost = shippingInfo.cost;
+
+        const order = {
+          orderNumber,
+          invoiceNumber: orderNumber.replace("ORD-", "INV-"),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          status: "pending_payment",
+          currency: "USD",
+          customer: {
+            name: String(cust.name).trim().slice(0, 120),
+            email: String(cust.email).trim().slice(0, 160),
+            phone: String(cust.phone).trim().slice(0, 40)
+          },
+          shipping: {
+            destination: shippingInfo.destination,
+            address: String(ship.address || "").trim().slice(0, 400),
+            city: String(ship.city || "").trim().slice(0, 100),
+            province: String(ship.province || "").trim().slice(0, 100),
+            postal: String(ship.postal || "").trim().slice(0, 30),
+            country: String(ship.country || "").trim().slice(0, 80),
+            methodName: shippingInfo.name,
+            eta: shippingInfo.eta,
+            cost: shippingCost
+          },
+          paymentMethod: String(body.paymentMethod || "").trim().slice(0, 120),
+          notes: String(body.notes || "").trim().slice(0, 1000),
+          courier: inferCourierFromMethod(shippingInfo.name),
+          trackingNumber: "",
+          totalWeightGrams: Number(totalWeightGrams.toFixed(1)),
+          items,
+          subtotal,
+          shippingCost,
+          grandTotal: Number((subtotal + shippingCost).toFixed(2)),
+          stockDeducted: true,
+          stockRestored: false
+        };
+
+        const { changed } = applyStockDelta(content, order.items, -1);
+        orders.unshift(order);
+        if (changed) writeJsonAtomic(CONTENT_FILE, content);
+        writeJsonAtomic(ORDERS_FILE, orders);
+        return { status: 201, body: { ok: true, order } };
+      });
     } catch {
       return sendJson(res, 500, { error: "Could not save order" });
     }
-    return sendJson(res, 201, { ok: true, order });
+    return sendJson(res, result.status, result.body);
   }
 
   /* Public order tracking lookup (requires exact Order # + matching email) */
@@ -470,79 +562,90 @@ async function handleApi(req, res, pathname) {
     try { body = JSON.parse((await readBody(req, 16 * 1024)).toString("utf8")); }
     catch { return sendJson(res, 400, { error: "Invalid JSON body" }); }
 
-    const orders = loadOrders();
-    const target = orders.find((o) => o.orderNumber === orderMatch[1]);
-    if (!target) return sendJson(res, 404, { error: "Order not found" });
-
-    const prevStatus = target.status;
-    let nextStatus = prevStatus;
-    if (body.status !== undefined) {
-      if (!ORDER_STATUSES.has(body.status)) return sendJson(res, 422, { error: "Invalid order status" });
-      nextStatus = body.status;
-    }
-
-    let stockAdjusted = null;
+    let result;
     try {
-      if (prevStatus !== "cancelled" && nextStatus === "cancelled" && !target.stockRestored && target.stockDeducted !== false) {
-        const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
-        const { changed, units } = applyStockDelta(content, target.items, 1);
-        if (changed) writeJsonAtomic(CONTENT_FILE, content);
-        target.stockRestored = true;
-        target.stockRestoredAt = new Date().toISOString();
-        if (units > 0) stockAdjusted = { action: "restored", units };
-      } else if (prevStatus === "cancelled" && nextStatus !== "cancelled" && target.stockRestored) {
-        const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
-        const shortages = findStockShortages(content, target.items);
-        if (shortages.length > 0) {
-          return sendJson(res, 409, {
-            error: `Cannot reopen order — insufficient stock: ${formatShortageMessage(shortages)}.`,
-            code: "insufficient_stock",
-            shortages
-          });
+      result = await withDataLock(async () => {
+        const orders = loadOrders();
+        const target = orders.find((o) => o.orderNumber === orderMatch[1]);
+        if (!target) return { status: 404, body: { error: "Order not found" } };
+
+        const prevStatus = target.status;
+        let nextStatus = prevStatus;
+        if (body.status !== undefined) {
+          if (!ORDER_STATUSES.has(body.status)) return { status: 422, body: { error: "Invalid order status" } };
+          nextStatus = body.status;
         }
-        const { changed, units } = applyStockDelta(content, target.items, -1);
-        if (changed) writeJsonAtomic(CONTENT_FILE, content);
-        target.stockRestored = false;
-        target.stockDeducted = true;
-        delete target.stockRestoredAt;
-        if (units > 0) stockAdjusted = { action: "deducted", units };
-      }
 
-      target.status = nextStatus;
-      if (body.courier !== undefined) target.courier = String(body.courier || "").trim().slice(0, 80);
-      if (body.trackingNumber !== undefined) target.trackingNumber = String(body.trackingNumber || "").trim().slice(0, 80);
-      target.updatedAt = new Date().toISOString();
+        let stockAdjusted = null;
+        if (prevStatus !== "cancelled" && nextStatus === "cancelled" && !target.stockRestored && target.stockDeducted !== false) {
+          const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+          const { changed, units } = applyStockDelta(content, target.items, 1);
+          if (changed) writeJsonAtomic(CONTENT_FILE, content);
+          target.stockRestored = true;
+          target.stockRestoredAt = new Date().toISOString();
+          if (units > 0) stockAdjusted = { action: "restored", units };
+        } else if (prevStatus === "cancelled" && nextStatus !== "cancelled" && target.stockRestored) {
+          const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+          const shortages = findStockShortages(content, target.items);
+          if (shortages.length > 0) {
+            return {
+              status: 409,
+              body: {
+                error: `Cannot reopen order — insufficient stock: ${formatShortageMessage(shortages)}.`,
+                code: "insufficient_stock",
+                shortages
+              }
+            };
+          }
+          const { changed, units } = applyStockDelta(content, target.items, -1);
+          if (changed) writeJsonAtomic(CONTENT_FILE, content);
+          target.stockRestored = false;
+          target.stockDeducted = true;
+          delete target.stockRestoredAt;
+          if (units > 0) stockAdjusted = { action: "deducted", units };
+        }
 
-      writeJsonAtomic(ORDERS_FILE, orders);
+        target.status = nextStatus;
+        if (body.courier !== undefined) target.courier = String(body.courier || "").trim().slice(0, 80);
+        if (body.trackingNumber !== undefined) target.trackingNumber = String(body.trackingNumber || "").trim().slice(0, 80);
+        target.updatedAt = new Date().toISOString();
+
+        writeJsonAtomic(ORDERS_FILE, orders);
+        return { status: 200, body: { ok: true, order: target, stockAdjusted } };
+      });
     } catch {
       return sendJson(res, 500, { error: "Could not update order" });
     }
-    return sendJson(res, 200, { ok: true, order: target, stockAdjusted });
+    return sendJson(res, result.status, result.body);
   }
 
   if (orderMatch && req.method === "DELETE") {
     if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
-    const orders = loadOrders();
-    const target = orders.find((o) => o.orderNumber === orderMatch[1]);
-    if (!target) return sendJson(res, 404, { error: "Order not found" });
-    const next = orders.filter((o) => o.orderNumber !== orderMatch[1]);
-
-    const shouldRestore = !target.stockRestored && target.stockDeducted !== false &&
-      target.status !== "cancelled" && target.status !== "shipped" && target.status !== "completed";
-    let restoredUnits = 0;
-
+    let result;
     try {
-      if (shouldRestore) {
-        const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
-        const { changed, units } = applyStockDelta(content, target.items, 1);
-        if (changed) writeJsonAtomic(CONTENT_FILE, content);
-        restoredUnits = units;
-      }
-      writeJsonAtomic(ORDERS_FILE, next);
+      result = await withDataLock(async () => {
+        const orders = loadOrders();
+        const target = orders.find((o) => o.orderNumber === orderMatch[1]);
+        if (!target) return { status: 404, body: { error: "Order not found" } };
+        const next = orders.filter((o) => o.orderNumber !== orderMatch[1]);
+
+        const shouldRestore = !target.stockRestored && target.stockDeducted !== false &&
+          target.status !== "cancelled" && target.status !== "shipped" && target.status !== "completed";
+        let restoredUnits = 0;
+
+        if (shouldRestore) {
+          const content = JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8"));
+          const { changed, units } = applyStockDelta(content, target.items, 1);
+          if (changed) writeJsonAtomic(CONTENT_FILE, content);
+          restoredUnits = units;
+        }
+        writeJsonAtomic(ORDERS_FILE, next);
+        return { status: 200, body: { ok: true, stockRestored: restoredUnits > 0, restoredUnits } };
+      });
     } catch {
       return sendJson(res, 500, { error: "Could not delete order" });
     }
-    return sendJson(res, 200, { ok: true, stockRestored: restoredUnits > 0, restoredUnits });
+    return sendJson(res, result.status, result.body);
   }
 
   /* Public customer reference sketch/photo upload for custom inquiries */
@@ -599,27 +702,31 @@ async function handleApi(req, res, pathname) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 422, { error: "Please enter a valid email address." });
     if (!notes) return sendJson(res, 422, { error: "Please include brief project details or dimensions." });
 
-    const id = `INQ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const inquiry = {
-      id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      status: "new",
-      name,
-      email,
-      phone,
-      commissionType: commissionType || "Bespoke Commission",
-      metal: metal || "Not specified",
-      notes,
-      referenceImage,
-      source,
-      adminNotes: ""
-    };
-
+    let inquiry;
     try {
-      const inquiries = loadInquiries();
-      inquiries.unshift(inquiry);
-      writeJsonAtomic(INQUIRIES_FILE, inquiries.slice(0, 300));
+      inquiry = await withDataLock(async () => {
+        const inquiries = loadInquiries();
+        const existingIds = new Set(inquiries.map((i) => i.id));
+        const id = generateUniqueId("INQ", existingIds);
+        const rec = {
+          id,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          status: "new",
+          name,
+          email,
+          phone,
+          commissionType: commissionType || "Bespoke Commission",
+          metal: metal || "Not specified",
+          notes,
+          referenceImage,
+          source,
+          adminNotes: ""
+        };
+        inquiries.unshift(rec);
+        writeJsonAtomic(INQUIRIES_FILE, inquiries);
+        return rec;
+      });
     } catch {
       return sendJson(res, 500, { error: "Could not save inquiry" });
     }
