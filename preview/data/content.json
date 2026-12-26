@@ -8,7 +8,7 @@
   "hero": {
     "line1": "Hand-forged in",
     "line2": "Denpasar, Bali.",
-    "subtext": "Heirloom 925 sterling silver and 2.5-micron 18k gold vermeil, forged in Sukawati and verified by X-ray spectrometry.",
+    "subtext": "Heirloom 925 sterling silver and 2.5-micron 18k gold vermeil, forged in Bali and verified by X-ray spectrometry.",
     "primaryCta": "Explore Collections",
     "secondaryCta": "Inspect Alloy & Weight",
     "facts": [
@@ -308,14 +308,14 @@
     "solder": {
       "title": "High-Fineness Silver and 18k Gold Hard Solder",
       "desc": "Traditional Balinese granulation requires high-temperature eutectic fusing. We formulate our own hard solders matching the karat and fineness of the parent metal so joints never discolor.",
-      "method": "Verification Protocol: Sukawati Foundry Assay Log · Metallurgical Joint Inspection",
+      "method": "Verification Protocol: Bali Foundry Assay Log · Metallurgical Joint Inspection",
       "norm": "Low-melting zinc and tin repair solder that oxidizes dark grey over time.",
       "status": "Status: Eutectic Hard-Solder Verified"
     }
   },
   "lookbook": {
     "heading": "Visual Archive & Daylight Plates",
-    "intro": "Photographed in natural tropical daylight across Gianyar, showcasing the interplay of raw volcanic stone, linen, and high-karat gold vermeil.",
+    "intro": "Photographed in natural tropical daylight across Bali, showcasing the interplay of raw volcanic stone, linen, and high-karat gold vermeil.",
     "plates": [
       {
         "title": "Tirta Empul Sculptural Collar",
@@ -328,7 +328,7 @@
         "image": "images/lookbook-plate-1.webp"
       },
       {
-        "title": "Sukawati Vessel Pendant",
+        "title": "Artfuli Vessel Pendant",
         "caption": "Lost-wax cast hollow-form vessel pendant worn on hand-braided solid sterling foxtail chain.",
         "image": "images/lookbook-plate-2.webp"
       }

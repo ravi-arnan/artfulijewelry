@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Inter, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./landing.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -67,6 +67,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://artfulijewelry.com"),
   title: {
@@ -104,7 +111,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${newsreader.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${inter.variable} ${newsreader.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
       <body className="min-h-full w-full flex flex-col">
         <JsonLd data={organizationLd} />

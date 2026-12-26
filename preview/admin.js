@@ -590,7 +590,7 @@
       if (!content.catalog) {
         content.catalog = {
           heading: "Atelier Archival Catalog",
-          intro: "Every piece is forged to order or dispatched from our Sukawati vault in solid 925 sterling silver and 2.5-micron 18k gold vermeil.",
+          intro: "Every piece is forged to order or dispatched from our Bali vault in solid 925 sterling silver and 2.5-micron 18k gold vermeil.",
           items: JSON.parse(JSON.stringify(STAGED_CATALOG_ITEMS))
         };
       }
