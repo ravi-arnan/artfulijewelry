@@ -708,7 +708,7 @@ export function ArtfuliLanding() {
                 {isId ? "Hubungi Kami" : "Contact Us"}
               </a>
 
-              <Link href="/admin/login" className="tf-util-link tf-desktop-only" aria-label="Admin account">
+              <Link href="/login" className="tf-util-link tf-desktop-only" aria-label={isId ? "Akun" : "Account"}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6" />

@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { setAdminSession } from "@/lib/adminAuth";
+import { auth } from "@/lib/auth";
 
 export async function GET(request: Request) {
+  const cookieStore = await cookies();
+  const savedState = cookieStore.get("google_oauth_state")?.value;
+
+  // Delegate customer Google OAuth callbacks to Better Auth when no admin OAuth cookie is set.
+  if (!savedState) {
+    return auth.handler(request);
+  }
+
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const state = searchParams.get("state");
@@ -14,11 +23,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const cookieStore = await cookies();
-  const savedState = cookieStore.get("google_oauth_state")?.value;
   cookieStore.delete("google_oauth_state");
 
-  if (!savedState || savedState !== state) {
+  if (savedState !== state) {
     return NextResponse.redirect(
       new URL("/admin/login?error=invalid_state", origin)
     );

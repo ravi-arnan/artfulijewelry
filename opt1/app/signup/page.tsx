@@ -1,25 +1,17 @@
 import type { Metadata } from "next";
-import { SiteShell } from "@/components/site/SiteShell";
-import { AuthLayout } from "@/components/auth/AuthLayout";
-import { SignupForm } from "@/components/auth/SignupForm";
+import { Suspense } from "react";
+import { MaisonAuthPage } from "@/components/auth/MaisonAuthPage";
 
 export const metadata: Metadata = {
-  title: "Create a wholesale account",
-  description:
-    "Create a Bali Handmade account to unlock wholesale pricing on 925 sterling silver beads and findings.",
+  title: "Create an Account",
+  description: "Create an Artfuli Jewelry account for faster checkout and order history.",
   robots: { index: false },
 };
 
 export default function SignupPage() {
   return (
-    <SiteShell>
-      <AuthLayout
-        eyebrow="Wholesale access"
-        title="Create your account"
-        subtitle="Wholesale pricing is open to everyone. No reseller licence required."
-      >
-        <SignupForm />
-      </AuthLayout>
-    </SiteShell>
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <MaisonAuthPage initialMode="signup" />
+    </Suspense>
   );
 }

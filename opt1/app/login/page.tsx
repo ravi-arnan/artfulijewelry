@@ -1,27 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SiteShell } from "@/components/site/SiteShell";
-import { AuthLayout } from "@/components/auth/AuthLayout";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { MaisonAuthPage } from "@/components/auth/MaisonAuthPage";
 
 export const metadata: Metadata = {
-  title: "Log in",
-  description: "Log in to your Bali Handmade wholesale account to see pricing.",
+  title: "Sign In",
+  description: "Sign in to your Artfuli Jewelry account to manage orders and inquiries.",
   robots: { index: false },
 };
 
 export default function LoginPage() {
   return (
-    <SiteShell>
-      <AuthLayout
-        eyebrow="Wholesale access"
-        title="Welcome back"
-        subtitle="Log in to see wholesale pricing and manage your inquiries."
-      >
-        <Suspense fallback={<div className="min-h-[18rem]" />}>
-          <LoginForm />
-        </Suspense>
-      </AuthLayout>
-    </SiteShell>
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <MaisonAuthPage initialMode="signin" />
+    </Suspense>
   );
 }
