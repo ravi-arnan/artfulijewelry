@@ -782,6 +782,75 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { path: result.path });
   }
 
+  /* Admin cleanup for orphaned upload files not referenced in content.json or inquiries.json */
+  if (pathname === "/api/uploads/cleanup" && req.method === "POST") {
+    if (!isAuthed(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    let body = {};
+    try {
+      const raw = (await readBody(req, 4096)).toString("utf8").trim();
+      if (raw) body = JSON.parse(raw);
+    } catch {
+      return sendJson(res, 400, { error: "Invalid JSON body" });
+    }
+    const dryRun = Boolean(body.dryRun);
+    const graceMs = 5 * 60 * 1000;
+    const now = Date.now();
+
+    const referenced = new Set();
+    const collectRefs = (val) => {
+      if (typeof val === "string") {
+        const clean = val.trim().replace(/^\/+/, "").replace(/\\/g, "/");
+        if (clean.startsWith("images/uploads/")) referenced.add(clean);
+      } else if (Array.isArray(val)) {
+        val.forEach(collectRefs);
+      } else if (val && typeof val === "object") {
+        Object.values(val).forEach(collectRefs);
+      }
+    };
+
+    try {
+      if (fs.existsSync(CONTENT_FILE)) collectRefs(JSON.parse(fs.readFileSync(CONTENT_FILE, "utf8")));
+      collectRefs(loadInquiries());
+      collectRefs(loadOrders());
+
+      const scanTargets = [
+        { dir: UPLOAD_DIR, prefix: "images/uploads" },
+        { dir: INQUIRY_UPLOAD_DIR, prefix: "images/uploads/inquiries" }
+      ];
+      const orphans = [];
+      let totalBytes = 0;
+
+      for (const { dir, prefix } of scanTargets) {
+        if (!fs.existsSync(dir)) continue;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (!entry.isFile() || entry.name.startsWith(".")) continue;
+          const relPath = `${prefix}/${entry.name}`;
+          if (referenced.has(relPath)) continue;
+          const absPath = path.join(dir, entry.name);
+          const stat = fs.statSync(absPath);
+          if (now - stat.mtimeMs < graceMs) continue;
+          orphans.push({ relPath, absPath, size: stat.size });
+          totalBytes += stat.size;
+        }
+      }
+
+      if (!dryRun) {
+        for (const f of orphans) {
+          if (fs.existsSync(f.absPath)) fs.unlinkSync(f.absPath);
+        }
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        dryRun,
+        count: orphans.length,
+        bytes: totalBytes,
+        files: orphans.map((f) => f.relPath)
+      });
+    } catch {
+      return sendJson(res, 500, { error: "Could not scan or clean unused uploads" });
+    }
+  }
+
   return sendJson(res, 404, { error: "Not found" });
 }
 
@@ -795,7 +864,7 @@ const server = http.createServer(async (req, res) => {
     catch { return sendJson(res, 500, { error: "Server error" }); }
   }
 
-  if (pathname === "/") pathname = "/index.html";
+  if (pathname === "/") pathname = "/landing.html";
   if (pathname === "/admin") pathname = "/admin.html";
   if (pathname === "/catalog") pathname = "/catalog.html";
   if (pathname === "/checkout") pathname = "/checkout.html";

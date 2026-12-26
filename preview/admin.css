@@ -942,6 +942,18 @@ code {
   font-weight: 600;
 }
 
+.nav-badge.is-warn {
+  background: rgba(197, 160, 89, 0.25);
+  color: #F0D28C;
+  font-weight: 700;
+}
+
+.nav-badge.is-danger {
+  background: rgba(209, 77, 77, 0.28);
+  color: #FFAAAA;
+  font-weight: 700;
+}
+
 .sidebar-foot {
   margin-top: auto;
   display: flex;
@@ -1728,13 +1740,57 @@ code {
 }
 
 .orders-search-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 190px;
   align-items: center;
   gap: 12px;
 }
 
 .orders-search-row .field {
-  flex: 1;
+  min-width: 0;
+}
+
+.quick-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.quick-status-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 2px;
+}
+
+.quick-status-btn {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background var(--t), color var(--t), border-color var(--t);
+}
+
+.quick-status-btn:hover:not(:disabled) {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+.quick-status-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .orders-search-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .status-chips {
