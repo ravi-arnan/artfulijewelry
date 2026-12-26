@@ -11,51 +11,30 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=4.0">
+  <link rel="stylesheet" href="admin.css?v=4.3">
 </head>
 
 <body>
 
   <!-- Login Screen: 50/50 Split Screen Artfuli Atelier Console -->
   <main class="login-screen-wrap" id="loginScreen" hidden>
-    <!-- Brand Header Floating Top Left: Emblem + Artfuli Jewelry Wordmark -->
-    <div class="login-brand-top">
-      <a href="landing.html" class="login-brand-link" aria-label="Artfuli Jewelry Storefront">
-        <img src="images/artfuli-emblem.png" alt="Artfuli Balinese Spiral Emblem" class="login-brand-emblem">
-        <img src="images/artfuli-wordmark.png" alt="Artfuli Jewelry" class="login-brand-wordmark">
-      </a>
-    </div>
-
-    <!-- SISI KIRI: Form Area (Centered 50% with exact rhythm) -->
+    <!-- SISI KIRI: Brand Header + Form Area (Normal Flow — never overlaps) -->
     <div class="login-side-form">
+      <div class="login-brand-top">
+        <a href="landing.html" class="login-brand-link" aria-label="Artfuli Jewelry Storefront">
+          <img src="images/artfuli-emblem.png" alt="Artfuli Balinese Spiral Emblem" class="login-brand-emblem">
+          <img src="images/artfuli-wordmark.png" alt="Artfuli Jewelry" class="login-brand-wordmark">
+        </a>
+      </div>
+
       <div class="login-form-box">
         <!-- 1. Welcome Heading Group -->
         <div class="login-welcome-group">
           <h1 class="login-welcome-title">Welcome back</h1>
-          <p class="login-welcome-sub">Please sign in to your account</p>
+          <p class="login-welcome-sub">Sign in to manage orders, inventory, and storefront content.</p>
         </div>
 
-        <!-- 2. Continue with Google Button -->
-        <div class="login-oauth-group">
-          <button type="button" class="btn-google-oauth" id="googleOAuthBtn">
-            <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <!-- 3. Divider 'or' -->
-          <div class="login-divider">
-            <span class="divider-line"></span>
-            <span class="divider-text">or</span>
-            <span class="divider-line"></span>
-          </div>
-        </div>
-
-        <!-- 4. Form Fields -->
+        <!-- 2. Form Fields -->
         <form class="login-form-inner" id="loginForm" autocomplete="off">
           <div class="login-input-group">
             <label for="loginEmail" class="login-input-label">Email Address</label>
@@ -65,7 +44,7 @@
           <div class="login-input-group">
             <label for="loginPassword" class="login-input-label">Password</label>
             <div class="login-password-wrap">
-              <input type="password" id="loginPassword" class="login-input-field" placeholder="Enter your password" required autofocus>
+              <input type="password" id="loginPassword" class="login-input-field" placeholder="Enter password from preview/.env" required autofocus>
               <button type="button" class="btn-toggle-eye" id="togglePasswordBtn" aria-label="Toggle password visibility">
                 <svg id="eyeIcon" class="eye-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
@@ -82,69 +61,78 @@
           </div>
         </form>
 
-        <div class="login-create-account">
-          <a href="landing.html" class="link-create-account">&larr; Return to public storefront</a>
+        <!-- 3. Optional Google SSO note for production -->
+        <div class="login-divider">
+          <span class="divider-line"></span>
+          <span class="divider-text">or</span>
+          <span class="divider-line"></span>
         </div>
+
+        <button type="button" class="btn-google-oauth" id="googleOAuthBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span>Continue with Google</span>
+          <span class="oauth-preview-tag">Production</span>
+        </button>
+      </div>
+
+      <div class="login-create-account">
+        <a href="landing.html" class="link-create-account">&larr; Return to public storefront</a>
       </div>
     </div>
 
-    <!-- SISI KANAN: Oil Painting & Floating ICP / LEADS Card -->
+    <!-- SISI KANAN: Atelier Editorial Panel -->
     <div class="login-side-visual">
       <div class="visual-bg-wrap">
         <img src="images/painting1.jpg" alt="Artfuli Atelier Background" class="visual-bg-img">
-        
-        <!-- Floating Glassmorphic Card -->
-        <div class="floating-icp-card">
-          <div class="icp-card-outer">
-            <div class="icp-card-inner">
-              <h3 class="icp-sec-title">ICP</h3>
-              <ul class="icp-list">
+        <div class="visual-bg-scrim"></div>
+
+        <div class="floating-atelier-card">
+          <div class="atelier-card-outer">
+            <div class="atelier-card-inner">
+              <div class="atelier-card-eyebrow">Artfuli Atelier · Bali</div>
+              <h2 class="atelier-card-heading">Precision Craft,<br>Managed in One Place.</h2>
+              <p class="atelier-card-desc">
+                Editorial control room for Sukawati handcrafted sterling silver and heavy 18k gold vermeil collections.
+              </p>
+
+              <ul class="atelier-feature-list">
                 <li>
-                  <svg class="check-icon-green" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>SaaS</span>
+                  <span class="atelier-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                  <span>Orders, Digital Invoices &amp; Order Tracking</span>
                 </li>
                 <li>
-                  <svg class="check-icon-green" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>50-200 employees</span>
+                  <span class="atelier-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                  <span>Product Catalog &amp; Real-Time Vault Stock</span>
                 </li>
                 <li>
-                  <svg class="check-icon-green" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>VP Sales</span>
-                </li>
-                <li>
-                  <svg class="check-icon-green" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>Series A</span>
+                  <span class="atelier-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                  <span>Custom CAD Inquiries &amp; Storefront Content</span>
                 </li>
               </ul>
 
-              <div class="icp-divider-arrow">
-                <div class="divider-arrow-line"></div>
-                <div class="divider-arrow-badge">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              <div class="atelier-specs-bar">
+                <div class="atelier-spec">
+                  <span class="atelier-spec-val">92.5%</span>
+                  <span class="atelier-spec-lbl">Sterling Ag</span>
                 </div>
-              </div>
-
-              <h3 class="icp-sec-title">LEADS</h3>
-              <div class="leads-list">
-                <div class="lead-item">
-                  <span class="lead-name">John Welsh</span>
-                  <span class="lead-badge ok">98% Match <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div class="atelier-spec">
+                  <span class="atelier-spec-val">2.5 µm</span>
+                  <span class="atelier-spec-lbl">18k Vermeil</span>
                 </div>
-                <div class="lead-item">
-                  <span class="lead-name">Emily Woods</span>
-                  <span class="lead-badge ok">95% Match <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                </div>
-                <div class="lead-item">
-                  <span class="lead-name">Jim Wharton</span>
-                  <span class="lead-badge ok">92% Match <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                </div>
-                <div class="lead-item">
-                  <span class="lead-name">Sarah Connor</span>
-                  <span class="lead-badge ok">89% Match <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                </div>
-                <div class="lead-item">
-                  <span class="lead-name">Joe Martin</span>
-                  <span class="lead-badge fail">30% Match <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></span>
+                <div class="atelier-spec">
+                  <span class="atelier-spec-val">XRF</span>
+                  <span class="atelier-spec-lbl">Lab Verified</span>
                 </div>
               </div>
             </div>
@@ -293,6 +281,12 @@
             <svg class="nav-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
           </a>
         </div>
+        <button type="button" class="signout-btn" id="cleanupUploadsBtn" style="margin-top: 2px;">
+          <span class="nav-item-main">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Clean Unused Uploads</span>
+          </span>
+        </button>
         <button type="button" class="signout-btn" id="logoutBtn">
           <span class="nav-item-main">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -340,10 +334,142 @@
     </div>
   </div>
 
+  <!-- Convert Custom Inquiry to Order / Invoice Modal -->
+  <div class="admin-modal-overlay" id="convertModal" hidden role="dialog" aria-modal="true" aria-labelledby="convertModalTitle">
+    <form class="admin-modal-dialog" id="convertForm" autocomplete="off">
+      <div class="admin-modal-head">
+        <div>
+          <div class="topbar-crumb" id="convertInquiryRef">INQ-00000000-0000</div>
+          <h2 class="card-title" id="convertModalTitle" style="font-size: 1.25rem;">Convert Inquiry to Order &amp; Invoice</h2>
+          <p class="card-note">Confirm the agreed quote and shipping details. Custom pieces do not deduct catalog stock.</p>
+        </div>
+        <button type="button" class="mini-btn" id="convertCloseBtn" aria-label="Close modal">Close</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <div class="card-divider-label">Custom Piece Specification</div>
+        <div class="grid-2">
+          <label class="field wide">
+            <span class="field-label">Piece / Commission Name *</span>
+            <input type="text" id="convItemName" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Metal / Finish</span>
+            <input type="text" id="convAlloy">
+          </label>
+          <label class="field">
+            <span class="field-label">Ring Size / Dimensions</span>
+            <input type="text" id="convSize" placeholder="e.g. US 7.5 or 10x8mm bezel">
+          </label>
+          <label class="field">
+            <span class="field-label">Quantity *</span>
+            <input type="number" id="convQty" min="1" step="1" value="1" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Agreed Unit Price (USD) *</span>
+            <input type="number" id="convUnitPrice" min="0.01" step="any" placeholder="e.g. 280" required>
+          </label>
+        </div>
+
+        <div class="card-divider">
+          <div class="card-divider-label">Client &amp; Shipping Details</div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Client Name *</span>
+              <input type="text" id="convCustomerName" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Email</span>
+              <input type="text" id="convEmail" placeholder="name@example.com">
+            </label>
+            <label class="field">
+              <span class="field-label">WhatsApp / Phone</span>
+              <input type="text" id="convPhone" placeholder="+62...">
+            </label>
+            <label class="field">
+              <span class="field-label">Destination</span>
+              <select id="convDestination">
+                <option value="domestic">Domestic — Indonesia</option>
+                <option value="international">International</option>
+              </select>
+            </label>
+            <label class="field wide">
+              <span class="field-label">Street Address (optional)</span>
+              <input type="text" id="convAddress" placeholder="Can be confirmed later via WhatsApp">
+            </label>
+            <label class="field">
+              <span class="field-label">City</span>
+              <input type="text" id="convCity" placeholder="e.g. Denpasar">
+            </label>
+            <label class="field">
+              <span class="field-label">Province / State</span>
+              <input type="text" id="convProvince" placeholder="e.g. Bali">
+            </label>
+            <label class="field">
+              <span class="field-label">Postal Code</span>
+              <input type="text" id="convPostal" placeholder="e.g. 80235">
+            </label>
+            <label class="field">
+              <span class="field-label">Country</span>
+              <input type="text" id="convCountry" value="Indonesia">
+            </label>
+          </div>
+        </div>
+
+        <div class="card-divider">
+          <div class="card-divider-label">Payment, Shipping &amp; Initial Status</div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Initial Order Status</span>
+              <select id="convStatus">
+                <option value="pending_payment">Pending Payment</option>
+                <option value="paid">Paid</option>
+                <option value="crafting">In Crafting</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Payment Method</span>
+              <select id="convPaymentMethod">
+                <option value="Atelier Concierge Bank Transfer">Atelier Concierge Bank Transfer</option>
+                <option value="Virtual Account (BCA / Mandiri / BNI / BRI)">Virtual Account Transfer</option>
+                <option value="QRIS (GoPay / ShopeePay / OVO)">QRIS</option>
+                <option value="Credit / Debit Card (Visa / Mastercard)">Credit / Debit Card</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Shipping Method</span>
+              <input type="text" id="convShippingMethod" value="Atelier Custom Insured Delivery">
+            </label>
+            <label class="field">
+              <span class="field-label">Shipping Cost (USD)</span>
+              <input type="number" id="convShippingCost" min="0" step="any" value="0">
+            </label>
+            <label class="field wide">
+              <span class="field-label">Order / Engraving Notes</span>
+              <textarea id="convNotes" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-modal-totals">
+          <div>Subtotal: <strong id="convSubtotal">$0.00</strong></div>
+          <div>Shipping: <strong id="convShipTotal">$0.00</strong></div>
+          <div class="admin-modal-grand">Total: <strong id="convGrandTotal">$0.00 USD</strong></div>
+        </div>
+        <p class="login-error" id="convertError" role="alert"></p>
+      </div>
+
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary" id="convertCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="convertSubmitBtn">Create Order &amp; Invoice</button>
+      </div>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <input type="file" id="fileInput" accept=".webp,.jpg,.jpeg,.png" hidden>
 
-  <script src="admin.js?v=4.0"></script>
+  <script src="admin.js?v=4.2"></script>
 </body>
 
 </html>

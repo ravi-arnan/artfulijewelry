@@ -20,6 +20,7 @@
   let catalogSearchQuery = "";
   let orders = [];
   let ordersFilterStatus = "all";
+  let ordersFilterDate = "all";
   let ordersSearchQuery = "";
   let seenOrders = loadSeenOrders();
   let expandedCatalog = new Set();
@@ -28,6 +29,7 @@
   let inboxTab = window.location.hash === "#inquiries" ? "inquiries" : "orders";
   let inquiries = [];
   let inquiriesFilterStatus = "all";
+  let inquiriesFilterDate = "all";
   let inquiriesSearchQuery = "";
   let seenInquiries = loadSeenSet(SEEN_INQUIRIES_KEY);
   let expandedInquiries = new Set();
@@ -877,6 +879,48 @@
     toast("Orders CSV exported.", "ok");
   }
 
+  const DATE_FILTER_OPTIONS = [
+    { value: "all", label: "All Dates" },
+    { value: "today", label: "Today" },
+    { value: "7d", label: "Last 7 Days" },
+    { value: "30d", label: "Last 30 Days" }
+  ];
+
+  function matchesDateRange(iso, range) {
+    if (!range || range === "all") return true;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return false;
+    const now = new Date();
+    if (range === "today") {
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }
+    const days = range === "7d" ? 7 : range === "30d" ? 30 : 0;
+    if (!days) return true;
+    return now.getTime() - d.getTime() <= days * 24 * 60 * 60 * 1000;
+  }
+
+  function renderDateSelect(id, current) {
+    const opts = DATE_FILTER_OPTIONS.map((o) =>
+      `<option value="${o.value}"${o.value === current ? " selected" : ""}>${o.label}</option>`
+    ).join("");
+    return `<label class="field"><select id="${id}" aria-label="Filter by date range">${opts}</select></label>`;
+  }
+
+  function formatBytes(bytes) {
+    const n = Number(bytes || 0);
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function getQuickOrderActions(status) {
+    if (status === "pending_payment") return [{ status: "paid", label: "Mark Paid" }, { status: "crafting", label: "Start Crafting" }];
+    if (status === "paid") return [{ status: "crafting", label: "Start Crafting" }, { status: "shipped", label: "Mark Shipped" }];
+    if (status === "crafting") return [{ status: "shipped", label: "Mark Shipped" }];
+    if (status === "shipped") return [{ status: "completed", label: "Mark Completed" }];
+    return [];
+  }
+
   function renderInboxSubtabs() {
     const unreadOrders = orders.filter((o) => o.orderNumber && !seenOrders.has(o.orderNumber)).length;
     const unreadInq = inquiries.filter((i) => i.id && !seenInquiries.has(i.id)).length;
@@ -996,6 +1040,7 @@
           <label class="field">
             <input type="search" id="inquiriesSearchInput" autocomplete="off" placeholder="Search by INQ-#, name, email, metal, or brief..." aria-label="Search inquiries" value="${esc(inquiriesSearchQuery)}">
           </label>
+          ${renderDateSelect("inquiriesDateFilter", inquiriesFilterDate)}
         </div>
         <div class="status-chips" role="tablist" aria-label="Filter inquiries by status">${chipsHtml}</div>
       </div>`;
@@ -1003,6 +1048,7 @@
     const q = inquiriesSearchQuery.trim().toLowerCase();
     const visible = inquiries.filter((i) => {
       if (inquiriesFilterStatus !== "all" && i.status !== inquiriesFilterStatus) return false;
+      if (!matchesDateRange(i.createdAt, inquiriesFilterDate)) return false;
       if (!q) return true;
       const hay = [
         i.id, i.name, i.email, i.phone, i.commissionType, i.metal, i.notes, i.adminNotes
@@ -1013,8 +1059,8 @@
     const listHtml = visible.length === 0
       ? `<div class="empty-state">
            <div class="empty-state-title">${inquiries.length === 0 ? "No Custom Inquiries Yet" : "No Matching Inquiries"}</div>
-           <p class="empty-state-desc">${inquiries.length === 0 ? "Custom commission briefs submitted from the Bespoke section on landing.html will appear here automatically." : "Try clearing your search or selecting another status tab."}</p>
-           ${(inquiriesSearchQuery || inquiriesFilterStatus !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="inquiry-status-chip" data-status="all">Show All Inquiries</button>` : ""}
+           <p class="empty-state-desc">${inquiries.length === 0 ? "Custom commission briefs submitted from the Bespoke section on landing.html will appear here automatically." : "Try clearing your search, date, or status filter."}</p>
+           ${(inquiriesSearchQuery || inquiriesFilterStatus !== "all" || inquiriesFilterDate !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="inquiry-status-chip" data-status="all">Show All Inquiries</button>` : ""}
          </div>`
       : visible.map((inq) => {
           const inqId = esc(inq.id);
@@ -1033,6 +1079,10 @@
             ? inq.referenceImage
             : "";
 
+          const convertedOrd = inq.convertedOrderNumber && orders.some((o) => o.orderNumber === inq.convertedOrderNumber)
+            ? inq.convertedOrderNumber
+            : "";
+
           return `<section class="acc-card${isOpen ? " is-open" : ""}" data-inquiry-card="${inqId}">
             <button type="button" class="acc-summary" data-action="inquiry-toggle" data-inquiry="${inqId}" aria-expanded="${isOpen}">
               <div class="acc-summary-left">
@@ -1043,6 +1093,7 @@
                     <span>${esc(formatOrderDate(inq.createdAt))}</span>
                     <span>${esc(inq.commissionType || "Bespoke")}</span>
                     ${safeRefImg ? `<span class="sku-pill">Has Photo</span>` : ""}
+                    ${convertedOrd ? `<span class="sku-pill is-linked">Order: ${esc(convertedOrd)}</span>` : ""}
                   </div>
                 </div>
               </div>
@@ -1104,6 +1155,10 @@
 
                 <div class="order-action-footer">
                   <div class="order-action-left">
+                    ${convertedOrd
+                      ? `<button type="button" class="mini-btn mini-btn-accent" data-action="inquiry-open-order" data-order="${esc(convertedOrd)}">View Order</button>
+                         <a href="invoice.html?order=${encodeURIComponent(convertedOrd)}&amp;source=admin" class="mini-btn" data-action="order-invoice" data-order="${esc(convertedOrd)}">View Invoice</a>`
+                      : (inq.status !== "archived" ? `<button type="button" class="mini-btn mini-btn-accent" data-action="inquiry-convert" data-inquiry="${inqId}">Convert to Order</button>` : "")}
                     ${waDigits.length >= 8 ? `<a href="https://wa.me/${waDigits}?text=${replyText}" target="_blank" rel="noopener noreferrer" class="mini-btn">WhatsApp Reply ↗</a>` : ""}
                     ${inq.email ? `<a href="mailto:${encodeURIComponent(inq.email)}?subject=${mailSubject}&body=${replyText}" class="mini-btn">Email Reply ↗</a>` : ""}
                     <button type="button" class="btn-danger-ghost" data-action="inquiry-delete" data-inquiry="${inqId}">Delete Inquiry</button>
@@ -1176,6 +1231,7 @@
           <label class="field">
             <input type="search" id="ordersSearchInput" autocomplete="off" placeholder="Search by order #, customer name, email, or SKU..." aria-label="Search orders" value="${esc(ordersSearchQuery)}">
           </label>
+          ${renderDateSelect("ordersDateFilter", ordersFilterDate)}
         </div>
         <div class="status-chips" role="tablist" aria-label="Filter orders by status">${chipsHtml}</div>
       </div>`;
@@ -1183,6 +1239,7 @@
     const q = ordersSearchQuery.trim().toLowerCase();
     const visibleOrders = orders.filter((o) => {
       if (ordersFilterStatus !== "all" && o.status !== ordersFilterStatus) return false;
+      if (!matchesDateRange(o.createdAt, ordersFilterDate)) return false;
       if (!q) return true;
       const hay = [
         o.orderNumber, o.invoiceNumber, o.customer?.name, o.customer?.email,
@@ -1195,8 +1252,8 @@
     const listHtml = visibleOrders.length === 0
       ? `<div class="empty-state">
            <div class="empty-state-title">${orders.length === 0 ? "No Orders Yet" : "No Matching Orders"}</div>
-           <p class="empty-state-desc">${orders.length === 0 ? "Orders completed on checkout.html will appear here automatically." : "Try clearing your search or selecting another status tab."}</p>
-           ${(ordersSearchQuery || ordersFilterStatus !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="order-status-chip" data-status="all">Show All Orders</button>` : ""}
+           <p class="empty-state-desc">${orders.length === 0 ? "Orders completed on checkout.html will appear here automatically." : "Try clearing your search, date, or status filter."}</p>
+           ${(ordersSearchQuery || ordersFilterStatus !== "all" || ordersFilterDate !== "all") ? `<button type="button" class="btn btn-secondary btn-sm" data-action="order-status-chip" data-status="all">Show All Orders</button>` : ""}
          </div>`
       : visibleOrders.map((o) => {
           const ordId = esc(o.orderNumber);
@@ -1233,6 +1290,7 @@
                     <span>${esc(formatOrderDate(o.createdAt))}</span>
                     <span>${totalItems} item${totalItems === 1 ? "" : "s"}</span>
                     ${o.shipping?.city ? `<span>${esc(o.shipping.city)}</span>` : ""}
+                    ${o.sourceInquiryId ? `<span class="sku-pill is-linked">From ${esc(o.sourceInquiryId)}</span>` : ""}
                   </div>
                 </div>
               </div>
@@ -1277,6 +1335,14 @@
 
               <div class="card-divider">
                 <div class="card-divider-label">Fulfillment &amp; Tracking</div>
+                ${(() => {
+                  const qActions = getQuickOrderActions(o.status);
+                  if (!qActions.length) return "";
+                  return `<div class="quick-status-row">
+                    <span class="quick-status-label">Quick action:</span>
+                    ${qActions.map((qa) => `<button type="button" class="quick-status-btn" data-action="order-quick-status" data-order="${ordId}" data-status="${qa.status}">${esc(qa.label)}</button>`).join("")}
+                  </div>`;
+                })()}
                 <div class="order-fulfillment-grid">
                   <label class="field">
                     <span class="field-label">Order Status</span>
@@ -1352,6 +1418,33 @@
     }
   }
 
+  function syncCatalogBadge() {
+    const badge = $("#catalogNavBadge");
+    if (!badge) return;
+    badge.classList.remove("is-live", "is-warn", "is-danger");
+    if (!CATALOG_ENABLED) {
+      badge.textContent = "Off";
+      badge.title = "Product catalog is disabled";
+      return;
+    }
+    const items = (content && content.catalog && Array.isArray(content.catalog.items)) ? content.catalog.items : [];
+    const outCount = items.filter((it) => typeof it.stock === "number" && it.stock <= 0).length;
+    const lowCount = items.filter((it) => typeof it.stock === "number" && it.stock > 0 && it.stock <= 3).length;
+    if (outCount > 0) {
+      badge.textContent = `${outCount} Out`;
+      badge.classList.add("is-danger");
+      badge.title = `${outCount} out of stock${lowCount > 0 ? `, ${lowCount} low stock (≤3 pcs)` : ""}`;
+    } else if (lowCount > 0) {
+      badge.textContent = `${lowCount} Low`;
+      badge.classList.add("is-warn");
+      badge.title = `${lowCount} product${lowCount === 1 ? "" : "s"} low on stock (≤3 pcs)`;
+    } else {
+      badge.textContent = "Live";
+      badge.classList.add("is-live");
+      badge.title = "All catalog SKUs are stocked";
+    }
+  }
+
   /* ---------- Rendering & State ---------- */
   function render() {
     const v = VIEWS[view] || VIEWS.hero;
@@ -1366,11 +1459,7 @@
     if (contentActions) contentActions.hidden = view === "orders";
     if (ordersActions) ordersActions.hidden = view !== "orders";
 
-    const badge = $("#catalogNavBadge");
-    if (badge) {
-      badge.textContent = CATALOG_ENABLED ? "Live" : "Off";
-      badge.classList.toggle("is-live", CATALOG_ENABLED);
-    }
+    syncCatalogBadge();
     syncOrdersBadge();
 
     syncDirty();
@@ -1474,6 +1563,16 @@
     }
     if (el.id === "ordersStatusFilter") {
       ordersFilterStatus = el.value;
+      render();
+      return;
+    }
+    if (el.id === "ordersDateFilter") {
+      ordersFilterDate = el.value;
+      render();
+      return;
+    }
+    if (el.id === "inquiriesDateFilter") {
+      inquiriesFilterDate = el.value;
       render();
       return;
     }
@@ -1623,7 +1722,10 @@
       }
     } else if (action === "inquiry-status-chip") {
       inquiriesFilterStatus = btn.dataset.status || "all";
-      if (inquiriesFilterStatus === "all" && btn.classList.contains("btn")) inquiriesSearchQuery = "";
+      if (inquiriesFilterStatus === "all" && btn.classList.contains("btn")) {
+        inquiriesSearchQuery = "";
+        inquiriesFilterDate = "all";
+      }
       render();
     } else if (action === "inquiry-save") {
       const inqId = btn.dataset.inquiry;
@@ -1647,6 +1749,18 @@
         render();
         toast(`Inquiry ${inqId} updated.`, "ok");
       });
+    } else if (action === "inquiry-convert") {
+      openConvertModal(btn.dataset.inquiry);
+    } else if (action === "inquiry-open-order") {
+      const ordId = btn.dataset.order;
+      if (!ordId) return;
+      inboxTab = "orders";
+      ordersFilterStatus = "all";
+      ordersFilterDate = "all";
+      ordersSearchQuery = "";
+      expandedOrders.add(ordId);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (action === "inquiry-delete") {
       const inqId = btn.dataset.inquiry;
       if (!inqId || !confirm(`Delete inquiry ${inqId}?`)) return;
@@ -1672,8 +1786,31 @@
       render();
     } else if (action === "order-status-chip") {
       ordersFilterStatus = btn.dataset.status || "all";
-      if (ordersFilterStatus === "all" && btn.classList.contains("btn")) ordersSearchQuery = "";
+      if (ordersFilterStatus === "all" && btn.classList.contains("btn")) {
+        ordersSearchQuery = "";
+        ordersFilterDate = "all";
+      }
       render();
+    } else if (action === "order-quick-status") {
+      const ordId = btn.dataset.order;
+      const nextStatus = btn.dataset.status;
+      if (!ordId || !nextStatus) return;
+      btn.disabled = true;
+      api(`/api/orders/${encodeURIComponent(ordId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      }).then(({ res, data }) => {
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          btn.disabled = false;
+          return toast(data.error || "Failed to update order status", "error");
+        }
+        const idx = orders.findIndex((o) => o.orderNumber === ordId);
+        if (idx >= 0) orders[idx] = data.order;
+        render();
+        toast(`Order ${ordId} marked as ${ORDER_STATUS_LABEL[nextStatus] || nextStatus}.`, "ok");
+      });
     } else if (action === "orders-refresh") {
       loadOrders().then((ok) => {
         if (ok && view === "orders") markOrdersAsSeen();
@@ -1864,6 +2001,169 @@
     topbarExportOrders.addEventListener("click", () => {
       if (inboxTab === "inquiries") exportInquiriesCsv();
       else exportOrdersCsv();
+    });
+  }
+
+  let convertingInquiryId = "";
+
+  function updateConvertTotals() {
+    const qty = Math.max(1, Math.floor(Number($("#convQty")?.value) || 1));
+    const unit = Math.max(0, Number($("#convUnitPrice")?.value) || 0);
+    const ship = Math.max(0, Number($("#convShippingCost")?.value) || 0);
+    const sub = qty * unit;
+    if ($("#convSubtotal")) $("#convSubtotal").textContent = `$${sub.toFixed(2)}`;
+    if ($("#convShipTotal")) $("#convShipTotal").textContent = `$${ship.toFixed(2)}`;
+    if ($("#convGrandTotal")) $("#convGrandTotal").textContent = `$${(sub + ship).toFixed(2)} USD`;
+  }
+
+  function openConvertModal(inqId) {
+    const inq = inquiries.find((i) => i.id === inqId);
+    if (!inq) return;
+    convertingInquiryId = inq.id;
+    $("#convertInquiryRef").textContent = `${inq.id} · ${inq.name || "Client"}`;
+    $("#convItemName").value = inq.commissionType || "Custom Atelier Commission";
+    $("#convAlloy").value = inq.metal || "";
+    $("#convSize").value = "Custom Spec";
+    $("#convQty").value = "1";
+    $("#convUnitPrice").value = "";
+    $("#convCustomerName").value = inq.name || "";
+    $("#convEmail").value = inq.email || "";
+    $("#convPhone").value = inq.phone || "";
+    $("#convDestination").value = "domestic";
+    $("#convAddress").value = "";
+    $("#convCity").value = "";
+    $("#convProvince").value = "";
+    $("#convPostal").value = "";
+    $("#convCountry").value = "Indonesia";
+    $("#convStatus").value = "pending_payment";
+    $("#convPaymentMethod").value = "Atelier Concierge Bank Transfer";
+    $("#convShippingMethod").value = "Atelier Custom Insured Delivery";
+    $("#convShippingCost").value = "0";
+    $("#convNotes").value = inq.notes || "";
+    $("#convertError").textContent = "";
+    updateConvertTotals();
+    $("#convertModal").hidden = false;
+    $("#convUnitPrice").focus();
+  }
+
+  function closeConvertModal() {
+    convertingInquiryId = "";
+    const modal = $("#convertModal");
+    if (modal) modal.hidden = true;
+  }
+
+  const convertModal = $("#convertModal");
+  if (convertModal) {
+    convertModal.addEventListener("click", (e) => {
+      if (e.target === convertModal) closeConvertModal();
+    });
+    $("#convertCloseBtn").addEventListener("click", closeConvertModal);
+    $("#convertCancelBtn").addEventListener("click", closeConvertModal);
+    ["#convQty", "#convUnitPrice", "#convShippingCost"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener("input", updateConvertTotals);
+    });
+    $("#convDestination").addEventListener("change", (e) => {
+      const country = $("#convCountry");
+      if (e.target.value === "domestic" && !country.value.trim()) country.value = "Indonesia";
+      else if (e.target.value === "international" && country.value.trim().toLowerCase() === "indonesia") country.value = "";
+    });
+    $("#convertForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!convertingInquiryId) return;
+      const errEl = $("#convertError");
+      errEl.textContent = "";
+      const unitPrice = Number($("#convUnitPrice").value);
+      if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+        errEl.textContent = "Please enter an agreed unit price greater than 0 USD.";
+        return;
+      }
+      const btn = $("#convertSubmitBtn");
+      btn.disabled = true;
+      try {
+        const { res, data } = await api(`/api/inquiries/${encodeURIComponent(convertingInquiryId)}/convert`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            itemName: $("#convItemName").value.trim(),
+            alloy: $("#convAlloy").value.trim(),
+            size: $("#convSize").value.trim(),
+            qty: Math.max(1, Math.floor(Number($("#convQty").value) || 1)),
+            unitPrice,
+            customerName: $("#convCustomerName").value.trim(),
+            email: $("#convEmail").value.trim(),
+            phone: $("#convPhone").value.trim(),
+            destination: $("#convDestination").value,
+            address: $("#convAddress").value.trim(),
+            city: $("#convCity").value.trim(),
+            province: $("#convProvince").value.trim(),
+            postal: $("#convPostal").value.trim(),
+            country: $("#convCountry").value.trim(),
+            status: $("#convStatus").value,
+            paymentMethod: $("#convPaymentMethod").value,
+            shippingMethod: $("#convShippingMethod").value.trim(),
+            shippingCost: Math.max(0, Number($("#convShippingCost").value) || 0),
+            notes: $("#convNotes").value.trim()
+          })
+        });
+        if (res.status === 401) return handleExpired();
+        if (!res.ok) {
+          errEl.textContent = data.error || "Could not convert inquiry to order.";
+          return;
+        }
+        if (data.inquiry) {
+          const iIdx = inquiries.findIndex((i) => i.id === data.inquiry.id);
+          if (iIdx >= 0) inquiries[iIdx] = data.inquiry;
+        }
+        if (data.order) {
+          orders = [data.order, ...orders.filter((o) => o.orderNumber !== data.order.orderNumber)];
+          seenOrders.add(data.order.orderNumber);
+          saveSeenOrders(seenOrders);
+          expandedOrders.add(data.order.orderNumber);
+        }
+        closeConvertModal();
+        inboxTab = "orders";
+        ordersFilterStatus = "all";
+        ordersFilterDate = "all";
+        ordersSearchQuery = "";
+        render();
+        toast(`Converted to ${data.order.orderNumber} (${data.order.invoiceNumber}).`, "ok");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !convertModal.hidden) closeConvertModal();
+    });
+  }
+
+  const cleanupUploadsBtn = $("#cleanupUploadsBtn");
+  if (cleanupUploadsBtn) {
+    cleanupUploadsBtn.addEventListener("click", async () => {
+      cleanupUploadsBtn.disabled = true;
+      try {
+        const preview = await api("/api/uploads/cleanup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dryRun: true })
+        });
+        if (preview.res.status === 401) return handleExpired();
+        if (!preview.res.ok) return toast(preview.data.error || "Could not scan unused uploads.", "error");
+        const count = Number(preview.data.count || 0);
+        if (count === 0) return toast("All uploaded images are in use. Nothing to clean.", "ok");
+        const sizeLabel = formatBytes(preview.data.bytes);
+        if (!confirm(`Delete ${count} unused uploaded image${count === 1 ? "" : "s"} (${sizeLabel})? Files uploaded within the last 5 minutes are skipped automatically.`)) return;
+        const done = await api("/api/uploads/cleanup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dryRun: false })
+        });
+        if (done.res.status === 401) return handleExpired();
+        if (!done.res.ok) return toast(done.data.error || "Cleanup failed.", "error");
+        toast(`Cleaned ${done.data.count} unused image${done.data.count === 1 ? "" : "s"} (${formatBytes(done.data.bytes)} freed).`, "ok");
+      } finally {
+        cleanupUploadsBtn.disabled = false;
+      }
     });
   }
 
