@@ -28,6 +28,15 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/mail",
+        destination: "https://mail.zoho.com",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
