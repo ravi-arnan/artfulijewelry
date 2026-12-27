@@ -44,11 +44,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 alt=""
                 className="h-7 w-7 object-contain"
               />
-              <img
-                src="/images/artfuli-wordmark.png"
-                alt="Artfuli Jewelry"
-                className="hidden h-6 w-auto object-contain sm:block"
-              />
               <span className="border border-line px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-soft">
                 Admin
               </span>
@@ -133,10 +128,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-
-      <footer className="border-t border-line bg-paper-deep px-5 py-6 text-center text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-        Artfuli Jewelry Backoffice · Internal Use Only
-      </footer>
     </div>
   );
 }

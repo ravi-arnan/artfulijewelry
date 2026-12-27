@@ -90,8 +90,8 @@ export default function HelpPage() {
     <SiteShell>
       <JsonLd data={faqLd} />
 
-      {/* Centered Editorial Header */}
-      <header className="border-b border-line bg-paper-deep">
+      {/* Clean Editorial Header */}
+      <header className="border-b border-line bg-white">
         <div className="mx-auto max-w-[1440px] px-5 py-16 text-center sm:px-10 lg:py-24">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
             Client Care

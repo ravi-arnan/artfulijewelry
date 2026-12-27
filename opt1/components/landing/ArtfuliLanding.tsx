@@ -1488,7 +1488,6 @@ export function ArtfuliLanding() {
                 <li><Link href="/about">{isId ? "Tentang Kami" : "About Us"}</Link></li>
                 <li><Link href="/certificate">{isId ? "Jaminan XRF 925" : "Craftsmanship & Assay"}</Link></li>
                 <li><Link href="/testimonials">{isId ? "Testimoni" : "Client Stories"}</Link></li>
-                <li><Link href="/admin/login">Admin Console</Link></li>
               </ul>
             </div>
 
@@ -1595,9 +1594,6 @@ export function ArtfuliLanding() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {user ? (isId ? "Akun Saya" : "My Account") : isId ? "Masuk / Daftar" : "Sign In"}
-              </Link>
-              <Link href="/admin/login" onClick={() => setMobileMenuOpen(false)}>
-                Admin
               </Link>
             </nav>
             <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>

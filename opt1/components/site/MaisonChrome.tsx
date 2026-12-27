@@ -429,9 +429,6 @@ export function MaisonChrome() {
               >
                 {user ? (isId ? "Akun Saya" : "My Account") : isId ? "Masuk / Daftar" : "Sign In"}
               </Link>
-              <Link href="/admin/login" onClick={() => setMobileMenuOpen(false)}>
-                Admin
-              </Link>
             </nav>
             <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
               <button type="button" className="tf-alloy-btn" onClick={toggleLanguage}>

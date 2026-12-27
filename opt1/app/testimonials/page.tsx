@@ -13,20 +13,31 @@ export const metadata: Metadata = {
 export default function TestimonialsPage() {
   return (
     <SiteShell>
-      {/* Centered Editorial Header */}
-      <header className="border-b border-line bg-paper-deep">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 text-center sm:px-10 lg:py-24">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
-            Client Stories
-          </p>
-          <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-normal tracking-tight text-ink sm:text-[3.4rem] sm:leading-[1.08]">
-            What Our Buyers Say
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink-soft">
-            Independent designers, makers, and fine jewelry brands who source
-            solid 925 sterling silver and bronze pieces from our Bali workshop
-            since {BRAND.since}.
-          </p>
+      {/* Wide Editorial Hero Banner */}
+      <header className="relative overflow-hidden bg-[#0f1616] text-white">
+        <img
+          src="/images/banner-testimonials.webp"
+          alt="Minimalist handcrafted 925 sterling silver brushed cuff bracelet, polished signet ring, and geometric hollow pendant on dark slate"
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b1111]/90 via-[#0b1111]/65 to-[#0b1111]/20"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto flex min-h-[380px] max-w-[1440px] flex-col justify-center px-5 py-20 sm:px-10 lg:min-h-[460px] lg:py-24">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#81d8d0]">
+              Client Stories
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-white sm:text-[3.5rem] sm:leading-[1.06]">
+              What Our Buyers Say
+            </h1>
+            <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-white/80">
+              Independent designers, makers, and fine jewelry brands who source
+              solid 925 sterling silver and bronze pieces from our Bali workshop
+              since {BRAND.since}.
+            </p>
+          </div>
         </div>
       </header>
 

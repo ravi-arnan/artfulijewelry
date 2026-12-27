@@ -78,16 +78,23 @@ export function ContactPageClient() {
 
   return (
     <div className="bg-paper">
-      {/* 1. Centered Editorial Header */}
-      <section className="border-b border-line bg-paper-deep px-6 py-16 text-center lg:py-20">
-        <div className="mx-auto max-w-2xl">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-ink-soft">
+      {/* 1. Split Editorial Hero */}
+      <section className="grid border-b border-line bg-paper lg:grid-cols-2">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0f1616] lg:aspect-auto lg:min-h-[420px]">
+          <img
+            src="/images/banner-contact.webp"
+            alt="Artfuli Jewelry concierge flat-lay with sterling silver rings, navy velvet tray, brass caliper, and cream envelope on dark slate"
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center sm:px-12 lg:px-20 lg:py-20">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
             {isId ? "Layanan Klien" : "Client Care"}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-ink sm:text-[3rem]">
+          <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-ink sm:text-[3.25rem] sm:leading-[1.08]">
             {isId ? "Hubungi Kami" : "Contact Us"}
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink-soft">
+          <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
             {isId
               ? "Tim workshop kami siap membantu pertanyaan produk, pesanan grosir, pengiriman internasional, maupun proyek kustom."
               : "Our studio team is available to assist with catalog questions, wholesale quotes, international shipping, and custom manufacturing."}

@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SiteShell } from "@/components/site/SiteShell";
-import { SignOutButton } from "@/components/auth/SignOutButton";
-import {
-  InquiryHistory,
-  type AccountInquiry,
-} from "@/components/account/InquiryHistory";
-import {
-  OrderHistory,
-  type AccountOrder,
-} from "@/components/account/OrderHistory";
+import { AccountDashboard } from "@/components/account/AccountDashboard";
+import type { AccountInquiry } from "@/components/account/InquiryHistory";
+import type { AccountOrder } from "@/components/account/OrderHistory";
 import { auth } from "@/lib/auth";
+import { isAdminAuthenticated } from "@/lib/adminAuth";
 import {
   db,
   inquiries,
@@ -27,7 +21,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My account",
+  title: "My Account",
   robots: { index: false },
 };
 
@@ -54,6 +48,7 @@ export default async function AccountPage() {
     | undefined;
 
   if (!user) redirect("/login?next=/account");
+  if (await isAdminAuthenticated()) redirect("/admin");
 
   let userOrders: AccountOrder[] = [];
   try {
@@ -146,131 +141,18 @@ export default async function AccountPage() {
     userInquiries = [];
   }
 
-  const rows = [
-    { label: "Name", value: user.name || "Not set" },
-    { label: "Email", value: user.email || "Unknown" },
-    { label: "Company", value: user.company || "Not set" },
-    { label: "Member since", value: formatDate(user.createdAt) },
-  ];
-
   return (
     <SiteShell>
-      <header className="border-b border-line bg-paper-deep">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 text-center sm:px-10 lg:py-20">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
-            Account
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-ink sm:text-[3.1rem] sm:leading-none">
-            My Account
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink-soft">
-            Your profile details, Midtrans order history, and wholesale inquiry
-            submissions.
-          </p>
-        </div>
-      </header>
-
-      <section className="mx-auto max-w-4xl px-5 py-16 sm:px-8 lg:py-20">
-        <div className="border border-line bg-paper p-7 sm:p-9">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="font-display text-2xl font-normal text-ink">
-              Account Details
-            </h2>
-            <SignOutButton />
-          </div>
-          <dl className="mt-6 divide-y divide-line border-y border-line">
-            {rows.map((row) => (
-              <div key={row.label} className="flex items-center gap-4 py-4">
-                <dt className="w-32 shrink-0 text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-                  {row.label}
-                </dt>
-                <dd className="truncate text-[14px] text-ink">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="mt-14">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-2xl font-normal text-ink">
-                Your Orders
-              </h2>
-              <p className="mt-1 text-[13.5px] text-ink-soft">
-                Orders placed with {user.email}.
-              </p>
-            </div>
-            <Link href="/track" className="tf-link-underline">
-              Track Order
-            </Link>
-          </div>
-          <OrderHistory orders={userOrders} />
-        </div>
-
-        <div className="mt-14">
-          <h2 className="font-display text-2xl font-normal text-ink">
-            Your Inquiries
-          </h2>
-          <p className="mb-5 mt-1 text-[13.5px] text-ink-soft">
-            Quote requests submitted while signed in.
-          </p>
-          <InquiryHistory inquiries={userInquiries} />
-        </div>
-
-        <div className="mt-14 grid gap-4 sm:grid-cols-3">
-          <Link
-            href="/track"
-            className="group flex items-center justify-between border border-line bg-paper-deep p-6 transition-colors hover:border-ink"
-          >
-            <div>
-              <p className="font-display text-xl font-normal text-ink">
-                Track Order
-              </p>
-              <p className="mt-1 text-[12.5px] text-ink-soft">
-                Look up shipping status.
-              </p>
-            </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink transition-transform group-hover:translate-x-1" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="13 6 19 12 13 18" />
-            </svg>
-          </Link>
-          <Link
-            href="/inquiry"
-            className="group flex items-center justify-between border border-line bg-paper-deep p-6 transition-colors hover:border-ink"
-          >
-            <div>
-              <p className="font-display text-xl font-normal text-ink">
-                Shopping Bag
-              </p>
-              <p className="mt-1 text-[12.5px] text-ink-soft">
-                Checkout or request quote.
-              </p>
-            </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink transition-transform group-hover:translate-x-1" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="13 6 19 12 13 18" />
-            </svg>
-          </Link>
-          <Link
-            href="/shop"
-            className="group flex items-center justify-between border border-line bg-paper-deep p-6 transition-colors hover:border-ink"
-          >
-            <div>
-              <p className="font-display text-xl font-normal text-ink">
-                Explore Catalog
-              </p>
-              <p className="mt-1 text-[12.5px] text-ink-soft">
-                Browse silver &amp; vermeil.
-              </p>
-            </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink transition-transform group-hover:translate-x-1" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="13 6 19 12 13 18" />
-            </svg>
-          </Link>
-        </div>
-      </section>
+      <AccountDashboard
+        profile={{
+          name: user.name || "",
+          email: user.email || "",
+          company: user.company ?? null,
+          memberSince: formatDate(user.createdAt),
+        }}
+        orders={userOrders}
+        inquiries={userInquiries}
+      />
     </SiteShell>
   );
 }
