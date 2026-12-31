@@ -18,6 +18,34 @@ export async function generateStaticParams() {
   return products.map((p) => ({ id: p.id }));
 }
 
+const SITE_URL = "https://artfulijewelry.id";
+const SHIPPING_COUNTRIES = [
+  "ID",
+  "US",
+  "CA",
+  "MX",
+  "AU",
+  "NZ",
+  "GB",
+  "SG",
+  "JP",
+  "KR",
+  "HK",
+  "TW",
+  "CN",
+];
+
+function buildProductDescription(product: {
+  name: string;
+  material: string;
+  priceFrom: number;
+  minOrder: number;
+}) {
+  return `${product.name} in ${product.material}. Wholesale from $${product.priceFrom.toFixed(
+    2,
+  )} per piece, minimum order ${product.minOrder} pcs. Handmade in Bali.`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -29,9 +57,7 @@ export async function generateMetadata({
 
   return {
     title: `${product.name}, Wholesale ${product.material}`,
-    description: `${product.name} in ${product.material}. Wholesale from $${product.priceFrom.toFixed(
-      2,
-    )} per piece, minimum order ${product.minOrder} pcs. Handmade in Bali.`,
+    description: buildProductDescription(product),
     alternates: { canonical: `/shop/${product.id}` },
     openGraph: {
       title: product.name,
@@ -51,8 +77,8 @@ export default async function ProductPage({
 
   const category = getCategory(product.category);
 
-  const SITE_URL = "https://artfulijewelry.id";
   const productUrl = `${SITE_URL}/shop/${product.id}`;
+  const productDescription = buildProductDescription(product);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -60,6 +86,7 @@ export default async function ProductPage({
         "@type": "Product",
         "@id": `${productUrl}#product`,
         name: product.name,
+        description: productDescription,
         sku: product.id,
         material: product.material,
         url: productUrl,
@@ -76,6 +103,40 @@ export default async function ProductPage({
             product.inStock === false
               ? "https://schema.org/OutOfStock"
               : "https://schema.org/InStock",
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: SHIPPING_COUNTRIES,
+            returnPolicyCategory:
+              "https://schema.org/MerchantReturnNotPermitted",
+            merchantReturnLink: `${SITE_URL}/terms#refunds`,
+          },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: {
+              "@type": "MonetaryAmount",
+              value: 0,
+              currency: "USD",
+            },
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: SHIPPING_COUNTRIES,
+            },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: {
+                "@type": "QuantitativeValue",
+                minValue: 1,
+                maxValue: 5,
+                unitCode: "DAY",
+              },
+              transitTime: {
+                "@type": "QuantitativeValue",
+                minValue: 3,
+                maxValue: 10,
+                unitCode: "DAY",
+              },
+            },
+          },
         },
       },
       {
